@@ -1,0 +1,8 @@
+{
+  "name": "lifeos",
+  "productName": "LifeOS",
+  "version": "0.1.0",
+  "description": "LifeOS - ton système d'organisation personnel",
+  "main": "main.js",
+  "author": "Raphaël"
+}

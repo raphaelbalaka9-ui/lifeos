@@ -1,0 +1,9 @@
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Archives de référence (voir CLAUDE.md)
+!docs/*.zip

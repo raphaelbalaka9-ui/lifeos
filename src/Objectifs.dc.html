@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Objectifs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[data-switching="1"],[data-switching="1"] *{transition:background-color 2s ease-in-out,color 2s ease-in-out,border-color 2s ease-in-out,fill 2s ease-in-out,stroke 2s ease-in-out,box-shadow 2s ease-in-out,opacity 2s ease-in-out!important}
+@media (max-width:760px){.obj-desk{display:none!important}}
+@media (min-width:761px){.obj-mob{display:none!important}}
+</style>
+</helmet>
+<div data-switching="{{switching}}" style="{{s.root}}">
+  <div aria-hidden="true" style="{{s.orbWrap}}">
+    <div aria-hidden="true" style="position: absolute; width: 420px; height: 420px; left: 34%; top: -220px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 240px; height: 240px; right: -80px; bottom: 6%; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+  </div>
+  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
+
+    <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS</div>
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <a href="{{L.accueil}}" style="{{N.accueil}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+        <a href="CheckIn.dc.html" style="{{N.checkin}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
+        <a href="{{L.productivity}}" style="{{N.productivity}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Focus et tâches</a>
+        <a href="{{L.goals}}" style="{{N.goals}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>Objectifs</a>
+        <a href="{{L.habits}}" style="{{N.habits}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Habitudes</a>
+        <a href="Sport.dc.html" style="{{N.sport}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>Sport</a>
+        <a href="{{L.dev}}" style="{{N.dev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 12h8M8 16h5"></path></svg>Bilan</a>
+        <a href="Parametres.dc.html" style="{{N.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Paramètres</a>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 4px 2px">
+        <div>
+          <div class="obj-desk" style="color: {{t.mut}}; font-weight: 600; font-size: 15px; margin-bottom: 4px">Long terme</div>
+          <h1 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1">Objectifs</h1>
+          <div class="obj-mob" style="color: {{t.mut}}; font-weight: 600; font-size: 13px; margin-top: 2px">Où tu veux aller, et ce qui t'y amène</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+        <button type="button" class="obj-desk" onClick="{{focusNewGoal}}" style="{{s.btn}} min-height: 44px; padding: 0 18px">+ Objectif</button>
+        <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}}">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+        </button>
+        </div>
+      </header>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+      <section aria-label="Boss" style="{{s.inv}} gap: 14px; flex: 2 1 400px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><span style="{{s.chipInv}}">{{bossChip}}</span><span style="font-size: 12.5px; font-weight: 800">{{bossReward}}</span></div>
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span aria-hidden="true" style="{{bossOrb}}"></span>
+          <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{bossKicker}}</span><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05">{{bossName}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{t.invMut}}">{{bossGoal}}</span></span>
+        </div>
+        <sc-if value="{{bossAlive}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
+            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: {{t.invMut}}"><span>Points de vie</span><span style="color: {{t.invInk}}">{{bossHp}}</span></div>
+            <span style="display: block; height: 12px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden"><i style="{{bossFill}}"></i></span>
+            <span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{bossHave}}</span>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+          <sc-if value="{{revClosed}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{openRev}}" style="{{s.revBtn}}">+ J'ai gagné de l'argent</button></sc-if>
+          <sc-if value="{{revOpenV}}" hint-placeholder-val="{{ false }}">
+            <input type="number" inputmode="decimal" value="{{revAmt}}" onChange="{{onRevAmt}}" placeholder="{{revPh}}" aria-label="Montant gagné" style="{{s.revInp}} width: 120px">
+            <input type="text" value="{{revSrc}}" onChange="{{onRevSrc}}" placeholder="Source (ex. vente)" aria-label="Source" maxlength="30" style="{{s.revInp}} flex: 1; min-width: 120px">
+            <button type="button" data-enter-btn="1" onClick="{{saveRev}}" style="{{s.revBtn}}">Ajouter</button>
+            <button type="button" onClick="{{closeRev}}" aria-label="Annuler" style="{{s.revX}}">✕</button>
+          </sc-if>
+        </div>
+      </section>
+
+      <section aria-label="Ta kill list" class="obj-desk" style="{{s.card}} flex: 3 1 520px; gap: 18px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap"><h2 style="{{s.h2}}">Ta kill list : {{routeCount}} Boss</h2><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">{{killTxt}}</span></div>
+        <div style="overflow-x: auto; padding-bottom: 2px">
+          <div style="min-width: 600px; position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px">
+            <i aria-hidden="true" style="{{routeTrack}}"></i>
+            <i aria-hidden="true" style="{{routeFill}}"></i>
+            <sc-for list="{{route}}" as="r" hint-placeholder-count="9">
+              <div title="{{r.title}}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center">
+                <span style="{{r.dot}}">{{r.mark}}</span>
+                <span style="font-size: 11.5px; font-weight: 800; color: {{t.mut}}">Boss {{r.n}}</span>
+                <span style="{{r.amtStyle}}">{{r.amt}}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto">
+          <div style="flex: 1 1 220px; padding: 16px; border-radius: 16px; background: {{t.hover}}; display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">Objectif principal</span>
+            <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 24px; font-weight: 800; line-height: 1.05">{{mainGoal}}</b>
+            <span aria-hidden="true" style="{{s.track}}"><i style="{{mainFill}}"></i></span>
+            <span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">{{mainSub}}</span>
+          </div>
+          <div style="flex: 1 1 220px; padding: 16px; border-radius: 16px; background: {{t.hover}}; display: flex; flex-direction: column; gap: 10px">
+            <span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">Tes paliers</span>
+            <sc-for list="{{steps}}" as="p" hint-placeholder-count="3">
+              <span style="{{p.row}}"><span>{{p.l}}</span><span style="{{p.stStyle}}">{{p.st}}</span></span>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <section aria-label="Tes Boss" class="obj-mob" style="{{s.card}} gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><h2 style="{{s.h2}}">Tes Boss</h2><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{killTxt}}</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 4px">
+          <sc-for list="{{kills}}" as="k" hint-placeholder-count="9"><span title="{{k.title}}" style="{{k.style}}">{{k.mark}}</span></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{killRows}}" as="k" hint-placeholder-count="9"><div style="{{k.row}}"><span style="{{k.num}}">{{k.n}}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><b style="font-size: 13.5px; font-weight: 800">{{k.name}}</b><span style="{{k.goalStyle}}">{{k.goal}}</span></span><span style="{{k.xpStyle}}">{{k.xp}}</span></div></sc-for>
+        </div>
+      </section>
+
+      <div class="obj-desk" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 4px 4px 0"><h2 style="{{s.h2}}">Tes objectifs <button type="button" onClick="{{openGoals}}" aria-label="Modifier la liste des objectifs" title="Modifier la liste des objectifs" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></h2><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">+10 000 XP chacun</span></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px">
+          <sc-for list="{{goalCards}}" as="g" hint-placeholder-count="3">
+            <button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="{{g.style}}">
+              <span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; width: 100%"><b style="font-size: 15.5px; font-weight: 800; line-height: 1.25; text-align: left">{{g.title}}</b><span style="flex: none; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 22px; font-weight: 800; white-space: nowrap">{{g.pct}}</span></span>
+              <span style="{{s.track}} width: 100%"><i style="{{g.fill}}"></i></span>
+              <span style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}; margin-right: 2px">{{g.due}}</span><sc-for list="{{g.tags}}" as="tg" hint-placeholder-count="1"><span style="{{s.chip}}">{{tg}}</span></sc-for></span>
+            </button>
+          </sc-for>
+          <div style="min-height: 132px; box-sizing: border-box; border: 2px dashed {{t.line}}; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; justify-content: center; gap: 10px">
+            <input id="obj-new-goal" type="text" value="{{newGoal}}" onChange="{{onNewGoal}}" maxlength="80" placeholder="+ Nouvel objectif" aria-label="Nouvel objectif" style="border: 0; background: transparent; font: inherit; font-size: 15px; font-weight: 800; text-align: center; padding: 8px 0; color: {{t.ink}}; outline: none">
+            <div style="display: flex; gap: 8px; justify-content: center; align-items: center">
+              <select value="{{newArea}}" onChange="{{onNewArea}}" aria-label="Domaine" style="border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 700; color: {{t.mut}}; padding: 8px 4px">
+                <option value="Business">Business</option>
+                <option value="Santé">Santé</option>
+                <option value="Perso">Perso</option>
+              </select>
+              <button type="button" onClick="{{addGoal}}" style="{{s.btn}}">Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-label="Objectifs" class="obj-mob" style="{{s.card}} flex: 1 1 420px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+            <h2 style="{{s.h2}}">Tes objectifs <span style="{{s.chip}}">{{goalCount}}</span><button type="button" onClick="{{openGoals}}" aria-label="Modifier la liste des objectifs" title="Modifier la liste des objectifs" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></h2>
+            <div role="group" aria-label="Domaine de vie" style="display: flex; gap: 6px; flex-wrap: wrap">
+              <sc-for list="{{areas}}" as="ar" hint-placeholder-count="4">
+                <button type="button" onClick="{{ar.pick}}" aria-pressed="{{ar.pressed}}" style="{{ar.style}}">{{ar.label}}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{goals}}" as="g" hint-placeholder-count="4">
+              <button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="{{g.style}}">
+                <span style="display: flex; justify-content: space-between; gap: 10px; align-items: center; width: 100%">
+                  <span style="{{s.chip}}">{{g.area}}</span>
+                  <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace">{{g.due}}</span>
+                </span>
+                <span style="font-size: 16px; font-weight: 700; text-align: left">{{g.title}}</span>
+                <span style="display: flex; align-items: center; gap: 10px; width: 100%">
+                  <span style="{{s.track}} flex: 1"><i style="{{g.fill}}"></i></span>
+                  <span style="font-size: 12.5px; font-weight: 700; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace">{{g.pct}}</span>
+                </span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; border: 1px dashed {{t.line}}; border-radius: {{t.rp}}; padding: 5px 5px 5px 14px; align-items: center">
+            <input type="text" value="{{newGoal}}" onChange="{{onNewGoal}}" maxlength="80" placeholder="Nouvel objectif…" aria-label="Nouvel objectif" style="flex: 1 1 180px; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 13.5px; padding: 8px 0; color: {{t.ink}}; outline: none">
+            <select value="{{newArea}}" onChange="{{onNewArea}}" aria-label="Domaine" style="border: 0; background: transparent; font: inherit; font-size: 12.5px; font-weight: 700; color: {{t.mut}}; padding: 8px 4px">
+              <option value="Business">Business</option>
+              <option value="Santé">Santé</option>
+              <option value="Perso">Perso</option>
+            </select>
+            <button type="button" onClick="{{addGoal}}" data-enter-btn="1" style="{{s.btn}}">Ajouter</button>
+          </div>
+        </section>
+
+        <section aria-label="Détail de l'objectif" style="{{s.card}} flex: 1.2 1 440px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: {{t.mut}}">
+            <sc-for list="{{chain}}" as="c" hint-placeholder-count="4">
+              <span style="{{c.style}}">{{c.label}}</span>
+            </sc-for>
+            <span style="margin-left: auto"><button type="button" onClick="{{openGoal}}" aria-label="Modifier l'objectif" title="Modifier l'objectif" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap">
+            <h2 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.02em; line-height: 1.15; flex: 1 1 260px">{{sel.title}}</h2>
+          </div>
+          <div style="display: flex; gap: 26px; flex-wrap: wrap">
+            <div><span style="{{s.lbl}}">Progression</span><span style="display: block; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 32px; line-height: 1.1">{{sel.pct}}</span></div>
+            <div><span style="{{s.lbl}}">Échéance</span><span style="display: block; font-weight: 700; font-size: 16px; margin-top: 6px">{{sel.dueLong}}</span></div>
+            <div style="min-width: 0; flex: 1 1 200px"><span style="{{s.lbl}}">Indicateur de réussite</span><span style="display: block; font-weight: 700; font-size: 15px; margin-top: 6px">{{sel.kpi}}</span></div>
+          </div>
+          <div style="{{s.track}} height: 6px"><i style="{{sel.fill}}"></i></div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="{{s.lbl}}">Projets liés</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <sc-for list="{{sel.projects}}" as="p" hint-placeholder-count="1">
+                <a href="{{L.productivity}}" style="{{s.linkChip}}">{{p}}</a>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="{{s.lbl}}">Tâches clés</span>
+            <sc-for list="{{sel.tasks}}" as="k" hint-placeholder-count="3">
+              <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px solid {{t.line}}">
+                <span aria-hidden="true" style="{{k.dot}}"></span><span style="{{k.txt}}">{{k.t}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="{{s.lbl}}">Habitudes liées</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <sc-for list="{{sel.habits}}" as="h" hint-placeholder-count="1">
+                <a href="{{L.habits}}" style="{{s.linkChip}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>{{h}}</a>
+              </sc-for>
+              <sc-if value="{{sel.noHabit}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.mut}}">Aucune habitude liée pour l'instant.</span></sc-if>
+            </div>
+          </div>
+        </section>
+      </div>
+      <p style="margin: 0; text-align: center; font-size: 12px; color: {{t.mut}}">Les domaines de vie (Business, Santé, Perso) sont des étiquettes : tâches, projets, objectifs et habitudes partagent les mêmes.</p>
+    </main>
+  </div>
+  <sc-if value="{{hasEdit}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{em.title}}" style="{{s.modal}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{em.title}}</h2>
+          <button type="button" onClick="{{closeEdit}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{em.single}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{em.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{em.list}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{em.rows}}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid {{t.line}}; border-radius: 14px; padding: 10px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+                </sc-for>
+                <sc-if value="{{em.canDelRow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.del}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{em.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien pour l'instant.</p></sc-if>
+            <sc-if value="{{em.canAdd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.add}}" style="{{s.btnGhost}} align-self: flex-start">{{em.addLabel}}</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px">
+          <sc-if value="{{em.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{deleteEdit}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+          <span style="flex: 1"></span>
+          <button type="button" onClick="{{closeEdit}}" style="{{s.btnGhost}}">Annuler</button>
+          <button type="button" onClick="{{saveEdit}}" style="{{s.btn}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display: none">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: null, area: 'Tous', sel: 2, newGoal: '', newArea: 'Business', edit: null, revenus: [], palChip: 'Objectif : 5 000 €/mois',
+      paliers: [
+      { amount: '100 €', desc: 'Tes premiers euros en ligne', p: 0, state: 'En cours · 0 €' },
+      { amount: '1 000 €/mois', desc: 'Un vrai revenu en ligne', p: 0, state: 'Ensuite' },
+      { amount: '5 000 €/mois', desc: 'Ta liberté financière', p: 0, state: 'Objectif' },
+      { amount: '10 000 €/mois et plus', desc: 'Passer à l\'échelle', p: 0, state: 'Au-delà' }
+      ],
+      goals: [
+        { id: 2, title: 'Palier 1 : 100 € gagnés en ligne', area: 'Business', due: '', pct: 0, kpi: '100 € encaissés au total', projects: ['Mon projet'], tasks: [{ t: 'Choisir une idée et la tester', done: false }], habits: [] },
+        { id: 3, title: 'Faire du sport 3 fois par semaine', area: 'Santé', due: '', pct: 0, kpi: '12 séances par mois', projects: ['Perso'], tasks: [{ t: 'Séance de sport : jambes', done: false }], habits: ['Sport'] },
+        { id: 4, title: 'Lire un livre par mois', area: 'Perso', due: '', pct: 0, kpi: '1 livre terminé avec 3 idées notées', projects: ['Perso'], tasks: [{ t: 'Finir les chapitres 6 à 10', done: false }], habits: ['Apprendre'] }
+      ]
+    };
+  }
+
+  tok(dark) {
+    if (dark) {
+      return {
+        bg: '#0b0b0c', panel: '#151517', panelB: 'rgba(255,255,255,.06)', sh: 'none',
+        ink: '#f2f2f3', mut: '#8e9096', faint: '#5d5f65', line: 'rgba(255,255,255,.08)', hover: 'rgba(255,255,255,.04)',
+        strong: '#ececee', strongInk: '#0b0b0c', navOnBg: 'rgba(255,255,255,.08)', navOnInk: '#f2f2f3',
+        inv: '#1b1b1e', invInk: '#f2f2f3', invMut: '#8e9096', invLine: 'rgba(255,255,255,.07)', invTrack: 'rgba(255,255,255,.08)', invFill: '#ececee', invFillInk: '#0b0b0c',
+        accent: '#5fae7b', orb: 'radial-gradient(circle at 32% 26%, #8a8c91 0 5%, #45474c 18%, #1d1e21 50%, #0b0b0c 72%, #2b2c30 100%)', r: '18px', rp: '999px',
+        h2Font: "'Manrope', system-ui, sans-serif", h2Size: '15.5px', orbs: false
+      };
+    }
+    return {
+      bg: '#e6e7e9', panel: 'rgba(255,255,255,.55)', panelB: 'rgba(255,255,255,.8)', sh: '0 12px 40px rgba(20,22,26,.08)',
+      ink: '#0d0e10', mut: '#5c6067', faint: '#9a9da3', line: 'rgba(13,14,16,.10)', hover: 'rgba(13,14,16,.05)',
+      strong: '#0d0e10', strongInk: '#ffffff', navOnBg: '#0d0e10', navOnInk: '#ffffff',
+      inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', invLine: 'rgba(255,255,255,.16)', invTrack: 'rgba(255,255,255,.16)', invFill: '#ffffff', invFillInk: '#0d0e10',
+      accent: '#1f8a4c',
+      orb: 'radial-gradient(circle at 32% 26%, #ffffff 0 6%, #e6e7ea 15%, #aeb1b7 36%, #3a3d43 58%, #1b1d21 66%, #8e9197 80%, #eef0f2 100%)',
+      r: '26px', rp: '999px',
+      h2Font: "'Urbanist', 'Manrope', system-ui, sans-serif", h2Size: '18px', orbs: true
+    };
+  }
+
+  base(t, dark, active) {
+    const UI = "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif";
+    const lbl = 'display: block; font-size: 11.5px; font-weight: 600;';
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; border-radius: ' + t.rp + '; padding: 3px 10px; font-family: ' + UI + '; font-size: 12px; font-weight: 700; white-space: nowrap;';
+    const s = {
+      root: 'position: relative; min-height: 100%; overflow: hidden; box-sizing: border-box; font-family: ' + UI + '; font-size: 14.5px; line-height: 1.45; color: ' + t.ink + '; background-color: ' + t.bg + ';',
+      card: 'position: relative; box-sizing: border-box; background: ' + t.panel + '; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid ' + t.panelB + '; border-radius: ' + t.r + '; box-shadow: ' + t.sh + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.ink + ';',
+      inv: 'position: relative; box-sizing: border-box; background: ' + t.inv + '; border: 1px solid ' + t.invLine + '; border-radius: ' + t.r + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.invInk + ';',
+      h2: 'margin: 0; font-family: ' + t.h2Font + '; font-size: ' + t.h2Size + '; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px;',
+      lbl: lbl + ' color: ' + t.mut + ';',
+      chip: chip + ' border: 1px solid ' + t.line + '; color: ' + t.mut + ';',
+      chipInv: chip + ' border: 1px solid ' + t.invLine + '; color: ' + t.invMut + ';',
+      linkChip: chip + ' border: 1px solid ' + t.line + '; color: ' + t.ink + '; text-decoration: none; padding: 7px 12px;',
+      mark: 'width: 30px; height: 30px; border-radius: 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; font-size: 15px;',
+      track: 'display: block; height: 4px; border-radius: 99px; background: ' + t.line + '; overflow: hidden;',
+      trackInv: 'display: block; height: 4px; border-radius: 99px; background: ' + t.invTrack + '; overflow: hidden;',
+      round: 'width: 44px; height: 44px; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer; padding: 0;',
+      btn: 'border: 0; border-radius: ' + t.rp + '; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;'
+    };
+    const nav = 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; text-decoration: none;';
+    const suf = dark ? 'Sombre' : '';
+    const L = { accueil: dark ? 'Ecran.dc.html' : 'Main.dc.html', productivity: 'Productivity' + suf + '.dc.html', goals: 'Objectifs' + suf + '.dc.html', habits: 'Habitudes' + suf + '.dc.html', dev: 'Developpement' + suf + '.dc.html', agents: 'Agents' + suf + '.dc.html' };
+    const N = {};
+    ['accueil', 'productivity', 'goals', 'habits', 'dev', 'agents', 'settings', 'prospects', 'sport', 'checkin'].forEach((k) => {
+      N[k] = nav + (k === active ? ' background: ' + t.navOnBg + '; color: ' + t.navOnInk + ';' : ' color: ' + t.mut + ';');
+    });
+    return { s: s, L: L, N: N };
+  }
+
+  emEngine(t, s) {
+    const st = this.state, e = st.edit;
+    const close = () => this.setState({ edit: null });
+    if (!e) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const spec = (this.editSpecs() || {})[e.kind];
+    if (!spec) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const DL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const fieldOf = (f, val, on, togDay, inList) => {
+      const v = val == null ? '' : val;
+      return {
+        label: f.label, value: f.type === 'days' ? '' : String(v), on: on,
+        isText: f.type === 'text', isNum: f.type === 'number', isDate: f.type === 'date', isTime: f.type === 'time',
+        isSelect: f.type === 'select', isRange: f.type === 'range', isArea: f.type === 'area', isDays: f.type === 'days',
+        options: (f.options || []).map((o) => ({ v: o[0], l: o[1] })),
+        wrap: 'display: flex; flex-direction: column; gap: 6px; min-width: 0;' + (inList ? ' flex: ' + (f.flex || '1 1 120px') + ';' : (f.wide ? ' grid-column: 1 / -1;' : '')),
+        days: f.type === 'days' ? [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const onD = (v || []).indexOf(d) >= 0;
+          return { label: DL[d - 1], pressed: String(onD), toggle: togDay(d), style: 'width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid ' + (onD ? t.strong : t.line) + '; background: ' + (onD ? t.strong : 'transparent') + '; color: ' + (onD ? t.strongInk : t.mut) + ';' };
+        }) : []
+      };
+    };
+    const upd = (fn) => this.setState((p) => ({ edit: fn(p.edit) }));
+    const flip = (cur, d) => ((cur || []).indexOf(d) >= 0 ? cur.filter((y) => y !== d) : (cur || []).concat([d]).sort());
+    const setV = (k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: v }) })); };
+    const togV = (k) => (d) => () => upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: flip(x.values[k], d) }) }));
+    const setR = (i, k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: v }) : r)) })); };
+    const togR = (i, k) => (d) => () => upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: flip(r[k], d) }) : r)) }));
+    const list = !!spec.list;
+    const rows = e.rows || [];
+    return {
+      hasEdit: true,
+      em: {
+        title: spec.title, single: !list, list: list, canDelete: !!spec.del, canAdd: list && !spec.noAdd, canDelRow: list && !spec.noDelRow,
+        addLabel: spec.addLabel || '+ Ajouter',
+        fields: list ? [] : spec.fields.map((f) => fieldOf(f, (e.values || {})[f.k], setV(f.k), togV(f.k), false)),
+        rows: list ? rows.map((r, i) => ({
+          fields: spec.fields.map((f) => fieldOf(Object.assign({}, f, { label: f.rowLabel ? r[f.rowLabel] : f.label }), r[f.k], setR(i, f.k), togR(i, f.k), true)),
+          del: () => upd((x) => Object.assign({}, x, { rows: x.rows.filter((y, j) => j !== i) }))
+        })) : [],
+        empty: list && rows.length === 0,
+        add: () => upd((x) => Object.assign({}, x, { rows: (x.rows || []).concat([typeof spec.newRow === 'function' ? spec.newRow() : Object.assign({}, spec.newRow || {})]) }))
+      },
+      closeEdit: close,
+      saveEdit: () => { const x = this.state.edit; if (!x) return; const patch = spec.save(x, this.state); if (patch) this.setState(Object.assign({ edit: null }, patch)); },
+      deleteEdit: () => { const x = this.state.edit; if (!x || !spec.del) return; this.setState(Object.assign({ edit: null }, spec.del(x, this.state))); }
+    };
+  }
+
+  open(kind, init) {
+    return () => this.setState((p) => ({ edit: Object.assign({ kind: kind }, typeof init === 'function' ? init(p) : init) }));
+  }
+
+  uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+  isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  editSpecs() {
+    const AREAS = [['Business', 'Business'], ['Santé', 'Santé'], ['Perso', 'Perso']];
+    const n = (v) => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+    const splitList = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
+    return {
+      pal: { title: 'Modifier les paliers', list: true, addLabel: '+ Ajouter un palier', newRow: { amount: '', desc: '', state: 'Ensuite' },
+        fields: [ { k: 'amount', label: 'Palier', type: 'text', flex: '1 1 140px' }, { k: 'desc', label: 'Description', type: 'text', flex: '2 1 180px' }, { k: 'state', label: 'Statut (si pas en cours)', type: 'text', flex: '1 1 140px' } ],
+        save: (x) => ({ paliers: x.rows.filter((r) => (r.amount || '').trim()).map((r) => ({ amount: (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).amountToEur(r.amount.trim()), desc: (r.desc || '').trim(), state: (r.state || '').trim() })) }) },
+      goals: { title: 'Modifier les objectifs', list: true, addLabel: '+ Ajouter un objectif', newRow: () => ({ id: this.uid(), title: '', area: 'Business', due: '', pct: '0', kpi: 'À définir', projects: [], tasks: [], habits: [] }),
+        fields: [ { k: 'title', label: 'Objectif', type: 'text', flex: '3 1 220px' }, { k: 'area', label: 'Domaine', type: 'select', options: AREAS, flex: '1 1 120px' }, { k: 'due', label: 'Échéance', type: 'date', flex: '1 1 140px' }, { k: 'pct', label: 'Progression (%)', type: 'number', flex: '0 1 120px' } ],
+        save: (x) => { const goals = x.rows.filter((r) => (r.title || '').trim()).map((r) => Object.assign({}, r, { title: r.title.trim(), pct: n(r.pct) })); return { goals: goals, sel: goals.length ? goals[0].id : null }; } },
+      goal: { title: 'Modifier l\'objectif',
+        fields: [ { k: 'title', label: 'Objectif', type: 'text', wide: true }, { k: 'area', label: 'Domaine', type: 'select', options: AREAS }, { k: 'due', label: 'Échéance', type: 'date' }, { k: 'pct', label: 'Progression', type: 'range', wide: true }, { k: 'kpi', label: 'Indicateur de réussite', type: 'text', wide: true }, { k: 'projects', label: 'Projets liés (séparés par des virgules)', type: 'text' }, { k: 'habits', label: 'Habitudes liées (séparées par des virgules)', type: 'text' }, { k: 'tasks', label: 'Tâches clés (une par ligne, « x » devant si faite)', type: 'area', wide: true } ],
+        save: (x, st) => { if (!x.id) return null; const v = x.values; const tt = (v.title || '').trim(); if (!tt) return null;
+          const tasks = String(v.tasks || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => (/^x\s+/i.test(l) ? { t: l.replace(/^x\s+/i, ''), done: true } : { t: l, done: false }));
+          return { goals: st.goals.map((y) => (y.id === x.id ? Object.assign({}, y, { title: tt, area: v.area, due: v.due || '', pct: n(v.pct), kpi: (v.kpi || '').trim() || 'À définir', projects: splitList(v.projects), habits: splitList(v.habits), tasks: tasks }) : y)) }; },
+        del: (x, st) => { const left = st.goals.filter((y) => y.id !== x.id); return { goals: left, sel: left.length ? left[0].id : null }; } }
+    };
+  }
+
+  bossVals(t, s, st, dark) {
+    const LO = window.LifeOS || {}, XP = LO.xp;
+    if (!XP) return {};
+    const B = XP.bosses(st.revenus || []), cur = B.cur, boss = B.boss;
+    const cur$ = (LO.settings || {}).currency === 'Rs' ? 'Rs' : '€';
+    const disp = (eur) => (LO.toDisp ? LO.toDisp(eur) : eur);
+    const money = (eur) => Math.round(disp(eur)).toLocaleString('fr-FR') + ' ' + cur$;
+    const fmt = (n) => Math.round(n).toLocaleString('fr-FR');
+    s.revBtn = 'border: 0; border-radius: 999px; padding: 10px 16px; min-height: 44px; font: inherit; font-size: 13.5px; font-weight: 800; background: ' + t.invInk + '; color: ' + t.inv + '; cursor: pointer;';
+    s.revInp = 'box-sizing: border-box; border: 1px solid rgba(127,127,127,.35); background: rgba(127,127,127,.12); color: ' + t.invInk + '; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 16px; min-height: 44px;';
+    s.revX = 'border: 0; background: transparent; color: ' + t.invMut + '; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;';
+    const goal = (b) => (b.kind === 'total' ? money(b.target) + ' gagnés au total' : money(b.target) + ' en un seul mois');
+    const kills = B.list.map((b, i) => {
+      const dead = !!b.killed, live = i === cur;
+      return { title: b.name + (dead ? (b.killed === 'avant' ? ' · déjà dépassé avant LifeOS' : ' · battu le ' + b.killed.split('-').reverse().join('/')) : live ? ' · en cours' : ' · verrouillé'), mark: dead ? '✓' : live ? '' : '🔒',
+        style: 'flex: none; display: grid; place-items: center; border-radius: 50%; font-size: ' + (dead ? '13px' : '11px') + '; font-weight: 900; width: ' + (live ? 38 : 30) + 'px; height: ' + (live ? 38 : 30) + 'px; ' +
+          (dead ? 'background: ' + t.strong + '; color: ' + t.strongInk + ';' : live ? 'background: radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%); box-shadow: 0 0 0 3px ' + (dark ? '#151517' : '#ffffff') + ', 0 0 0 5px ' + t.strong + ';' : 'background: ' + t.line + '; opacity: .8;') };
+    });
+    const killRows = B.list.map((b, i) => {
+      const dead = !!b.killed, live = i === cur;
+      return { n: dead ? (b.killed === 'avant' ? '✓' : (b.look ? b.look.emoji : '🏆')) : String(i + 1), name: b.name, goal: goal(b) + (b.killed === 'avant' ? ' · déjà dépassé' : ''), xp: b.killed === 'avant' ? '—' : '+' + fmt(b.xp) + ' XP',
+        row: 'display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px;' + (live ? ' background: ' + t.strong + '; color: ' + t.strongInk + ';' : '') + (dead ? ' opacity: .55;' : ''),
+        num: 'width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 800; background: ' + (live ? t.strongInk : t.line) + '; color: ' + (live ? t.strong : t.ink) + ';',
+        goalStyle: 'font-size: 11.5px; font-weight: 600; opacity: .7;',
+        xpStyle: 'font-size: 11.5px; font-weight: 800; white-space: nowrap;' + (dead ? ' text-decoration: line-through;' : '') };
+    });
+    const nDead = B.list.filter((b) => b.killed).length;
+    /* PC : route horizontale des Boss + objectif principal + paliers */
+    const nB = B.list.length, ORANGE = '#ff6b2c';
+    const short = (b) => (b.kind === 'total' ? money(b.target) : money(b.target) + '/mois');
+    const route = B.list.map((b, i) => {
+      const dead = !!b.killed, live = i === cur;
+      return { n: String(i + 1), amt: short(b), mark: dead ? '✓' : live ? '' : '·',
+        title: b.name + (dead ? ' · battu' : live ? ' · en cours' : ' · verrouillé'),
+        dot: 'position: relative; z-index: 1; box-sizing: border-box; display: grid; place-items: center; border-radius: 50%; font-size: 14px; font-weight: 900; width: ' + (live ? 50 : 40) + 'px; height: ' + (live ? 50 : 40) + 'px; margin-top: ' + (live ? 0 : 5) + 'px; ' +
+          (dead ? 'background: ' + t.strong + '; color: ' + t.strongInk + ';' : live ? 'background: radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%); box-shadow: 0 0 0 3px ' + (dark ? '#151517' : '#ffffff') + ', 0 0 0 5px ' + ORANGE + ';' : 'background: ' + (dark ? '#26272b' : '#e6e7ea') + '; color: ' + t.mut + ';'),
+        amtStyle: 'font-size: 12px; font-weight: 800; line-height: 1.25; color: ' + (dead || live ? t.ink : t.mut) + ';' };
+    });
+    const ctr = (i) => ((i + 0.5) / nB * 100).toFixed(2);
+    const lastIdx = boss ? cur : nB - 1;
+    const mainI = B.list.findIndex((b, i) => i >= 4 && !b.killed);
+    const main = B.list[mainI >= 0 ? mainI : nB - 1];
+    const mainVal = main.kind === 'total' ? B.total : B.bestMonth;
+    const mainPct = Math.max(0, Math.min(100, Math.round((Number(mainVal) || 0) / main.target * 100)));
+    const stepIdx = [cur - 1, cur, cur + 1].filter((i) => boss && i >= 0 && i < nB);
+    const steps = (stepIdx.length ? stepIdx : [nB - 1]).map((i) => {
+      const b = B.list[i], dead = !!b.killed, live = i === cur;
+      return { l: b.kind === 'total' ? money(b.target) + ' gagnés' : short(b), st: dead ? 'Battu' : live ? 'En cours' : 'Verrouillé',
+        row: 'display: flex; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: ' + (dead || live ? 800 : 700) + '; color: ' + (dead || live ? t.ink : t.mut) + ';',
+        stStyle: live ? 'color: ' + ORANGE + ';' : '' };
+    });
+    const routeVals = {
+      route: route, routeCount: String(nB),
+      routeTrack: 'position: absolute; left: ' + ctr(0) + '%; right: ' + ctr(0) + '%; top: 23px; height: 4px; border-radius: 999px; background: ' + (dark ? '#26272b' : '#e6e7ea') + ';',
+      routeFill: 'position: absolute; left: ' + ctr(0) + '%; width: ' + (ctr(lastIdx) - ctr(0)).toFixed(2) + '%; top: 23px; height: 4px; border-radius: 999px; background: ' + t.strong + ';',
+      mainGoal: short(main), mainFill: 'display: block; height: 100%; width: ' + mainPct + '%; border-radius: inherit; background: ' + t.strong + ';',
+      mainSub: (main.kind === 'total' ? 'Gagné au total : ' : 'Meilleur mois : ') + money(mainVal) + ' · ' + mainPct + ' %',
+      steps: steps
+    };
+    return Object.assign(routeVals, {
+      bossChip: boss ? 'Boss ' + (cur + 1) + ' / ' + B.list.length : 'Kill list terminée',
+      bossReward: boss ? 'Récompense +' + fmt(boss.xp) + ' XP' : '',
+      bossOrb: 'width: 74px; height: 74px; flex: none; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%, #3a3b40 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.08);' + (boss ? '' : ' filter: grayscale(1); opacity: .5;'),
+      bossKicker: boss ? 'Ton adversaire' : 'Tous vaincus',
+      bossName: boss ? boss.name : 'Légende de l\'argent',
+      bossGoal: boss ? goal(boss) : 'Tu as battu les ' + B.list.length + ' Boss. Respect.',
+      bossAlive: !!boss, bossHp: boss ? money(B.hp) + ' / ' + money(boss.target) : '',
+      bossFill: 'display: block; height: 100%; width: ' + B.hpPct + '%; border-radius: inherit; background: ' + t.invInk + '; transition: width .6s ease;',
+      bossHave: boss ? (boss.kind === 'total' ? 'Gagné au total : ' + money(B.total) : 'Ce mois-ci : ' + money(B.thisMonth) + ' · meilleur mois : ' + money(B.bestMonth)) + ' · encore ' + money(B.hp) + ' pour le vaincre' : '',
+      kills: kills, killRows: killRows, killTxt: nDead + ' battu' + (nDead > 1 ? 's' : '') + ' · ' + (B.list.length - nDead) + ' restant' + (B.list.length - nDead > 1 ? 's' : ''),
+      revClosed: !st.revOpen, revOpenV: !!st.revOpen, revAmt: st.revAmt || '', revSrc: st.revSrc || '', revPh: 'Montant (' + cur$ + ')',
+      openRev: () => this.setState({ revOpen: true }), closeRev: () => this.setState({ revOpen: false, revAmt: '', revSrc: '' }),
+      onRevAmt: (e) => this.setState({ revAmt: e.target.value }), onRevSrc: (e) => this.setState({ revSrc: e.target.value }),
+      saveRev: () => {
+        const v = Number(String(st.revAmt || '').replace(',', '.')); if (!(v > 0)) return;
+        const eur = LO.fromDisp ? LO.fromDisp(v) : v, d = this.isoDay ? this.isoDay(new Date()) : new Date().toISOString().slice(0, 10);
+        this.setState((p) => ({ revenus: (p.revenus || []).concat([{ m: eur, src: String(p.revSrc || '').trim() || 'Revenu', d: d }]), revOpen: false, revAmt: '', revSrc: '' }));
+      }
+    });
+  }
+  renderVals() {
+    const mode = this.state.theme || this.props.theme || 'clair';
+    const dark = mode === 'sombre';
+    const t = this.tok(dark);
+    const b = this.base(t, dark, 'goals');
+    const s = b.s;
+    const TR = ' transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease;';
+    Object.keys(s).forEach((k) => { if (s[k]) s[k] = s[k] + TR; });
+    Object.keys(b.N).forEach((k) => { b.N[k] = b.N[k] + TR; });
+    s.editBtn = 'display: inline-flex; align-items: center; gap: 6px; flex: none; border: 1px solid ' + t.line + '; background: ' + (dark ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.7)') + '; border-radius: ' + t.rp + '; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: ' + t.ink + '; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 600px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;';
+    s.fld = 'display: flex; flex-direction: column; gap: 6px; min-width: 0;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + ';';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.corner = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.cornerInv = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + '; min-height: 40px;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.btn = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;';
+    s.orbWrap = 'position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 2s ease-in-out; opacity:' + (t.orbs ? '1' : '0') + ';';
+    const st = this.state;
+    const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const MOISL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const fmt = (iso, long) => { if (!iso) return long ? 'En continu' : 'continu'; const d = new Date(iso + 'T12:00:00'); return d.getDate() + ' ' + (long ? MOISL : MOIS)[d.getMonth()] + (long ? ' ' + d.getFullYear() : ''); };
+    const fill = (p, c) => 'display: block; height: 100%; width: ' + p + '%; background: ' + c + '; border-radius: inherit;';
+
+    const tdyO = this.isoDay(new Date()), monO = tdyO.slice(0, 7);
+    const revs = st.revenus || [];
+    const totalRev = revs.reduce((a, r) => a + (Number(r.m) || 0), 0);
+    const monthRev = revs.filter((r) => (r.d || tdyO).slice(0, 7) === monO).reduce((a, r) => a + (Number(r.m) || 0), 0);
+    const amtOf = (x) => Number(String(x || '').replace(/[^0-9]/g, '')) || 0;
+    const monthly = (x) => /mois/i.test(String(x || ''));
+    let curFound = false;
+    const pal = (st.paliers || []).map((p) => {
+      const target = amtOf(p.amount), val = monthly(p.amount) ? monthRev : totalRev;
+      const reached = target > 0 && val >= target;
+      let state = p.state, cur = false;
+      if (reached) state = 'Atteint ✓';
+      else if (!curFound && target > 0) { curFound = true; cur = true; state = 'En cours · ' + val.toLocaleString('fr-FR') + ' €' + (monthly(p.amount) ? ' ce mois' : ''); }
+      return Object.assign({}, p, { p: target ? Math.min(100, Math.round(val / target * 100)) : 0, state: state, cur: cur || reached });
+    });
+    const paliers = pal.map((p, i) => ({
+      amount: p.amount, desc: p.desc, state: p.state,
+      style: 'display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 14px; border: 1px ' + (p.cur ? 'solid ' + t.invFill : 'dashed ' + t.invLine) + ';' + (p.cur ? '' : ' opacity: 0.7;'),
+      stateStyle: 'font-size: 11.5px; font-weight: 700; color: ' + (p.cur ? t.invInk : t.invMut) + ';',
+      fill: fill(p.p, t.invFill)
+    }));
+
+    const AREAS = ['Tous', 'Business', 'Santé', 'Perso'];
+    const areas = AREAS.map((a) => {
+      const on = st.area === a;
+      return { label: a, pressed: String(on), pick: () => this.setState({ area: a }), style: 'border: 1px solid ' + (on ? t.strong : t.line) + '; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + '; border-radius: ' + t.rp + '; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;' };
+    });
+    const shown = st.goals.filter((g) => st.area === 'Tous' || g.area === st.area);
+    const goals = shown.map((g) => {
+      const on = st.sel === g.id;
+      return {
+        title: g.title, area: g.area, due: fmt(g.due, false), pct: g.pct + ' %', pressed: String(on),
+        fill: fill(g.pct, t.strong),
+        style: 'display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-align: left; font: inherit; color: ' + t.ink + '; cursor: pointer; padding: 14px; border-radius: 16px; background: ' + (on ? t.hover : 'transparent') + '; border: ' + (on ? '1.5px solid ' + t.strong : '1px solid ' + t.line) + ';',
+        pick: () => this.setState({ sel: g.id })
+      };
+    });
+    const goalCards = st.goals.map((g) => {
+      const on = st.sel === g.id;
+      return { title: g.title, pct: (Number(g.pct) || 0) + ' %', pressed: String(on), due: g.due ? fmt(g.due, false) : 'En continu',
+        tags: (g.projects || []).slice(0, 2).length ? (g.projects || []).slice(0, 2) : [g.area],
+        fill: fill(Math.min(100, Number(g.pct) || 0), t.strong),
+        style: 'display: flex; flex-direction: column; gap: 12px; align-items: stretch; min-width: 0; min-height: 132px; box-sizing: border-box; text-align: left; font: inherit; color: ' + t.ink + '; cursor: pointer; padding: 18px; border-radius: 18px; background: ' + t.panel + '; border: ' + (on ? '2px solid ' + t.strong : '1px solid ' + t.panelB) + '; box-shadow: ' + t.sh + ';',
+        pick: () => this.setState({ sel: g.id }) };
+    });
+    const g = st.goals.filter((x) => x.id === st.sel)[0] || st.goals[0] || { id: null, title: 'Aucun objectif pour l\'instant', area: 'Business', due: '', pct: 0, kpi: 'Ajoute ton premier objectif à gauche', projects: [], tasks: [], habits: [] };
+    const chainItems = [g.area, g.title].concat(g.projects.map((p) => 'Projet ' + p)).concat([g.tasks.length + ' tâche' + (g.tasks.length > 1 ? 's' : '')]);
+    const chain = [];
+    chainItems.forEach((c, i) => {
+      if (i) chain.push({ label: '→', style: 'color: ' + t.faint + ';' });
+      chain.push({ label: c, style: 'border: 1px solid ' + t.line + '; border-radius: ' + t.rp + '; padding: 3px 10px;' + (i === 1 ? ' color: ' + t.ink + ';' : '') });
+    });
+    const sel = {
+      title: g.title, pct: g.pct + ' %', dueLong: fmt(g.due, true), kpi: g.kpi, fill: fill(g.pct, t.strong),
+      projects: g.projects, habits: g.habits, noHabit: g.habits.length === 0,
+      tasks: g.tasks.map((k) => ({ t: k.t, dot: 'width: 9px; height: 9px; border-radius: 50%; flex: none; border: 1.5px solid ' + t.strong + '; background: ' + (k.done ? t.strong : 'transparent') + ';', txt: 'color: ' + (k.done ? t.mut : t.ink) + '; text-decoration: ' + (k.done ? 'line-through' : 'none') + '; font-weight: 600;' }))
+    };
+
+    const ed = st.edit;
+    const setE = (k) => (ev) => { const v = ev.target.value; this.setState((p) => ({ edit: Object.assign({}, p.edit, { [k]: v }) })); };
+    return Object.assign(this.emEngine(t, s), {
+      palChip: st.palChip || 'Objectif : 5 000 €/mois',
+      openPal: this.open('pal', (p) => ({ rows: (p.paliers || []).map((x) => ({ amount: (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).amountToDisp(x.amount), desc: x.desc, state: /^(En cours|Atteint)/.test(x.state || '') ? '' : x.state })) })),
+      openGoals: this.open('goals', (p) => ({ rows: p.goals.map((x) => Object.assign({}, x, { pct: String(x.pct || 0) })) })),
+      openGoal: this.open('goal', { id: g.id, values: { title: g.title, area: g.area, due: g.due || '', pct: String(g.pct || 0), kpi: g.kpi === 'À définir' ? '' : (g.kpi || ''), projects: (g.projects || []).join(', '), habits: (g.habits || []).join(', '), tasks: (g.tasks || []).map((k) => (k.done ? 'x ' : '') + k.t).join('\n') } }),
+      t: t, s: s, L: b.L, N: b.N, dark: dark, light: !dark,
+      ...this.bossVals(t, s, st, dark),
+      themeLabel: dark ? 'Passer en clair' : 'Passer en sombre',
+      switching: st.switching ? '1' : '0',
+      toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false }), 2200); },
+      goalCards: goalCards, focusNewGoal: () => { const el = document.getElementById('obj-new-goal'); if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.focus(); } },
+      paliers: paliers, areas: areas, goals: goals, goalCount: String(shown.length), chain: chain, sel: sel,
+      newGoal: st.newGoal, newArea: st.newArea,
+      onNewGoal: (e) => this.setState({ newGoal: e.target.value }),
+      onNewArea: (e) => this.setState({ newArea: e.target.value }),
+      addGoal: () => {
+        const txt = (this.state.newGoal || '').trim();
+        if (!txt) return;
+        const id = Date.now();
+        this.setState((p) => ({ goals: p.goals.concat([{ id: id, title: txt, area: p.newArea, due: '', pct: 0, kpi: 'À définir', projects: [], tasks: [], habits: [] }]), sel: id, newGoal: '', area: 'Tous' }));
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

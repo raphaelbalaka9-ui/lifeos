@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · tableau de bord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+.lifeos-tiles{display:flex;flex-wrap:wrap;gap:12px}
+.lifeos-tiles>a{flex:1 1 150px}
+body{margin:0}
+[data-switching="1"],[data-switching="1"] *{transition:background-color 2s ease-in-out,color 2s ease-in-out,border-color 2s ease-in-out,fill 2s ease-in-out,stroke 2s ease-in-out,box-shadow 2s ease-in-out,opacity 2s ease-in-out!important}
+@media (min-width:761px){
+#accueil>div.acc-home{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,2fr);grid-template-areas:"banner banner" "boss ci" "boss slot" "boss lv" "boss rem" "boss ." "kill tro";grid-template-rows:auto auto auto auto auto 1fr auto;align-items:start;gap:16px!important}
+#accueil>:not(.acc-home):not(header){display:none!important}
+.acc-top{display:none!important}
+.acc-banner{grid-area:banner}.acc-boss{grid-area:boss;align-self:stretch;padding:28px!important;gap:20px!important}.acc-ci{grid-area:ci}.acc-slot{grid-area:slot}.acc-lv{grid-area:lv}.acc-rem{grid-area:rem}.acc-kill{grid-area:kill}.acc-tro{grid-area:tro}
+.acc-boss b{font-size:40px!important}
+.acc-boss>span:nth-child(2)>span:first-child{width:112px!important;height:112px!important;font-size:44px!important}
+.acc-boss>span:nth-child(2){gap:24px!important}
+.acc-slot{box-sizing:border-box;min-height:56px;padding:14px 18px!important;border-radius:20px;background:var(--acc-card);color:inherit!important}
+.acc-lv{min-height:56px}
+}
+</style>
+</helmet>
+<div data-switching="{{switching}}" style="{{s.root}}">
+  <div aria-hidden="true" style="{{s.orbWrap}}">
+    <div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; right: -120px; top: -160px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 300px; height: 300px; left: 28%; bottom: -120px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 180px; height: 180px; left: -50px; top: 38%; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+  </div>
+
+  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
+
+    <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
+      <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em">
+        <span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS
+      </div>
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <a href="{{L.accueil}}" style="{{s.navOn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+        <a href="CheckIn.dc.html" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
+        <a href="{{L.productivity}}" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Focus et tâches</a>
+        <a href="{{L.goals}}" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>Objectifs</a>
+        <a href="{{L.habits}}" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Habitudes</a>
+        <a href="Sport.dc.html" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>Sport</a>
+        <a href="{{L.dev}}" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 12h8M8 16h5"></path></svg>Bilan</a>
+        <a href="Parametres.dc.html" style="{{s.nav}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Paramètres</a>
+      </nav>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding-top: 28px">
+        <div aria-hidden="true" style="width: 58px; height: 58px; border-radius: 50%; background: {{t.orb}}; display: grid; place-items: center; color: #ffffff; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 22px; text-shadow: 0 1px 4px rgba(0,0,0,.5)">{{meInit}}</div>
+        <b style="font-size: 14px">{{meName}}</b>
+        <span style="font-size: 12px; color: {{t.mut}}; font-weight: 700">{{levelTxt}}</span>
+        <div role="progressbar" aria-label="Expérience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{xpInto}}" style="{{s.track}} width: 100%"><i style="{{s.xpFill}}"></i></div>
+        <span style="font-size: 11.5px; color: {{t.mut}}; font-weight: 600; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace">{{xpTodayTxt}}</span>
+      </div>
+    </aside>
+
+    <main id="accueil" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+      <header class="lifeos-desk-only" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 4px 2px">
+        <div>
+          <h1 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1">{{hello}}</h1>
+          <div style="color: {{t.mut}}; font-weight: 600; font-size: 13px; margin-top: 2px">{{dateLine}}</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+          <a href="{{L.productivity}}" data-focus-start="1" title="Démarre un Focus de 25 min" style="{{s.pill}} text-decoration: none; color: {{t.ink}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>Lancer un Focus</a>
+          <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}}">
+            <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+            <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+          </button>
+        </div>
+      </header>
+
+      <div class="lifeos-mobile-only acc-home" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; --acc-card: {{accCard}}">
+        <div class="acc-top" style="display: flex; align-items: center; gap: 10px; padding: 4px 64px 0 4px">
+          <div style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0">
+            <span style="font-size: 14px; font-weight: 600; color: {{t.mut}}">Bonjour</span>
+            <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.03em; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{mName}}</span>
+          </div>
+          <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}} flex: none; width: 44px; height: 44px; align-self: flex-start; margin-top: -10px">
+            <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+            <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+          </button>
+        </div>
+        <a href="Classement.dc.html" class="lifeos-press acc-lv" aria-label="{{lvAria}}" style="{{m.lvRow}}">
+          <span style="display: flex; align-items: baseline; gap: 6px; flex: none"><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 20px; font-weight: 800">Niv. {{lvN}}</b><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">/ 100</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0"><span style="display: block; height: 7px; border-radius: 999px; background: {{m.track}}; overflow: hidden"><i style="{{m.lvFill}}"></i></span><span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{lvNext}}</span></span>
+          <span style="flex: none; font-size: 12.5px; font-weight: 800">{{lvStreakShort}}</span>
+        </a>
+
+        <sc-if value="{{hasBanner}}" hint-placeholder-val="{{ false }}">
+          <div role="status" class="acc-banner" style="{{m.banner}}">
+            <span aria-hidden="true" style="font-size: 26px">{{bnIco}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 15px; font-weight: 800">{{bnTitle}}</b><span style="font-size: 12.5px; font-weight: 600; opacity: .75">{{bnSub}}</span></span>
+            <button type="button" class="lifeos-press" onClick="{{bnShare}}" style="{{m.bnBtn}}">Partager</button>
+            <button type="button" onClick="{{bnClose}}" aria-label="Fermer" style="{{m.bnX}}">✕</button>
+          </div>
+        </sc-if>
+
+        <section aria-label="Boss actuel" class="{{bossCls}} acc-boss" style="{{m.hero}}">
+          <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{m.heroChip}}">{{bossChip}}</span><span style="font-size: 12px; font-weight: 800">{{bossReward}}</span></span>
+          <span style="display: flex; align-items: center; gap: 16px">
+            <span aria-hidden="true" style="{{m.orb}}">{{bossEmoji}}</span>
+            <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{bossKicker}}</span><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.02em; line-height: 1.05">{{bxName}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{t.invMut}}">{{bossGoal}}</span></span>
+          </span>
+          <sc-if value="{{bossAlive}}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; flex-direction: column; gap: 7px">
+              <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: {{t.invMut}}"><span>Points de vie</span><span style="color: {{t.invInk}}; font-family: 'JetBrains Mono', ui-monospace, monospace">{{bossHp}}</span></span>
+              <span style="display: block; height: 14px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden"><i class="lifeos-hp" style="{{m.hpFill}}"></i></span>
+              <span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{bossHave}}</span>
+              <sc-if value="{{bossActOn}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: {{t.invInk}}">{{bossAct}}</span></sc-if>
+            </span>
+          </sc-if>
+          <sc-if value="{{launchOn}}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{launchSteps}}" as="ls" hint-placeholder-count="5">
+                <button type="button" class="lifeos-press" onClick="{{ls.toggle}}" aria-pressed="{{ls.pressed}}" aria-label="{{ls.aria}}" style="{{ls.row}}"><span aria-hidden="true" style="{{ls.chk}}">{{ls.mark}}</span><span style="{{ls.txt}}">{{ls.name}}</span><span style="{{ls.tag}}">{{ls.xp}}</span></button>
+              </sc-for>
+            </span>
+          </sc-if>
+          <sc-if value="{{revClosed}}" hint-placeholder-val="{{ true }}">
+            <span style="display: flex; gap: 8px">
+              <button type="button" class="lifeos-press" onClick="{{openRev}}" style="{{m.revBtn}} flex: 1">+ J'ai encaissé de l'argent</button>
+              <button type="button" class="lifeos-press" onClick="{{shareBoss}}" aria-label="Partager mon Boss" title="Partager mon Boss" style="{{m.revIcon}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg></button>
+            </span>
+          </sc-if>
+          <sc-if value="{{revOpenV}}" hint-placeholder-val="{{ false }}">
+            <span style="display: flex; gap: 8px; flex-wrap: wrap">
+              <input type="number" inputmode="decimal" value="{{revAmt}}" onChange="{{onRevAmt}}" placeholder="{{revPh}}" aria-label="Montant encaissé" style="{{m.revInp}} width: 120px">
+              <input type="text" value="{{revSrc}}" onChange="{{onRevSrc}}" placeholder="Source (ex. vente)" maxlength="30" aria-label="Source" style="{{m.revInp}} flex: 1; min-width: 110px">
+              <button type="button" class="lifeos-press" data-enter-btn="1" onClick="{{saveRev}}" style="{{m.revBtn}} flex: 1">Frapper le Boss</button>
+              <button type="button" onClick="{{closeRev}}" style="{{m.revCancel}}">Annuler</button>
+            </span>
+          </sc-if>
+          <sc-if value="{{showDmg}}" hint-placeholder-val="{{ false }}"><span class="lifeos-dmg" aria-live="polite" style="{{m.dmg}}">{{dmgTxt}}</span></sc-if>
+        </section>
+
+        <sc-if value="{{hasTrophies}}" hint-placeholder-val="{{ false }}">
+          <a href="Objectifs.dc.html" class="acc-tro" aria-label="{{trophyAria}}" style="{{m.trophy}}"><span style="font-size: 12px; font-weight: 800; color: {{t.mut}}">TROPHÉES</span><span style="flex: 1; min-width: 0; font-size: 20px; letter-spacing: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trophyIcons}}</span><span style="font-size: 12.5px; font-weight: 800">{{trophyCount}} →</span></a>
+        </sc-if>
+
+        <section aria-label="Kill list du jour" class="acc-kill" style="{{m.agenda}}">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px 6px"><b style="font-size: 17px; font-weight: 800">Kill list du jour</b><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{killTxt}}</span></div>
+          <sc-for list="{{prios}}" as="p" hint-placeholder-count="3">
+            <button type="button" class="lifeos-press" onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" aria-label="{{p.aria}}" style="{{m.row}}"><span aria-hidden="true" style="{{p.mChk}}">{{p.mMark}}</span><span style="{{p.mTxt}}">{{p.t}}</span><span style="{{p.mXp}}">+100 XP</span></button>
+          </sc-for>
+          <sc-if value="{{killEmpty}}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 4px 6px; font-size: 13px; font-weight: 600; color: {{t.mut}}">Les 3 actions qui font avancer ton business aujourd'hui.</span></sc-if>
+          <sc-if value="{{canAddPrio}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px; padding: 4px 2px 2px"><input type="text" value="{{newPrio}}" onChange="{{onNewPrio}}" maxlength="80" placeholder="Ajouter une tâche…" aria-label="Nouvelle tâche" style="{{m.inp}}"><button type="button" class="lifeos-press" onClick="{{addPrio}}" data-enter-btn="1" aria-label="Ajouter la tâche" style="{{m.addB}}">+</button></div>
+          </sc-if>
+        </section>
+
+        <a href="CheckIn.dc.html" class="{{ciCls}} lifeos-press acc-ci" style="{{m.ci}}">
+          <span aria-hidden="true" style="{{m.ciIco}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{mCiPath}}"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 15px; font-weight: 800">{{mCiTitle}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{t.mut}}">{{mCiSub}}</span></span>
+          <span style="{{m.ciGo}}">{{ciGo}}</span>
+        </a>
+        <sc-if value="{{remNudge}}" hint-placeholder-val="{{ false }}">
+          <div class="acc-rem" style="{{m.remBox}}">
+            <span aria-hidden="true" style="font-size: 20px">⏰</span>
+            <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35">{{remNudgeTxt}}</span>
+            <button type="button" class="lifeos-press" onClick="{{addRem}}" style="{{m.remBtn}}">Ajouter</button>
+            <button type="button" onClick="{{hideRem}}" aria-label="Masquer" style="{{m.remX}}">✕</button>
+          </div>
+        </sc-if>
+
+        <a href="Planning.dc.html" class="acc-slot" style="display: flex; align-items: center; gap: 12px; padding: 2px 6px 4px; text-decoration: none; color: {{t.mut}}; font-size: 13px; font-weight: 700">
+          <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; color: {{t.ink}}; flex: none">{{slotTime}}</span><span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{slotLine}}</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <a href="CheckIn.dc.html" class="{{ciCls}} lifeos-desk-only" style="{{s.ciCta}}">
+        <span aria-hidden="true" style="font-size: 30px; line-height: 1">{{ciIco}}</span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+          <b style="font-size: 16px; font-weight: 800">{{ciTitle}}</b>
+          <span style="font-size: 12.5px; font-weight: 700; opacity: .85">{{ciSub}}</span>
+        </span>
+        <span style="{{s.ciGo}}">{{ciGo}}</span>
+      </a>
+
+      <div class="lifeos-hide" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <a href="{{L.goals}}" style="{{s.mini}}">
+          <span style="display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="{{s.miniOrb}}"></span><span style="font-size: 11.5px; font-weight: 800; color: {{t.mut}}">Boss</span></span>
+          <b style="font-size: 14px; line-height: 1.25">{{bossName}}</b>
+          <span style="display: block; height: 6px; border-radius: 99px; background: {{t.line}}; overflow: hidden"><i style="{{s.miniHp}}"></i></span>
+          <span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}">{{miniBossTxt}}</span>
+        </a>
+        <a href="{{L.goals}}" style="{{s.mini}}">
+          <span style="font-size: 11.5px; font-weight: 800; color: {{t.mut}}">Argent en ligne</span>
+          <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1">{{miniMoney}}</b>
+          <span style="display: block; height: 6px; border-radius: 99px; background: {{t.line}}; overflow: hidden"><i style="{{s.miniPal}}"></i></span>
+          <span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}">{{miniPalTxt}}</span>
+        </a>
+      </div>
+
+      <nav aria-label="Accès rapide aux modules" class="lifeos-tiles lifeos-desk-only">
+        <sc-for list="{{tiles}}" as="tl" hint-placeholder-count="6">
+          <a href="{{tl.href}}" title="{{tl.title}}" style="{{s.tile}}">
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 13px; font-weight: 800">{{tl.name}}</span>
+              <span aria-hidden="true" style="{{tl.dot}}"></span>
+            </span>
+            <sc-if value="{{tl.emb}}" hint-placeholder-val="{{ false }}">
+              <span style="display: flex; align-items: center; gap: 12px; margin: 2px 0">
+                <span class="lifeos-emblem" style="{{tl.em.wrap}}"><span style="{{tl.em.shape}}"><span style="{{tl.em.inner}}"></span><span style="{{tl.em.shine}}"></span><b style="{{tl.em.num}}">{{tl.em.label}}</b></span></span>
+                <span style="display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1">
+                  <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 21px; letter-spacing: -0.01em; line-height: 1.1; color: {{tl.em.color}}">{{tl.value}}</span>
+                  <span style="display: block; height: 6px; border-radius: 99px; background: {{t.line}}; overflow: hidden"><i style="{{tl.bar}}"></i></span>
+                </span>
+              </span>
+            </sc-if>
+            <sc-if value="{{tl.plain}}" hint-placeholder-val="{{ true }}"><span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em; line-height: 1.15">{{tl.value}}</span></sc-if>
+            <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}">{{tl.sub}}</span>
+          </a>
+        </sc-for>
+      </nav>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section aria-label="Planning" style="{{s.card}} flex: 2 1 600px">
+          <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+            <div style="display: flex; align-items: center; gap: 8px"><h2 style="{{s.h2}}">Planning</h2><button type="button" onClick="{{flipAB}}" title="Semaine A ou B. Clique si ce n'est pas la bonne." style="{{s.corner}}">{{curAB}}</button></div>
+            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><button type="button" onClick="{{openPlan}}" aria-label="Modifier le planning" title="Modifier le planning" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button>
+            <div role="group" aria-label="Vue du planning" style="{{s.seg}}">
+              <button type="button" onClick="{{planJour}}" aria-pressed="{{planJourPressed}}" style="{{s.segJour}}">Jour</button>
+              <button type="button" onClick="{{planSemaine}}" aria-pressed="{{planSemPressed}}" style="{{s.segSem}}">Semaine</button>
+            </div>
+            </div>
+          </div>
+          <div style="position: relative; display: flex; flex-direction: column; gap: 7px; margin-top: 10px">
+            <sc-for list="{{rows}}" as="row" hint-placeholder-count="7">
+              <div style="display: flex; align-items: center">
+                <span style="{{row.labelStyle}}">{{row.label}}</span>
+                <div style="{{row.trackStyle}}">
+                  <sc-for list="{{row.bars}}" as="bar" hint-placeholder-count="3">
+                    <span title="{{bar.title}}" style="{{bar.style}}">{{bar.label}}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <div style="position: relative; height: 16px; margin-left: 46px">
+              <sc-for list="{{axis}}" as="tick" hint-placeholder-count="7">
+                <span style="{{tick.style}}">{{tick.label}}</span>
+              </sc-for>
+            </div>
+            <sc-if value="{{showNow}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="{{nowStyle}}"><span style="{{s.nowTag}}">{{nowTxt}}</span></span>
+            </sc-if>
+          </div>
+          <sc-if value="{{isJour}}" hint-placeholder-val="{{ false }}">
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{dayList}}" as="it" hint-placeholder-count="3">
+                <li style="{{it.style}}"><span style="font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; color: {{t.mut}}; font-size: 12px; width: 110px; flex: none">{{it.time}}</span><span>{{it.label}}</span></li>
+              </sc-for>
+            </ul>
+          </sc-if>
+          <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: {{t.mut}}; font-weight: 600">
+            <sc-for list="{{legend}}" as="lg" hint-placeholder-count="4">
+              <span style="display: inline-flex; align-items: center; gap: 6px"><i aria-hidden="true" style="{{lg.sw}}"></i>{{lg.label}}</span>
+            </sc-for>
+          </div>
+        </section>
+
+        <a href="Classement.dc.html" class="lifeos-desk-only" aria-label="Ton niveau (ordinateur)" style="{{s.inv}} flex: 1 1 320px; text-decoration: none; display: flex; flex-direction: column; gap: 14px">
+          <span style="display: flex; justify-content: space-between; align-items: center"><span style="{{s.lblInv}}">Ton niveau</span><span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{lvStreak}}</span></span>
+          <span style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px"><span style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 14px; font-weight: 700; color: {{t.invMut}}">Niveau</span><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 56px; font-weight: 800; letter-spacing: -0.04em; line-height: .9">{{lvN}}</b><span style="font-size: 14px; font-weight: 700; color: {{t.invMut}}">/ 100</span></span><span style="display: flex; flex-direction: column; align-items: flex-end"><b style="font-size: 17px">{{lvToday}}</b><span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">aujourd'hui</span></span></span>
+          <span style="display: block; height: 12px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden"><i style="{{m.lvFill}}"></i></span>
+          <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: {{t.invMut}}"><span>{{lvInto}}</span><span>{{lvNext}}</span></span>
+        </a>
+        <section class="lifeos-hide" aria-label="Boss du palier 1" style="{{s.inv}} flex: 1 1 320px">
+          <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <span style="{{s.chipInv}}">Boss · palier 1</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{s.lblInv}}">{{bossState}}</span><button type="button" onClick="{{openBoss}}" aria-label="Modifier le boss" title="Modifier le boss" style="{{s.cornerInv}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+            <div aria-hidden="true" style="width: 112px; height: 112px; flex: none; border-radius: 50%; background: {{t.orb}}; box-shadow: inset -8px -12px 24px rgba(0,0,0,.35), 0 18px 40px rgba(0,0,0,.35)"></div>
+            <div style="flex: 1 1 150px; min-width: 0">
+              <span style="{{s.lblInv}}">Ton adversaire</span>
+              <h3 style="margin: 4px 0 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 21px; letter-spacing: -0.01em; line-height: 1.15">{{bossName}}</h3>
+              <p style="margin: 6px 0 0; font-size: 12.5px; color: {{t.invMut}}; font-weight: 600">Chaque gain en ligne lui retire des PV.</p>
+            </div>
+          </div>
+          <div role="progressbar" aria-label="Points de vie du boss" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{hp}}" style="position: relative; height: 22px; border-radius: {{t.rp}}; background: {{t.invTrack}}; overflow: hidden">
+            <i style="{{s.hpFill}}"></i>
+            <span style="position: absolute; inset: 0; display: grid; place-items: center; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 600; color: {{t.invInk}}; mix-blend-mode: difference">{{hpTxt}}</span>
+          </div>
+          <sc-for list="{{bossNext}}" as="bn" hint-placeholder-count="2">
+            <div style="{{s.next}}"><span>{{bn.label}}</span><span>{{bn.right}}</span></div>
+          </sc-for>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <section id="priorites" aria-label="Priorités du jour" style="{{s.card}} flex: 1 1 300px">
+          <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 style="{{s.h2}}"><span aria-hidden="true" style="{{s.ico}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg></span>Priorités du jour</h2>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{s.chip}}">{{prioCount}}</span><button type="button" onClick="{{openPrios}}" aria-label="Modifier les priorités" title="Modifier les priorités" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 9px">
+            <sc-for list="{{prios}}" as="p" hint-placeholder-count="3">
+              <div style="{{p.rowStyle}}">
+                <button type="button" onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" aria-label="{{p.aria}}" style="{{p.chkStyle}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></button>
+                <span title="{{p.t}}" style="{{p.txtStyle}}">{{p.t}}</span>
+                <span style="{{p.tagStyle}}">{{p.tagLabel}}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{canAdd}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <input type="text" value="{{newPrio}}" onChange="{{onNewPrio}}" maxlength="80" placeholder="Ajouter une priorité…" aria-label="Nouvelle priorité" style="{{s.addInp}}">
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                  <div role="group" aria-label="Catégorie" style="{{s.tagSeg}}">
+                    <sc-for list="{{tagOpts}}" as="tg" hint-placeholder-count="3"><button type="button" onClick="{{tg.pick}}" aria-pressed="{{tg.pressed}}" style="{{tg.style}}">{{tg.label}}</button></sc-for>
+                  </div>
+                  <span style="flex: 1"></span>
+                  <button type="button" onClick="{{addPrio}}" data-enter-btn="1" style="{{s.addBtn}}">+ Ajouter</button>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{hasTodayTasks}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px; border-top: 1px solid {{t.line}}; padding-top: 12px">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{s.lbl}}">Tâches du jour</span><a href="{{L.productivity}}" style="font-size: 12px; font-weight: 700; color: {{t.mut}}; text-decoration: none">{{tasksMore}}</a></div>
+              <sc-for list="{{todayTasks}}" as="tk" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <button type="button" onClick="{{tk.toggle}}" aria-label="{{tk.aria}}" title="{{tk.aria}}" style="{{tk.chk}}"></button>
+                  <span title="{{tk.t}}" style="flex: 1; min-width: 0; font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{tk.t}}</span>
+                  <sc-if value="{{tk.late}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 800; color: {{lateColor}}">En retard</span></sc-if>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{noPrio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien de prévu. Choisis jusqu'à 3 priorités pour aujourd'hui.</p></sc-if>
+          <p style="margin: 0; color: {{t.faint}}; font-size: 12px">3 maximum : si tout est important, rien ne l'est.</p>
+        </section>
+
+        <section id="argent" aria-label="Argent en ligne" style="{{s.card}} flex: 1 1 300px">
+          <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 style="{{s.h2}}">Argent en ligne</h2>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{s.chip}}">{{palChip}}</span><button type="button" onClick="{{openRev}}" aria-label="Modifier les revenus" title="Modifier les revenus" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div style="display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap">
+            <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1; font-size: 48px">{{palPct}}</span>
+            <span style="color: {{t.mut}}; font-weight: 600; font-size: 13px; padding-bottom: 6px">{{palTxt}}</span>
+          </div>
+          <svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true" style="width: 100%; height: 70px; display: block">
+            <line x1="0" x2="300" y1="{{spark.y100}}" y2="{{spark.y100}}" style="stroke: {{t.line}}; stroke-dasharray: 3 4"></line>
+            <text x="296" y="{{spark.yLbl}}" style="fill: {{t.mut}}; font-family: 'JetBrains Mono', monospace; font-size: 9px; text-anchor: end">{{spark.lbl}}</text>
+            <path d="{{spark.area}}" style="fill: {{t.strong}}; opacity: 0.08"></path>
+            <path d="{{spark.line}}" style="fill: none; stroke: {{t.strong}}; stroke-width: 2"></path>
+          </svg>
+          <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px">
+            <sc-for list="{{palRows}}" as="pr" hint-placeholder-count="3">
+              <li style="{{pr.style}}"><span style="display: flex; align-items: center; gap: 8px"><i aria-hidden="true" style="{{pr.dot}}"></i>{{pr.label}}</span><em style="font-style: normal; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-weight: 500; color: {{t.mut}}; font-size: 12px">{{pr.right}}</em></li>
+            </sc-for>
+          </ul>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <input type="number" min="1" step="1" value="{{amt}}" onChange="{{onAmt}}" placeholder="€" aria-label="Montant en euros" style="{{s.inp}} flex: 0 1 90px">
+            <input type="text" value="{{src}}" onChange="{{onSrc}}" maxlength="60" placeholder="D'où vient l'argent ?" aria-label="Source du revenu" style="{{s.inp}} flex: 1 1 140px">
+            <button type="button" onClick="{{addRev}}" data-enter-btn="1" style="{{s.btn}}">Encaisser</button>
+          </div>
+        </section>
+
+        <section id="habitudes" aria-label="Habitudes" style="{{s.card}} flex: 1 1 300px">
+          <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 style="{{s.h2}}">Habitudes</h2>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{s.chip}}">{{habCount}}</span><button type="button" onClick="{{openHabs}}" aria-label="Modifier les habitudes" title="Modifier les habitudes" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+            <sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+              <button type="button" onClick="{{h.toggle}}" aria-pressed="{{h.pressed}}" aria-label="{{h.aria}}" style="border: 0; background: transparent; padding: 6px 0; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: {{t.ink}}; cursor: pointer; font: inherit">
+                <span style="position: relative; width: 96px; height: 96px; display: block">
+                  <svg viewBox="0 0 100 100" aria-hidden="true" style="width: 100%; height: 100%; transform: rotate(-90deg)">
+                    <circle cx="50" cy="50" r="42" style="fill: none; stroke: {{t.line}}; stroke-width: 7"></circle>
+                    <circle cx="50" cy="50" r="42" style="{{h.ringStyle}}"></circle>
+                  </svg>
+                  <span style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center">
+                    <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 27px; line-height: 1">{{h.serie}}</span>
+                    <small style="font-size: 10px; color: {{t.mut}}; font-weight: 700; font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace">{{h.serieLbl}}</small>
+                  </span>
+                </span>
+                <b style="font-size: 13.5px">{{h.n}}</b>
+                <span style="{{h.stStyle}}"><i aria-hidden="true" style="{{h.dotStyle}}"></i>{{h.stTxt}}</span>
+              </button>
+              </div>
+            </sc-for>
+          </div>
+          <p style="margin: 0; color: {{t.mut}}; font-size: 12.5px">Le chiffre = jours d'affilée. L'anneau = régularité sur 15 jours. Clique pour valider aujourd'hui.</p>
+        </section>
+
+      </div>
+
+      <p style="margin: 0; text-align: center; font-size: 12px; color: {{t.mut}}">Tes changements sont enregistrés sur ce PC.</p>
+    </main>
+  </div>
+  <sc-if value="{{hasEdit}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{em.title}}" style="{{s.modal}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{em.title}}</h2>
+          <button type="button" onClick="{{closeEdit}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{em.single}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{em.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{em.list}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{em.rows}}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid {{t.line}}; border-radius: 14px; padding: 10px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+                </sc-for>
+                <sc-if value="{{em.canDelRow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.del}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{em.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien pour l'instant.</p></sc-if>
+            <sc-if value="{{em.canAdd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.add}}" style="{{s.btnGhost}} align-self: flex-start">{{em.addLabel}}</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px">
+          <sc-if value="{{em.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{deleteEdit}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+          <span style="flex: 1"></span>
+          <button type="button" onClick="{{closeEdit}}" style="{{s.btnGhost}}">Annuler</button>
+          <button type="button" onClick="{{saveEdit}}" style="{{s.btn}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display: none">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: null,
+      plan: 'semaine',
+      prios: [],
+      habits: [], tasks: [], paliers: [], revueWeek: '', prospects: [], focusLog: {}, checkins: {},
+      revenus: [],
+      amt: '', src: '', newPrio: '', newTag: 'perso', tick: 0,
+      cfLog: {}, cfRep: 0, cfRdv: 0, cfCli: 0, cfObj: 50, edit: null,
+      bossName: 'Le Gardien des 100 €', bossTarget: 100,
+      week: [
+      { d: [2,4,6], s: '17:00', e: '18:00', k: 'sport', l: 'Sport' },
+      { d: [1,2,3,4,5], s: '20:00', e: '21:00', k: 'apprendre', l: 'Apprendre', c: 'Appr.' },
+      { d: [7], s: '18:00', e: '19:00', k: 'revue', l: 'Revue' }
+      ]
+    };
+  }
+
+  componentDidMount() {
+    try { const X = window.LifeOS && window.LifeOS.xp; if (X) { const sm = X.summary(), b = X.bosses(this.state.revenus || []); const pt = {}; if (this.state.seenLevel == null) pt.seenLevel = sm.level; if (this.state.seenBoss == null) pt.seenBoss = b.cur < 0 ? b.list.length : b.cur; if (Object.keys(pt).length) this.setState(pt); } } catch (e) {}
+    this._iv = setInterval(() => this.setState((st) => ({ tick: st.tick + 1 })), 30000);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this._iv);
+  }
+
+  tok(dark) {
+    if (dark) {
+      return {
+        bg: '#0b0b0c', panel: '#151517', panelB: 'rgba(255,255,255,.06)', sh: 'none',
+        ink: '#f2f2f3', mut: '#8e9096', faint: '#5d5f65', line: 'rgba(255,255,255,.08)', hover: 'rgba(255,255,255,.04)',
+        strong: '#ececee', strongInk: '#0b0b0c', navOnBg: 'rgba(255,255,255,.08)', navOnInk: '#f2f2f3',
+        inv: '#1b1b1e', invInk: '#f2f2f3', invMut: '#8e9096', invLine: 'rgba(255,255,255,.07)', invTrack: 'rgba(255,255,255,.08)', invFill: '#ececee', invFillInk: '#0b0b0c',
+        eqBar: '#3a3b40', eqToday: '#5fae7b',
+        pCopyfy: '#ececee', pCopyfyInk: '#0b0b0c', pEcole: '#2c2d31', pEcoleInk: '#d6d7da', pStage: '#3d3e43', pStageInk: '#ececee', pOut: '#5d5f65',
+        ring: '#ececee', hp: '#ececee', good: '#5fae7b',
+        orb: 'radial-gradient(circle at 32% 26%, #8a8c91 0 5%, #45474c 18%, #1d1e21 50%, #0b0b0c 72%, #2b2c30 100%)',
+        globeDot: 'rgba(255,255,255,.30)', globeLine: 'rgba(255,255,255,.07)', globeAcc: '#5fae7b',
+        r: '18px', rp: '999px',
+        h2Font: "'Manrope', system-ui, sans-serif", h2Size: '15.5px', h2tt: 'none', h2ls: '0',
+        lblFont: "'Manrope', system-ui, sans-serif", lblTT: 'none', lblLS: '0',
+        corners: false, orbs: false, grid: false
+      };
+    }
+    return {
+      bg: '#e6e7e9', panel: 'rgba(255,255,255,.55)', panelB: 'rgba(255,255,255,.8)', sh: '0 12px 40px rgba(20,22,26,.08)',
+      ink: '#0d0e10', mut: '#5c6067', faint: '#9a9da3', line: 'rgba(13,14,16,.10)', hover: 'rgba(13,14,16,.05)',
+      strong: '#0d0e10', strongInk: '#ffffff', navOnBg: '#0d0e10', navOnInk: '#ffffff',
+      inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', invLine: 'rgba(255,255,255,.16)', invTrack: 'rgba(255,255,255,.16)', invFill: '#ffffff', invFillInk: '#0d0e10',
+      eqBar: '#ffffff', eqToday: '#ffffff',
+      pCopyfy: '#0d0e10', pCopyfyInk: '#ffffff', pEcole: '#55585e', pEcoleInk: '#ffffff', pStage: '#b4b7bc', pStageInk: '#0d0e10', pOut: '#0d0e10',
+      ring: '#0d0e10', hp: 'linear-gradient(90deg, #ffffff, #c9cbd0)', good: '#1f8a4c',
+      orb: 'radial-gradient(circle at 32% 26%, #ffffff 0 6%, #e6e7ea 15%, #aeb1b7 36%, #3a3d43 58%, #1b1d21 66%, #8e9197 80%, #eef0f2 100%)',
+      globeDot: 'rgba(13,14,16,.32)', globeLine: 'rgba(13,14,16,.10)', globeAcc: '#0d0e10',
+      r: '26px', rp: '999px',
+      h2Font: "'Urbanist', 'Manrope', system-ui, sans-serif", h2Size: '18px', h2tt: 'none', h2ls: '-0.01em',
+      lblFont: "'Manrope', system-ui, sans-serif", lblTT: 'none', lblLS: '0',
+      corners: false, orbs: true, grid: false
+    };
+  }
+
+  globe() {
+    if (this._g) return this._g;
+    const R = 128, cx = 180, cy = 152, lo0 = 30 * Math.PI / 180, la0 = 16 * Math.PI / 180;
+    const vec = (lat, lon) => { const la = lat * Math.PI / 180, lo = lon * Math.PI / 180; return [Math.cos(la) * Math.sin(lo), Math.sin(la), Math.cos(la) * Math.cos(lo)]; };
+    const rot = (p) => {
+      const c = Math.cos(-lo0), s = Math.sin(-lo0);
+      const x = p[0] * c + p[2] * s, z = -p[0] * s + p[2] * c, y = p[1];
+      const c2 = Math.cos(la0), s2 = Math.sin(la0);
+      return [x, y * c2 - z * s2, y * s2 + z * c2];
+    };
+    const P = (q) => [cx + R * q[0], cy - R * q[1]];
+    let front = '', back = '';
+    const N = 900, ga = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i;
+      const q = [Math.cos(th) * r, y, Math.sin(th) * r];
+      if (q[2] <= 0.04) continue;
+      const pt = P(q), seg = 'M' + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1) + 'h1.5v1.5h-1.5z';
+      if (q[2] > 0.45) front += seg; else back += seg;
+    }
+    let grat = '';
+    const addLine = (pts) => {
+      let pen = false;
+      pts.forEach((v) => {
+        const q = rot(v);
+        if (q[2] > 0) { const pt = P(q); grat += (pen ? 'L' : 'M') + pt[0].toFixed(1) + ' ' + pt[1].toFixed(1); pen = true; } else { pen = false; }
+      });
+    };
+    for (let m = -180; m < 180; m += 20) { const pts = []; for (let p = -90; p <= 90; p += 4) pts.push(vec(p, m)); addLine(pts); }
+    for (let pa = -60; pa <= 60; pa += 20) { const pts = []; for (let mm = -180; mm <= 180; mm += 4) pts.push(vec(pa, mm)); addLine(pts); }
+    const home = vec(-20.16, 57.5), target = vec(47.4, 1.6);
+    const dot = home[0] * target[0] + home[1] * target[1] + home[2] * target[2];
+    const w = Math.acos(Math.min(1, dot)), sw = Math.sin(w);
+    let arc = '';
+    for (let k = 0; k <= 60; k++) {
+      const u = k / 60, k1 = Math.sin((1 - u) * w) / sw, k2 = Math.sin(u * w) / sw;
+      const v = [home[0] * k1 + target[0] * k2, home[1] * k1 + target[1] * k2, home[2] * k1 + target[2] * k2];
+      const lift = 1 + 0.22 * Math.sin(Math.PI * u), q = rot(v);
+      arc += (k ? 'L' : 'M') + (cx + R * lift * q[0]).toFixed(1) + ' ' + (cy - R * lift * q[1]).toFixed(1);
+    }
+    const villes = [[47.47,-0.55],[45.83,1.26],[46.58,0.34],[48.0,0.2],[47.39,0.69],[43.3,-0.37],[47.32,5.04],[47.24,6.02],[43.84,4.36],[42.7,2.9],[47.9,1.91],[49.18,-0.37],[48.39,-4.49],[46.16,-1.15],[44.93,4.89],[45.78,3.08],[49.26,4.03],[49.89,2.3],[49.12,6.18],[49.44,1.1]];
+    const cities = [];
+    villes.forEach((c) => { const q = rot(vec(c[0], c[1])); if (q[2] > 0) { const pt = P(q); cities.push({ x: pt[0].toFixed(1), y: pt[1].toFixed(1) }); } });
+    const hq = P(rot(home)), fq = P(rot(target));
+    this._g = {
+      dotsFront: front, dotsBack: back, grat: grat, arc: arc, cities: cities,
+      hx: hq[0].toFixed(1), hy: hq[1].toFixed(1), hlx: (hq[0] + 9).toFixed(1), hly: (hq[1] + 15).toFixed(1),
+      flx: (fq[0] + 10).toFixed(1), fly: (fq[1] - 9).toFixed(1)
+    };
+    return this._g;
+  }
+
+  emEngine(t, s) {
+    const st = this.state, e = st.edit;
+    const close = () => this.setState({ edit: null });
+    if (!e) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const spec = (this.editSpecs() || {})[e.kind];
+    if (!spec) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const DL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const fieldOf = (f, val, on, togDay, inList) => {
+      const v = val == null ? '' : val;
+      return {
+        label: f.label, value: f.type === 'days' ? '' : String(v), on: on,
+        isText: f.type === 'text', isNum: f.type === 'number', isDate: f.type === 'date', isTime: f.type === 'time',
+        isSelect: f.type === 'select', isRange: f.type === 'range', isArea: f.type === 'area', isDays: f.type === 'days',
+        options: (f.options || []).map((o) => ({ v: o[0], l: o[1] })),
+        wrap: 'display: flex; flex-direction: column; gap: 6px; min-width: 0;' + (inList ? ' flex: ' + (f.flex || '1 1 120px') + ';' : (f.wide ? ' grid-column: 1 / -1;' : '')),
+        days: f.type === 'days' ? [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const onD = (v || []).indexOf(d) >= 0;
+          return { label: DL[d - 1], pressed: String(onD), toggle: togDay(d), style: 'width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid ' + (onD ? t.strong : t.line) + '; background: ' + (onD ? t.strong : 'transparent') + '; color: ' + (onD ? t.strongInk : t.mut) + ';' };
+        }) : []
+      };
+    };
+    const upd = (fn) => this.setState((p) => ({ edit: fn(p.edit) }));
+    const flip = (cur, d) => ((cur || []).indexOf(d) >= 0 ? cur.filter((y) => y !== d) : (cur || []).concat([d]).sort());
+    const setV = (k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: v }) })); };
+    const togV = (k) => (d) => () => upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: flip(x.values[k], d) }) }));
+    const setR = (i, k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: v }) : r)) })); };
+    const togR = (i, k) => (d) => () => upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: flip(r[k], d) }) : r)) }));
+    const list = !!spec.list;
+    const rows = e.rows || [];
+    return {
+      hasEdit: true,
+      em: {
+        title: spec.title, single: !list, list: list, canDelete: !!spec.del, canAdd: list && !spec.noAdd, canDelRow: list && !spec.noDelRow,
+        addLabel: spec.addLabel || '+ Ajouter',
+        fields: list ? [] : spec.fields.map((f) => fieldOf(f, (e.values || {})[f.k], setV(f.k), togV(f.k), false)),
+        rows: list ? rows.map((r, i) => ({
+          fields: spec.fields.map((f) => fieldOf(Object.assign({}, f, { label: f.rowLabel ? r[f.rowLabel] : f.label }), r[f.k], setR(i, f.k), togR(i, f.k), true)),
+          del: () => upd((x) => Object.assign({}, x, { rows: x.rows.filter((y, j) => j !== i) }))
+        })) : [],
+        empty: list && rows.length === 0,
+        add: () => upd((x) => Object.assign({}, x, { rows: (x.rows || []).concat([typeof spec.newRow === 'function' ? spec.newRow() : Object.assign({}, spec.newRow || {})]) }))
+      },
+      closeEdit: close,
+      saveEdit: () => { const x = this.state.edit; if (!x) return; const patch = spec.save(x, this.state); if (patch) this.setState(Object.assign({ edit: null }, patch)); },
+      deleteEdit: () => { const x = this.state.edit; if (!x || !spec.del) return; this.setState(Object.assign({ edit: null }, spec.del(x, this.state))); }
+    };
+  }
+
+  open(kind, init) {
+    return () => this.setState((p) => ({ edit: Object.assign({ kind: kind }, typeof init === 'function' ? init(p) : init) }));
+  }
+
+  uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+  isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  editSpecs() {
+    const KINDS = [['copyfy', 'Projet'], ['stage', 'École'], ['sport', 'Sport'], ['apprendre', 'Révisions'], ['perso', 'Perso'], ['revue', 'Revue']];
+    const WEEKS = [['', 'Toutes les semaines'], ['A', 'Semaine A'], ['B', 'Semaine B']];
+    const TAGS = [['perso', 'Perso'], ['copyfy', 'Projet'], ['stage', 'École']];
+    const n = (v) => Math.max(0, Math.round(Number(v) || 0));
+    const tk = this.isoDay(new Date());
+    return {
+      plan: { title: 'Modifier le planning', list: true, addLabel: '+ Ajouter un créneau', newRow: { l: '', k: 'copyfy', s: '18:00', e: '19:00', d: [1], w: '' },
+        fields: [ { k: 'l', label: 'Libellé', type: 'text', flex: '2 1 180px' }, { k: 'k', label: 'Type', type: 'select', options: KINDS, flex: '1 1 120px' }, { k: 's', label: 'Début', type: 'time', flex: '0 1 120px' }, { k: 'e', label: 'Fin', type: 'time', flex: '0 1 120px' }, { k: 'w', label: 'Semaine', type: 'select', options: WEEKS, flex: '1 1 140px' }, { k: 'd', label: 'Jours', type: 'days', flex: '1 1 100%' } ],
+        save: (x) => ({ week: x.rows.filter((r) => (r.l || '').trim() && (r.d || []).length && r.s && r.e && r.s < r.e).map((r) => Object.assign({ l: r.l.trim(), k: r.k, s: r.s, e: r.e, d: r.d.slice().sort() }, r.w === 'A' || r.w === 'B' ? { w: r.w } : {})) }) },
+      boss: { title: 'Modifier le boss', fields: [ { k: 'name', label: 'Nom du boss (son montant vient du palier 1, dans Paramètres)', type: 'text', wide: true } ],
+        save: (x) => ({ bossName: (x.values.name || '').trim() || 'Le Gardien des 100 €' }) },
+      cf: { title: 'Modifier les chiffres', fields: [ { k: 'today', label: 'Prospects contactés aujourd\'hui', type: 'number' }, { k: 'obj', label: 'Objectif sur 7 jours', type: 'number' }, { k: 'rep', label: 'Réponses', type: 'number' }, { k: 'rdv', label: 'Rendez-vous', type: 'number' }, { k: 'cli', label: 'Clients', type: 'number' } ],
+        save: (x, st) => ({ cfLog: Object.assign({}, st.cfLog || {}, { [tk]: n(x.values.today) }), cfObj: Math.max(1, n(x.values.obj)), cfRep: n(x.values.rep), cfRdv: n(x.values.rdv), cfCli: n(x.values.cli) }) },
+      prios: { title: 'Modifier les priorités du jour', list: true, addLabel: '+ Ajouter une priorité', newRow: () => ({ id: this.uid(), t: '', tag: 'perso', done: false, day: tk }),
+        fields: [ { k: 't', label: 'Priorité', type: 'text', flex: '3 1 240px' }, { k: 'tag', label: 'Catégorie', type: 'select', options: TAGS, flex: '1 1 120px' } ],
+        save: (x) => ({ prios: x.rows.filter((r) => (r.t || '').trim()).slice(0, 3).map((r) => ({ id: r.id || this.uid(), t: r.t.trim(), tag: r.tag, done: !!r.done, day: tk })) }) },
+      rev: { title: 'Modifier les revenus', list: true, addLabel: '+ Ajouter un revenu', newRow: () => ({ m: '', src: '', d: tk }),
+        fields: [ { k: 'm', label: 'Montant (€)', type: 'number', flex: '0 1 130px' }, { k: 'src', label: 'Source', type: 'text', flex: '2 1 200px' } ],
+        save: (x) => ({ revenus: x.rows.filter((r) => Number(r.m) > 0).map((r) => ({ m: (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).fromDisp(r.m), src: (r.src || '').trim() || 'Revenu', d: r.d || tk })) }) },
+      habs: { title: 'Modifier les habitudes', list: true, addLabel: '+ Ajouter une habitude', newRow: () => ({ id: 'h' + this.uid(), n: '', area: 'Perso', goal: 'Aucun objectif lié', log: {} }),
+        fields: [ { k: 'n', label: 'Habitude', type: 'text', flex: '1 1 240px' } ],
+        save: (x) => ({ habits: x.rows.filter((r) => (r.n || '').trim()).map((r) => ({ id: r.id, n: r.n.trim(), area: r.area || 'Perso', goal: r.goal || 'Aucun objectif lié', log: r.log || {} })) }) }
+    };
+  }
+
+  weekKey(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return this.isoDay(x); }
+
+  hView(h, n, flat) {
+    const log = h.log || {}, now = new Date(), hist = [];
+    for (let i = n; i >= 1; i--) { const d = new Date(now); d.setDate(d.getDate() - i); const v = log[this.isoDay(d)]; hist.push(flat ? (v === 1 ? 1 : 0) : (v === 1 ? 1 : (v === 0 ? 0 : -1))); }
+    return Object.assign({}, h, { hist: hist, done: log[this.isoDay(now)] === 1 });
+  }
+
+  hSet(h, iso, v) { const log = Object.assign({}, h.log || {}); if (v === 1 || v === 0) log[iso] = v; else delete log[iso]; return Object.assign({}, h, { log: log }); }
+
+  renderVals() {
+    const mode = this.state.theme || this.props.theme || 'clair';
+    const dark = mode === 'sombre';
+    const t = this.tok(dark);
+    const UI = "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif";
+    const DISP = "'Urbanist', 'Manrope', system-ui, sans-serif";
+    const MONO = "'JetBrains Mono', ui-monospace, Consolas, monospace";
+    const st = this.state;
+    const now = new Date();
+    const tdy = this.isoDay(now);
+    const revDone = st.revueWeek === this.weekKey(now);
+    const HV = (st.habits || []).map((h) => this.hView(h, 14, true));
+    const visP = (p) => (p.day || tdy) === tdy || !p.done;
+    const PV = (st.prios || []).filter(visP);
+    const JOURS = ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+    const JC = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+    const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+    const dow = now.getDay() === 0 ? 7 : now.getDay();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const H0 = 7, H1 = 22;
+    const pos = (m) => (m - H0 * 60) / ((H1 - H0) * 60) * 100;
+    const toMin = (x) => { const p = x.split(':'); return Number(p[0]) * 60 + Number(p[1]); };
+    const pct = (a, b) => Math.max(0, Math.min(100, Math.round(a / b * 100)));
+    const eur = (n) => n.toLocaleString('fr-FR') + ' €';
+
+    const card = 'position: relative; box-sizing: border-box; background: ' + t.panel + '; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid ' + t.panelB + '; border-radius: ' + t.r + '; box-shadow: ' + t.sh + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.ink + ';';
+    const corner = 'position: absolute; width: 12px; height: 12px; pointer-events: none; border: 0 solid ' + t.strong + ';';
+    const lblBase = 'display: block; font-family: ' + t.lblFont + '; text-transform: ' + t.lblTT + '; letter-spacing: ' + t.lblLS + '; font-size: 11.5px; font-weight: 600;';
+    const chipBase = 'display: inline-flex; align-items: center; gap: 6px; border-radius: ' + t.rp + '; padding: 4px 10px; font-size: 12px; font-weight: 700; background: transparent; white-space: nowrap;';
+    const s = {
+      root: 'position: relative; min-height: 100%; overflow: hidden; box-sizing: border-box; font-family: ' + UI + '; font-size: 14.5px; line-height: 1.45; color: ' + t.ink + '; background-color: ' + t.bg + ';' + (t.grid ? ' background-image: linear-gradient(rgba(150,170,190,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(150,170,190,.07) 1px, transparent 1px); background-size: 44px 44px;' : ''),
+      card: card,
+      inv: card.replace('background: ' + t.panel, 'background: ' + t.inv).replace('border: 1px solid ' + t.panelB, 'border: 1px solid ' + t.invLine).replace('color: ' + t.ink, 'color: ' + t.invInk),
+      cTL: corner + ' top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px;',
+      cBR: corner + ' bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px;',
+      h2: 'margin: 0; font-family: ' + t.h2Font + '; font-size: ' + t.h2Size + '; text-transform: ' + t.h2tt + '; letter-spacing: ' + t.h2ls + '; font-weight: 600; display: flex; align-items: center; gap: 10px;',
+      lbl: lblBase + ' color: ' + t.mut + ';',
+      lblInv: lblBase + ' color: ' + t.invMut + ';',
+      chip: chipBase + ' border: 1px solid ' + t.line + ';',
+      chipInv: chipBase + ' border: 1px solid ' + t.invLine + ';',
+      ico: 'width: 34px; height: 34px; border-radius: 50%; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; flex: none;',
+      icoInv: 'width: 34px; height: 34px; border-radius: 50%; background: ' + t.invFill + '; color: ' + t.invFillInk + '; display: grid; place-items: center; flex: none;',
+      mark: 'width: 30px; height: 30px; border-radius: 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; font-size: 15px;',
+      nav: 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; color: ' + t.mut + '; text-decoration: none;',
+      navOn: 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; background: ' + t.navOnBg + '; color: ' + t.navOnInk + '; text-decoration: none;',
+      track: 'display: block; height: 4px; border-radius: 99px; background: ' + t.line + '; overflow: hidden;',
+      trackInv: 'display: block; height: 4px; border-radius: 99px; background: ' + t.invTrack + '; overflow: hidden;',
+      pill: 'display: inline-flex; align-items: center; gap: 9px; border-radius: ' + t.rp + '; padding: 8px 14px; background: ' + t.panel + '; border: 1px solid ' + t.panelB + '; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); font-size: 13px; font-weight: 700; white-space: nowrap;',
+      round: 'width: 44px; height: 44px; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer; padding: 0;',
+      seg: 'display: inline-flex; padding: 3px; border-radius: ' + t.rp + '; border: 1px solid ' + t.line + '; gap: 2px;',
+      segJour: '', segSem: '',
+      nowTag: 'position: absolute; top: -20px; left: -21px; font-family: ' + MONO + '; font-size: 10px; font-weight: 600; background: ' + t.strong + '; color: ' + t.strongInk + '; padding: 1px 5px; border-radius: ' + t.rp + '; white-space: nowrap;',
+      next: 'display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; color: ' + t.invMut + '; border: 1px dashed ' + t.invLine + '; border-radius: ' + t.rp + '; padding: 8px 12px;',
+      kpiNum: 'display: block; margin-top: 4px; font-family: ' + DISP + '; font-weight: 600; font-size: 32px; letter-spacing: -0.02em; line-height: 1;',
+      kpiSmall: 'display: block; margin-top: 4px; font-family: ' + MONO + '; font-size: 11px; color: ' + t.invMut + ';',
+      btn: 'border: 0; border-radius: ' + t.rp + '; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;',
+      btnGhost: 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 8px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;',
+      inp: 'box-sizing: border-box; border: 1px solid ' + t.line + '; background: ' + t.panel + '; border-radius: ' + t.rp + '; padding: 9px 14px; min-width: 0; font: inherit; font-size: 13.5px; color: ' + t.ink + ';',
+      inpBox: 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + t.panel + '; border-radius: ' + (dark ? '4px' : '12px') + '; padding: 10px 14px; font: inherit; font-size: 13.5px; color: ' + t.ink + ';',
+      fld: 'display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1 1 260px;',
+      parisDot: '', hpFill: '', xpFill: '',
+      editBtn: 'display: inline-flex; align-items: center; gap: 6px; flex: none; border: 1px solid ' + t.line + '; background: ' + (dark ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.7)') + '; border-radius: ' + t.rp + '; padding: 6px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: ' + t.ink + '; cursor: pointer; white-space: nowrap;',
+      editBtnInv: 'display: inline-flex; align-items: center; gap: 6px; border: 1px solid ' + t.invLine + '; background: transparent; border-radius: ' + t.rp + '; padding: 5px 11px; font: inherit; font-size: 12.5px; font-weight: 700; color: ' + t.invInk + '; cursor: pointer; white-space: nowrap;',
+      overlay: 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;',
+      modal: 'box-sizing: border-box; width: 100%; max-width: 560px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);',
+      closeBtn: 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;',
+      dangerGhost: 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;'
+    };
+    const segBtn = (on) => 'border: 0; border-radius: ' + t.rp + '; padding: 6px 13px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + ';';
+    const isJour = st.plan === 'jour';
+    s.segJour = segBtn(isJour);
+    s.segSem = segBtn(!isJour);
+    s.corner = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.cornerInv = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + '; min-height: 40px;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.btn = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;';
+    const TR = ' transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease;';
+    Object.keys(s).forEach((k) => { if (s[k]) s[k] = s[k] + TR; });
+    s.orbWrap = 'position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 2s ease-in-out; opacity:' + (t.orbs ? '1' : '0') + ';';
+
+    // Planning
+    const week = (st.week || []);
+    const mon0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); mon0.setDate(mon0.getDate() - ((mon0.getDay() + 6) % 7));
+    const wkN = Math.round((mon0 - new Date(2026, 10, 16)) / 604800000);
+    const curAB = ((((wkN % 2) + 2) % 2 === 0) !== !!st.abFlip) ? 'B' : 'A';
+    const dayBlocks = (d) => week.filter((b) => b.d.indexOf(d) >= 0 && (!b.w || b.w === curAB)).sort((a, b) => toMin(a.s) - toMin(b.s));
+    const kindStyle = {
+      copyfy: 'background: ' + t.pCopyfy + '; color: ' + t.pCopyfyInk + ';',
+      perso: 'background: ' + t.pEcole + '; color: ' + t.pEcoleInk + ';',
+      stage: 'background: ' + t.pStage + '; color: ' + t.pStageInk + ';',
+      sport: 'border: 1.5px solid ' + t.pOut + '; color: ' + t.ink + '; background: ' + t.panel + ';',
+      apprendre: 'border: 1.5px solid ' + t.pOut + '; color: ' + t.ink + '; background: ' + t.panel + ';',
+      revue: 'border: 1.5px dashed ' + t.pOut + '; color: ' + t.ink + ';'
+    };
+    const days = isJour ? [dow] : [1,2,3,4,5,6,7];
+    const rows = days.map((d) => {
+      const today = d === dow;
+      return {
+        label: isJour ? 'Auj.' : JC[d - 1],
+        labelStyle: 'width: 46px; flex: none; font-size: 12px; font-weight: 700; color: ' + (today ? t.ink : t.mut) + ';',
+        trackStyle: 'position: relative; flex: 1; min-width: 0; height: ' + (isJour ? '46px' : '30px') + '; border-radius: ' + t.rp + '; background-image: repeating-linear-gradient(90deg, ' + t.line + ' 0 1px, transparent 1px calc(100% / 15));' + (today ? ' background-color: ' + t.hover + ';' : ''),
+        bars: dayBlocks(d).map((b) => {
+          const l = pos(toMin(b.s)), w = pos(toMin(b.e)) - l, long = w > 15;
+          return {
+            title: b.l + ' · ' + b.s + '–' + b.e,
+            label: (b.l.length * 0.95 + 2.5 < w) ? b.l : (b.c && b.c.length * 0.75 + 1.2 < w) ? b.c : ((b.c || b.l).length <= 2 ? (b.c || b.l) : (b.c || b.l).charAt(0)),
+            style: 'position: absolute; top: 3px; bottom: 3px; left: ' + l.toFixed(2) + '%; width: ' + w.toFixed(2) + '%; box-sizing: border-box; border-radius: ' + t.rp + '; font-size: ' + (isJour ? '12.5px' : '11px') + '; font-weight: 700; padding: 0 ' + (long ? '12px' : '6px') + '; display: flex; align-items: center; justify-content: ' + (long ? 'flex-start' : 'center') + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; ' + kindStyle[b.k]
+          };
+        })
+      };
+    });
+    const axis = [];
+    for (let hr = 8; hr <= 21; hr += isJour ? 1 : 2) axis.push({ label: hr + 'h', style: 'position: absolute; left: ' + pos(hr * 60).toFixed(2) + '%; transform: translateX(-50%); font-size: 10.5px; color: ' + t.mut + '; font-family: ' + MONO + ';' });
+    const showNow = nowMin > H0 * 60 && nowMin < H1 * 60;
+    const nowTxt = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+    const nowStyle = 'position: absolute; top: 0; bottom: 22px; width: 0; z-index: 2; border-left: 1.5px dashed ' + t.strong + '; left: calc(46px + (100% - 46px) * ' + (pos(nowMin) / 100).toFixed(4) + ');';
+    const dayList = dayBlocks(dow).map((b) => ({ time: b.s + ' – ' + b.e, label: b.l, style: 'display: flex; gap: 10px; font-size: 14px; font-weight: 600;' + (toMin(b.e) <= nowMin ? ' opacity: 0.45;' : '') }));
+    const sw = (k) => 'display: inline-block; width: 18px; height: 9px; box-sizing: border-box; border-radius: ' + t.rp + '; ' + kindStyle[k];
+    const legend = [ { label: 'Projet', sw: sw('copyfy') }, { label: 'École', sw: sw('stage') }, { label: 'Sport, révisions', sw: sw('sport') } ];
+    const fmtH = (x) => x.replace(':', 'h').replace(/h00$/, 'h');
+    const todayB = dayBlocks(dow);
+    const mAgenda = todayB.map((b) => {
+      const past = toMin(b.e) <= nowMin, live = toMin(b.s) <= nowMin && nowMin < toMin(b.e);
+      return { time: fmtH(b.s) + ' – ' + fmtH(b.e), label: b.l, live: live, tag: live ? 'En cours' : '',
+        style: 'display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px;' + (live ? ' background: ' + t.strong + '; color: ' + t.strongInk + ';' : '') + (past ? ' opacity: 0.4;' : ''),
+        dot: 'width: 8px; height: 8px; flex: none; border-radius: 50%; ' + (b.k === 'copyfy' || b.k === 'stage' ? 'background: currentColor;' : 'border: 2px solid currentColor; box-sizing: border-box;') };
+    });
+    const nextB = todayB.filter((b) => toMin(b.s) > nowMin)[0];
+    const mAgendaSub = todayB.length ? (nextB ? 'Ensuite : ' + nextB.l + ' à ' + fmtH(nextB.s) : 'Journée terminée, bravo.') : 'Rien de prévu aujourd\'hui.';
+
+    // Argent et boss
+    const total = st.revenus.reduce((a, r) => a + r.m, 0);
+    s.mini = 'display: flex; flex-direction: column; gap: 7px; padding: 14px; border-radius: ' + (dark ? '16px' : '20px') + '; background: ' + t.panel + '; border: 1px solid ' + t.panelB + '; box-shadow: ' + t.sh + '; color: ' + t.ink + '; text-decoration: none; min-width: 0;';
+    s.miniOrb = 'width: 20px; height: 20px; border-radius: 50%; flex: none; background: ' + t.orb + ';';
+    const monthRev = st.revenus.filter((r) => (r.d || tdy).slice(0, 7) === tdy.slice(0, 7)).reduce((a, r) => a + r.m, 0);
+    const amtOf = (x) => Number(String(x || '').replace(/[^0-9]/g, '')) || 0;
+    const PAL = (st.paliers || []).map((p, i) => { const mo = /mois/i.test(String(p.amount || '')), target = amtOf(p.amount), val = mo ? monthRev : total; return { i: i, amount: p.amount, target: target, mo: mo, val: val, reached: target > 0 && val >= target }; }).filter((p) => p.target > 0);
+    const curP = PAL.filter((p) => !p.reached)[0] || PAL[PAL.length - 1] || { i: 0, amount: '100 €', target: 100, mo: false, val: total, reached: false };
+    const t1 = PAL.length ? PAL[0].target : 100, t1Lbl = PAL.length ? PAL[0].amount : '100 €';
+    const palRows = PAL.slice(0, 4).map((p) => {
+      const on = p === curP || p.reached;
+      return {
+        label: 'Palier ' + (p.i + 1) + ' · ' + p.amount + (p.mo ? '' : ' au total'),
+        right: p.reached ? 'atteint ✓' : (p === curP ? eur(p.val) : 'verrouillé'),
+        style: 'display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 700;' + (on ? '' : ' color: ' + t.mut + ';'),
+        dot: 'width: 8px; height: 8px; border-radius: 50%; background: ' + (on ? t.strong : t.faint) + ';'
+      };
+    });
+    const bossNext = PAL.slice(1, 3).map((p, k, arr) => ({ label: (k === arr.length - 1 && PAL.length <= 3 ? 'Boss final' : 'Boss ' + (p.i + 1)) + ' · ' + p.amount, right: p.reached ? 'vaincu' : 'verrouillé' }));
+    const bT = t1;
+    const hp = Math.max(0, Math.round((bT - Math.min(total, bT)) / bT * 100));
+    const hpLeft = Math.max(0, bT - total);
+    s.miniHp = 'display: block; height: 100%; width: ' + hp + '%; background: ' + t.ink + '; border-radius: inherit;';
+    s.miniPal = 'display: block; height: 100%; width: ' + pct(curP.val, curP.target) + '%; background: ' + t.ink + '; border-radius: inherit;';
+    s.hpFill = 'display: block; height: 100%; width: ' + hp + '%; background: ' + t.hp + ';';
+    const W = 300, H = 70, ymax = Math.max(t1, total);
+    const Y = (v) => H - 6 - (v / ymax) * (H - 16);
+    let line = 'M0 ' + Y(0).toFixed(1), prev = 0, acc = 0;
+    st.revenus.forEach((r, i) => {
+      acc += r.m;
+      const x = ((i + 1) / (st.revenus.length + 1) * W * 0.92).toFixed(1);
+      line += ' L' + x + ' ' + Y(prev).toFixed(1) + ' L' + x + ' ' + Y(acc).toFixed(1);
+      prev = acc;
+    });
+    line += ' L' + W + ' ' + Y(acc).toFixed(1);
+    const spark = { line: line, area: line + ' L' + W + ' ' + H + ' L0 ' + H + ' Z', y100: Y(t1).toFixed(1), yLbl: (Y(t1) - 3).toFixed(1), lbl: t1Lbl };
+
+    // Habitudes, priorités, XP
+    const serie = (h) => { let n = 0; for (let i = h.hist.length - 1; i >= 0 && h.hist[i]; i--) n++; return n + (h.done ? 1 : 0); };
+    const rate = (h) => Math.round((h.hist.reduce((a, b) => a + b, 0) + (h.done ? 1 : 0)) / (h.hist.length + 1) * 100);
+    const nPrio = PV.filter((p) => p.done).length;
+    const nHab = HV.filter((h) => h.done).length;
+    const CIA = (window.LifeOS && window.LifeOS.ci) || { total: () => 0, rank: () => ({ i: 0, name: 'Recrue', pct: 0, left: 100, nextName: 'Apprenti', next: 100 }), streak: () => 0 };
+    const CIC = st.checkins || {}, ciToday = CIC[tdy];
+    const xpAll = CIA.total(CIC), RK = CIA.rank(xpAll), ciStreak = CIA.streak(CIC, tdy);
+    const into = RK.pct;
+    s.xpFill = 'display: block; height: 100%; width: ' + ((window.LifeOS && window.LifeOS.xp) ? window.LifeOS.xp.summary().pct : 0) + '%; background: linear-gradient(90deg, #ff9a3c, #ff6b2c); border-radius: inherit;';
+    const ciLate = !ciToday && now.getHours() >= 20;
+    s.ciCta = 'display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: ' + (dark ? '18px' : '22px') + '; text-decoration: none; color: ' + (ciToday ? t.ink : '#ffffff') + '; background: ' + (ciToday ? t.panel : 'linear-gradient(135deg, #ff9a3c, #ff6b2c)') + '; border: 1px solid ' + (ciToday ? t.panelB : 'transparent') + '; box-shadow: ' + (ciToday ? t.sh : '0 12px 28px rgba(255,90,31,.30)') + ';';
+    s.ciGo = 'flex: none; padding: 9px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 800; background: ' + (ciToday ? t.hover : 'rgba(255,255,255,.22)') + ';';
+    const C = 2 * Math.PI * 42;
+    const habits = HV.map((h) => {
+      const r = rate(h), sr = serie(h);
+      return {
+        n: h.n, serie: sr, serieLbl: sr > 1 ? 'JOURS' : 'JOUR', pressed: String(h.done),
+        aria: h.n + ' : ' + (h.done ? 'fait aujourd\'hui' : 'à faire aujourd\'hui') + ', ' + sr + ' jours d\'affilée',
+        ringStyle: 'fill: none; stroke: ' + t.ring + '; stroke-width: 7; stroke-linecap: round; stroke-dasharray: ' + C.toFixed(1) + '; stroke-dashoffset: ' + (C * (1 - r / 100)).toFixed(1) + ';',
+        stTxt: (h.done ? 'fait' : 'à faire') + ' · ' + r + ' %',
+        stStyle: 'font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 5px; color: ' + (h.done ? t.ink : t.mut) + ';',
+        dotStyle: 'width: 7px; height: 7px; border-radius: 50%; background: ' + (h.done ? t.strong : t.faint) + ';',
+        edit: () => this.setState({ edit: { kind: 'hab', id: h.id, n: h.n } }),
+        toggle: () => this.setState((prevSt) => ({ habits: prevSt.habits.map((x) => x.id === h.id ? this.hSet(x, tdy, h.done ? null : 1) : x) }))
+      };
+    });
+    const TAGS = { copyfy: 'Projet', perso: 'Perso', stage: 'École' };
+    const tagStyle = (k) => 'font-size: 11px; font-weight: 800; border-radius: ' + t.rp + '; padding: 3px 8px; white-space: nowrap; ' + kindStyle[k];
+    const prios = PV.map((p) => ({
+      t: p.t, tagLabel: TAGS[p.tag], pressed: String(p.done),
+      aria: (p.done ? 'Rouvrir : ' : 'Marquer comme faite : ') + p.t,
+      rowStyle: 'display: flex; align-items: center; gap: 11px; border: 1px solid ' + t.line + '; border-radius: ' + t.rp + '; padding: 6px 6px 6px 6px; background: ' + t.panel + ';',
+      chkStyle: 'width: 32px; height: 32px; border-radius: 50%; flex: none; padding: 0; display: grid; place-items: center; cursor: pointer; border: 1.5px solid ' + (p.done ? t.strong : t.faint) + '; background: ' + (p.done ? t.strong : 'transparent') + '; color: ' + (p.done ? t.strongInk : 'transparent') + ';',
+      txtStyle: 'flex: 1; min-width: 0; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: ' + (p.done ? '600' : '700') + '; color: ' + (p.done ? t.mut : t.ink) + '; text-decoration: ' + (p.done ? 'line-through' : 'none') + ';',
+      tagStyle: tagStyle(p.tag),
+      toggle: () => this.setState((prevSt) => { const np = prevSt.prios.map((x) => x.id === p.id ? Object.assign({}, x, { done: !x.done, day: tdy }) : x); const n = np.filter((x) => x.done && (x.day || tdy) === tdy).length; const was = (prevSt.prios.filter((x) => x.id === p.id)[0] || {}).done, hit = !was && BX && BX.boss && !BX.actFull && !(LN && LN.on); if (hit) { clearTimeout(this._hitT); this._hitT = setTimeout(() => this.setState({ hitAt: 0 }), 1000); } return Object.assign({ prios: np, killLog: Object.assign({}, prevSt.killLog || {}, { [tdy]: Math.max(Number((prevSt.killLog || {})[tdy]) || 0, n) }) }, hit ? { hitAt: Date.now(), hitAmt: BX.boss.target * (LOx.xp.ACT_PCT || 0.01) } : {}); }),
+      edit: () => this.setState({ edit: { kind: 'prio', id: p.id, t: p.t, tag: p.tag } }),
+      remove: () => this.setState((prevSt) => ({ prios: prevSt.prios.filter((x) => x.id !== p.id) }))
+    }));
+
+    // Copyfy
+    const dayKey = (d) => d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    const cdays = [];
+    for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); cdays.push(Number((st.cfLog || {})[dayKey(d)] || 0)); }
+    const tot = cdays.reduce((a, b) => a + b, 0), max = Math.max.apply(null, cdays.concat([6]));
+    const cRep = Number(st.cfRep) || 0, cRdv = Number(st.cfRdv) || 0, cCli = Number(st.cfCli) || 0, cObj = Number(st.cfObj) || 50;
+    const cf = { obj: cObj, tot: tot, rep: cRep, rdv: cRdv, cli: cCli, todayTxt: '+' + cdays[6] + ' aujourd\'hui' + (cdays[6] >= 7 ? ' ✓' : ' / 7'), rateTxt: (tot ? Math.round(cRep / tot * 100) : 0) + ' % de réponse' };
+    const fill = (v, m) => 'display: block; height: 100%; width: ' + pct(v, m) + '%; background: ' + t.invFill + '; border-radius: inherit;';
+    const funnel = [
+      { label: 'Prospection', v: tot, fill: fill(tot, cObj) },
+      { label: 'Réponses', v: cRep, fill: fill(cRep, Math.max(1, tot)) },
+      { label: 'Rendez-vous', v: cRdv, fill: fill(cRdv, Math.max(1, cRep)) },
+      { label: 'Clients', v: cCli, fill: fill(cCli, Math.max(1, cRdv)) }
+    ];
+    const eq = cdays.map((v, idx) => {
+      const n = v ? Math.max(1, Math.round(v / max * 14)) : 1;
+      const segs = [];
+      for (let i = 0; i < n; i++) segs.push({ i: i });
+      const col = !v ? t.invTrack : (idx === cdays.length - 1 ? t.eqToday : t.eqBar);
+      return { title: v + ' prospect' + (v > 1 ? 's' : ''), segs: segs, segStyle: 'display: block; width: 100%; max-width: 34px; height: 7px; border-radius: 2px; background: ' + col + ';' };
+    });
+    const eqLabels = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now); d.setDate(d.getDate() - i);
+      eqLabels.push({ label: i === 0 ? 'auj.' : JC[(d.getDay() + 6) % 7].toLowerCase(), style: 'font-size: 10.5px; font-family: ' + MONO + '; color: ' + (i === 0 ? t.invInk : t.invMut) + '; font-weight: ' + (i === 0 ? '600' : '400') + ';' });
+    }
+
+    // Horloges
+    const tz = (zone) => { const parts = {}; new Intl.DateTimeFormat('fr-FR', { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now).forEach((p) => { parts[p.type] = p.value; }); return parts; };
+    const off = (zone) => { try { const v = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset' }).formatToParts(now).find((p) => p.type === 'timeZoneName').value; const m = v.match(/GMT([+-]\d+)?/); return m && m[1] ? Number(m[1]) : 0; } catch (e) { return null; } };
+    const mu = tz('Indian/Mauritius'), pa = tz('Europe/Paris');
+    const om = off('Indian/Mauritius'), op = off('Europe/Paris');
+    const diff = (om !== null && op !== null) ? om - op : 3;
+    const ph = Number(pa.hour), wd = now.toLocaleDateString('en-US', { timeZone: 'Europe/Paris', weekday: 'short' });
+    const good = ['Sat', 'Sun'].indexOf(wd) < 0 && ((ph >= 9 && ph < 12) || (ph >= 14 && ph < 18));
+    s.parisDot = 'width: 8px; height: 8px; border-radius: 50%; flex: none; display: inline-block; background: ' + (good ? t.good : t.faint) + ';' + (good ? ' box-shadow: 0 0 0 3px rgba(31,138,76,.22);' : '');
+    const callTxt = good
+      ? 'Il est ' + pa.hour + ':' + pa.minute + ' à Paris : bon moment pour appeler tes prospects.'
+      : 'À Paris il est ' + pa.hour + ':' + pa.minute + '. Meilleur créneau pour appeler : 9 h – 12 h là-bas, soit ' + (9 + diff) + ' h – ' + (12 + diff) + ' h chez toi.';
+
+    const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    const suf = dark ? 'Sombre' : '';
+    const L = { accueil: dark ? 'Ecran.dc.html' : 'Main.dc.html', productivity: 'Productivity' + suf + '.dc.html', goals: 'Objectifs' + suf + '.dc.html', habits: 'Habitudes' + suf + '.dc.html', dev: 'Developpement' + suf + '.dc.html', agents: 'Agents' + suf + '.dc.html' };
+
+    const tkk = this.isoDay(new Date());
+    s.plusBtn = 'border: 1px solid ' + t.invLine + '; background: transparent; color: ' + t.invInk + '; border-radius: ' + t.rp + '; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; margin-bottom: 2px;';
+    const HAB_GOAL = 7;
+    const TV = (st.tasks || []).filter((x) => !x.done && (x.due || tdy) <= tdy).sort((a, b) => ((a.due || '') < (b.due || '') ? -1 : 1));
+    const meName = ((window.LifeOS && window.LifeOS.settings.name) || '').trim();
+    s.addInp = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? 'rgba(255,255,255,.03)' : 'rgba(255,255,255,.7)') + '; border-radius: 14px; padding: 11px 14px; font: inherit; font-size: 14px; color: ' + t.ink + '; outline: none; min-height: 44px;';
+    s.tagSeg = 'display: inline-flex; padding: 3px; gap: 2px; border-radius: ' + t.rp + '; border: 1px solid ' + t.line + ';';
+    s.addBtn = 'border: 0; border-radius: ' + t.rp + '; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 13px; background: ' + t.strong + '; color: ' + t.strongInk + '; cursor: pointer; white-space: nowrap; min-height: 38px;';
+    const peek = (n) => (window.LifeOS && window.LifeOS.peek ? window.LifeOS.peek(n) : {}) || {};
+    s.tile = 'display: flex; flex-direction: column; gap: 4px; min-width: 0; box-sizing: border-box; padding: 14px 16px; border-radius: ' + (dark ? '16px' : '20px') + '; background: ' + t.panel + '; border: 1px solid ' + t.panelB + '; box-shadow: ' + t.sh + '; color: ' + t.ink + '; text-decoration: none; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);';
+    const tdot = (on) => 'width: 9px; height: 9px; border-radius: 50%; flex: none; background: ' + (on ? 'var(--lifeos-alert, #e0a33a)' : t.faint) + ';';
+    const PR = st.prospects || [];
+    const relances = PR.filter((p) => (p.statut === 'contacte' || p.statut === 'repondu') && p.relance && p.relance <= tdy).length;
+    const aContacter = PR.filter((p) => p.statut === 'a_contacter').length;
+    const contactedToday = Number((st.cfLog || {})[tdy]) || 0;
+    const fT = (st.focusLog || {})[tdy] || { s: 0, m: 0 };
+    const bestSerie = HV.reduce((a, h) => { let n = 0; for (let i = h.hist.length - 1; i >= 0 && h.hist[i]; i--) n++; return Math.max(a, n + (h.done ? 1 : 0)); }, 0);
+    const DV = peek('Developpement'), AG = peek('Agents'), OB = peek('Objectifs'), SP = peek('Sport');
+    const SPX = (window.LifeOS && window.LifeOS.sport) || null;
+    const SPI = SP.rankInfo && SP.rankInfo.v === 2 ? SP.rankInfo : { r: 0, pct: 0, nextName: '', muscle: '' };
+    const SPE = SPX ? SPX.emblem(SPI.r || 0, 46) : { wrap: '', shape: '', inner: '', shine: '', num: '', label: '', color: t.ink, name: 'Non classé' };
+    const RN = ['Aucun rang', 'Bronze', 'Argent', 'Or', 'Platine', 'Diamant', 'Légende'];
+    const spDays = [...new Set((SP.sets || []).map((x) => x.d))];
+    const spToday = spDays.indexOf(tdy) >= 0;
+    const spWeek = spDays.filter((d) => d >= this.weekKey(now)).length;
+    const journalDone = DV.jDay === tdy && !!DV.saved;
+    const isSunday = now.getDay() === 0;
+    const doubts = (AG.doubts || []).length;
+    const goalsN = (OB.goals || []).length;
+    const tiles = [
+      { name: 'Productivité', href: L.productivity, value: TV.length + (TV.length > 1 ? ' tâches' : ' tâche'), sub: 'Focus : ' + fT.s + ' session' + (fT.s > 1 ? 's' : '') + ' aujourd\'hui', alert: TV.length > 0, title: 'Tâches, Focus, boîte d\'idées, agenda' },
+      { name: 'Objectifs', href: L.goals, value: 'Palier ' + (curP.i + 1) + ' · ' + pct(curP.val, curP.target) + ' %', sub: eur(curP.val) + ' sur ' + curP.amount + (goalsN ? ' · ' + goalsN + ' objectifs' : ''), alert: false, title: 'Paliers d\'argent et objectifs' },
+      { name: 'Habitudes', href: L.habits, value: nHab + ' / ' + HV.length + ' faites', sub: 'Meilleure série : ' + bestSerie + (bestSerie > 1 ? ' jours' : ' jour'), alert: nHab < HV.length, title: 'Habitudes, Flames, calendrier' },
+      { name: 'Sport', href: 'Sport.dc.html', emb: true, em: SPE, bar: 'display: block; height: 100%; width: ' + SPI.pct + '%; background: ' + SPE.color + '; border-radius: inherit;', value: SPE.name, sub: SPI.r ? (SPI.nextName ? SPI.pct + ' LP · ' + SPI.muscle : 'Rang maximum') : 'Fais ta première série pour être classé', alert: !spToday, title: 'Gym et poids du corps : séances, records, rangs' },
+      { name: 'Classement', href: 'Classement.dc.html', value: 'Niveau ' + ((window.LifeOS && window.LifeOS.xp) ? window.LifeOS.xp.summary().level : 0), sub: 'Toi, tes amis et le monde', alert: false, title: 'Classement amis et monde' }
+    ].map((x) => Object.assign({ emb: false, em: SPE, bar: '' }, x, { plain: !x.emb, dot: tdot(x.alert) }));
+
+    // ---------- version téléphone (maquette validée) ----------
+    const m = {};
+    const cardBg = dark ? '#151517' : '#ffffff', softBg = dark ? 'rgba(255,255,255,.06)' : '#f1f2f4';
+    m.hero = 'position: relative; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 28px; background: ' + t.inv + '; color: ' + t.invInk + '; text-decoration: none; box-shadow: 0 18px 40px rgba(13,14,16,.22);';
+    m.heroChip = 'font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1);';
+
+    const XPS = (window.LifeOS && window.LifeOS.xp) ? window.LifeOS.xp.summary() : { level: 0, into: 0, need: 1000, pct: 0, today: 0, streak: 0, mult: 1 };
+    const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString('fr-FR');
+    m.lvFill = 'display: block; height: 100%; width: ' + XPS.pct + '%; border-radius: inherit; background: ' + t.invInk + '; transition: width .6s ease;';
+    m.slot = 'display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 18px; text-decoration: none; background: ' + t.strong + '; color: ' + t.strongInk + ';';
+    m.secLbl = 'font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ' + t.mut + '; padding: 12px 4px 4px;';
+    m.row = 'display: flex; align-items: center; gap: 12px; padding: 7px 4px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: left;';
+    m.inp = 'flex: 1; min-width: 0; box-sizing: border-box; border: 1px solid ' + t.line + '; background: ' + softBg + '; color: ' + t.ink + '; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 16px; min-height: 44px;';
+    m.addB = 'width: 44px; height: 44px; flex: none; border: 0; border-radius: 14px; background: ' + t.strong + '; color: ' + t.strongInk + '; font: inherit; font-size: 22px; font-weight: 800; cursor: pointer;';
+    prios.forEach((p, i) => { const d = PV[i] && PV[i].done; p.mChk = 'width: 24px; height: 24px; flex: none; border-radius: 8px; box-sizing: border-box; display: grid; place-items: center; font-size: 13px; font-weight: 900; color: ' + t.strongInk + '; background: ' + (d ? t.strong : 'transparent') + '; border: 2px solid ' + (d ? t.strong : t.faint) + ';'; p.mMark = d ? '✓' : ''; p.mTxt = 'flex: 1; min-width: 0; font-size: 14px; font-weight: 700;' + (d ? ' color: ' + t.mut + '; text-decoration: line-through;' : ''); });
+    const habsAll = (st.habits || []), habsDone = habsAll.filter((h) => (h.log || {})[tdy] === 1).length;
+    const mHabs = habsAll.map((h) => { const on = (h.log || {})[tdy] === 1; return { n: h.n, pressed: String(on), aria: h.n + (on ? ' : fait' : ' : à faire'), sub: on ? '✓ fait' : 'Toucher · +150',
+      style: 'display: flex; flex-direction: column; justify-content: space-between; gap: 6px; min-height: 72px; padding: 10px; border-radius: 16px; border: 0; font: inherit; cursor: pointer; text-align: left; background: ' + (on ? t.strong : softBg) + '; color: ' + (on ? t.strongInk : t.ink) + ';',
+      toggle: () => this.setState((prevSt) => ({ habits: prevSt.habits.map((x) => x.id === h.id ? this.hSet(x, tdy, on ? null : 1) : x) })) }; });
+    const slotNow = todayB.filter((b) => toMin(b.s) <= nowMin && nowMin < toMin(b.e))[0] || todayB.filter((b) => toMin(b.s) > nowMin)[0];
+    const afterSlot = slotNow ? todayB.filter((b) => toMin(b.s) > toMin(slotNow.s))[0] : null;
+    const LOx = window.LifeOS || {}, BX = LOx.xp ? LOx.xp.bosses(st.revenus || [], { killLog: st.killLog, prios: st.prios }) : null;
+    const cur$ = (LOx.settings || {}).currency === 'Rs' ? 'Rs' : '€';
+    const money = (eur) => Math.round(LOx.toDisp ? LOx.toDisp(eur) : eur).toLocaleString('fr-FR') + ' ' + cur$;
+    const bossB = BX ? BX.boss : null, bossGoalTxt = (b) => (b.kind === 'total' ? money(b.target) + ' gagnés au total' : money(b.target) + ' en un seul mois');
+    const hitRecent = st.hitAt && Date.now() - st.hitAt < 1000;
+    const LN = LOx.xp && LOx.xp.launch ? LOx.xp.launch(st.revenus || []) : { on: false, has: false };
+    const launchSteps = (LN.steps || []).map((x) => ({ name: x.name, pressed: x.done ? 'true' : 'false', aria: (x.done ? 'Fait : ' : 'À faire : ') + x.name,
+      row: 'display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 4px; border: 0; background: transparent; color: ' + t.invInk + '; font: inherit; text-align: left; cursor: ' + (x.auto ? 'default' : 'pointer') + ';',
+      chk: 'width: 22px; height: 22px; flex: none; border-radius: 7px; box-sizing: border-box; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: ' + t.inv + '; background: ' + (x.done ? t.invInk : 'transparent') + '; border: 2px solid ' + (x.done ? t.invInk : 'rgba(127,127,127,.55)') + ';',
+      mark: x.done ? '✓' : '', txt: 'flex: 1; min-width: 0; font-size: 13.5px; font-weight: 700;' + (x.done ? ' color: ' + t.invMut + '; text-decoration: line-through;' : ''),
+      tag: 'flex: none; font-size: 10.5px; font-weight: 800; color: ' + t.invMut + ';', xp: x.auto ? 'via « J\'ai encaissé »' : '+200 XP',
+      toggle: () => { if (x.auto || !LOx.xp) return; LOx.xp.toggleLaunch(x.i); this.setState((pS) => ({ launchTick: (pS.launchTick || 0) + 1, hitAt: x.done ? 0 : Date.now(), hitAmt: 0 })); clearTimeout(this._hitT); this._hitT = setTimeout(() => this.setState({ hitAt: 0 }), 1000); try { if (!x.done && navigator.vibrate) navigator.vibrate(20); } catch (e) {} } }));
+    const FL = LOx.flame ? LOx.flame.now() : { n: 0, jokerUsed: false, paused: false };
+    const trophies = (LN.has && LN.killed ? [{ emoji: LOx.xp.lookOf(-1).emoji, name: 'Le Démarrage' }] : []).concat(BX ? BX.list.filter((b) => b.killed && b.killed !== 'avant').map((b) => ({ emoji: b.look.emoji, name: b.name })) : []);
+    m.trophy = 'display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; text-decoration: none; color: ' + t.ink + '; background: ' + cardBg + ';';
+    const LK = LN.on ? LOx.xp.lookOf(-1) : (BX && BX.look) || { emoji: '🏆', tint: '#8a94a6' };
+    m.orb = 'width: 74px; height: 74px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 32px; line-height: 1; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.55) 0 5%, ' + LK.tint + ' 26%, #1a1b1f 72%, #0d0e10 100%); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 22px ' + LK.tint + '55;';
+    m.hpFill = 'display: block; height: 100%; width: ' + (LN.on ? LN.hpPct : BX ? BX.hpPct : 100) + '%; border-radius: 999px; background: ' + t.invInk + ';';
+    m.lvRow = 'display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 18px; text-decoration: none; color: ' + t.ink + '; background: ' + cardBg + ';';
+    m.track = dark ? 'rgba(255,255,255,.1)' : '#e4e5e8';
+    m.revBtn = 'min-height: 46px; border: 0; border-radius: 999px; padding: 0 16px; background: ' + t.invInk + '; color: ' + t.inv + '; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;';
+    m.revIcon = 'width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: rgba(127,127,127,.22); color: ' + t.invInk + '; display: grid; place-items: center; cursor: pointer;';
+    m.revInp = 'box-sizing: border-box; min-height: 46px; border: 1px solid rgba(127,127,127,.35); background: rgba(127,127,127,.14); color: ' + t.invInk + '; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 16px;';
+    m.revCancel = 'min-height: 46px; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; padding: 0 8px;';
+    m.remBox = 'display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 18px; background: ' + cardBg + '; border: 1px dashed ' + t.faint + ';';
+    m.remBtn = 'flex: none; min-height: 36px; border: 0; border-radius: 999px; padding: 0 14px; background: ' + t.strong + '; color: ' + t.strongInk + '; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;';
+    m.remX = 'flex: none; width: 30px; height: 30px; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; cursor: pointer;';
+    m.dmg = "position: absolute; right: 22px; top: 52px; pointer-events: none; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 28px; font-weight: 800; color: #ff6b2c;";
+    m.banner = 'display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px; background: ' + t.strong + '; color: ' + t.strongInk + '; animation: lifeos-sheet .3s cubic-bezier(.23,1,.32,1);';
+    m.bnBtn = 'border: 0; border-radius: 999px; padding: 9px 14px; background: ' + t.strongInk + '; color: ' + t.strong + '; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;';
+    m.bnX = 'border: 0; background: transparent; color: inherit; opacity: .6; width: 30px; height: 30px; cursor: pointer; font: inherit;';
+    prios.forEach((p, i) => { const d = PV[i] && PV[i].done; p.mXp = 'flex: none; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; background: ' + (d ? t.strong : softBg) + '; color: ' + (d ? t.strongInk : t.mut) + ';'; });
+    const killDone = PV.filter((x) => x.done).length;
+    const seenL = st.seenLevel == null ? XPS.level : st.seenLevel, seenB = st.seenBoss == null ? (BX ? BX.cur : 0) : st.seenBoss;
+    const lastKilled = BX && BX.cur > 0 ? BX.list[(BX.cur < 0 ? BX.list.length : BX.cur) - 1] : (BX && BX.cur < 0 ? BX.list[BX.list.length - 1] : null);
+    const bossBanner = BX && (BX.cur < 0 ? BX.list.length : BX.cur) > seenB && lastKilled && lastKilled.killed !== 'avant';
+    const launchBanner = !bossBanner && LN.has && LN.killed && !st.seenLaunch;
+    const lvBanner = !bossBanner && !launchBanner && XPS.level > seenL;
+    const shareStats = [['Niveau', String(XPS.level)], ['Série', XPS.streak ? XPS.streak + ' j' : '—'], ['Ce mois', BX ? money(BX.thisMonth) : '—']];
+    m.agenda = 'display: flex; flex-direction: column; gap: 2px; padding: 14px 10px 10px; border-radius: 22px; background: ' + cardBg + '; color: ' + t.ink + ';';
+    m.abChip = 'flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12px; font-weight: 800; background: ' + softBg + '; color: ' + t.ink + '; cursor: pointer;';
+    m.ci = 'display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 22px; background: ' + cardBg + '; color: ' + t.ink + '; text-decoration: none;';
+    m.ciIco = 'width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: ' + (ciToday ? softBg : t.strong) + '; color: ' + (ciToday ? t.ink : t.strongInk) + ';';
+    m.ciGo = 'padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 800; background: ' + (ciToday ? softBg : t.strong) + '; color: ' + (ciToday ? t.ink : t.strongInk) + ';';
+    const mCard = (darkCard) => 'display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 22px; text-decoration: none; min-height: 140px; box-sizing: border-box; min-width: 0; background: ' + (darkCard ? t.inv : cardBg) + '; color: ' + (darkCard ? t.invInk : t.ink) + ';';
+    const mTile = (o) => Object.assign({ emb: false, icon: true, em: SPE, path: '', hasBar: false, bar: '', dark: false }, o);
+    const mTiles = [
+      mTile({ name: 'Productivité', href: L.productivity, dark: true, path: 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9', value: String(TV.length), sub: (TV.length > 1 ? 'tâches à faire' : 'tâche à faire') + ' · Focus ' + fT.m + ' min' }),
+      mTile({ name: 'Objectifs', href: L.goals, path: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', value: pct(curP.val, curP.target) + ' %', hasBar: true, bar: 'display: block; height: 100%; width: ' + pct(curP.val, curP.target) + '%; border-radius: 999px; background: ' + t.ink + ';', sub: 'Palier ' + (curP.i + 1) + ' · ' + curP.amount }),
+      mTile({ name: 'Sport', href: 'Sport.dc.html', emb: true, icon: false, em: SPX ? SPX.emblem(SPI.r || 0, 34) : SPE, value: SPE.name, hasBar: true, bar: 'display: block; height: 100%; width: ' + (SPI.pct || 0) + '%; border-radius: 999px; background: ' + (SPI.r ? SPE.color : t.faint) + ';', sub: SPI.r ? (SPI.nextName ? SPI.pct + ' LP · vers ' + SPI.nextName : 'Rang maximum') : 'Note ta 1re série' }),
+      mTile({ name: 'Bilan', href: L.dev, path: 'M4 4h12l4 4v12H4zM8 12h8M8 16h5', value: revDone ? 'Fait ✓' : (isSunday ? 'Ce soir' : 'Dimanche'), sub: 'revue de la semaine' })
+    ].map((x) => Object.assign(x, {
+      card: mCard(x.dark),
+      icoBox: 'width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: ' + (x.dark ? 'rgba(255,255,255,.1)' : softBg) + ';',
+      lblStyle: 'font-size: 12.5px; font-weight: 700; color: ' + (x.dark ? t.invMut : t.mut) + ';',
+      valStyle: "font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -0.02em; line-height: 1; color: " + (x.emb && SPI.r ? SPE.color : (x.dark ? t.invInk : t.ink)) + ';',
+      barTrack: 'display: block; height: 6px; border-radius: 999px; overflow: hidden; background: ' + (dark ? 'rgba(255,255,255,.08)' : '#edeef0') + ';',
+      subStyle: 'font-size: 12px; font-weight: 600; color: ' + (x.dark ? t.invMut : t.mut) + ';'
+    }));
+    return Object.assign(this.emEngine(t, s), {
+      openPlan: this.open('plan', (p) => ({ rows: (p.week || []).map((b) => Object.assign({}, b, { d: (b.d || []).slice() })) })),
+      openBoss: this.open('boss', (p) => ({ values: { name: p.bossName || 'Le Gardien des 100 €', target: String(p.bossTarget || 100) } })),
+      openCf: this.open('cf', (p) => ({ values: { today: String((p.cfLog || {})[tkk] || 0), obj: String(p.cfObj || 50), rep: String(p.cfRep || 0), rdv: String(p.cfRdv || 0), cli: String(p.cfCli || 0) } })),
+      openPrios: this.open('prios', (p) => ({ rows: p.prios.filter(visP).map((x) => Object.assign({}, x)) })),
+      openRev: this.open('rev', (p) => ({ rows: p.revenus.map((r) => ({ m: String((window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).toDisp(r.m)), src: r.src, d: r.d })) })),
+      openHabs: this.open('habs', (p) => ({ rows: p.habits.map((h) => Object.assign({}, h)) })),
+      t: t, s: s, dark: dark, light: !dark, L: L,
+      tiles: tiles,
+      noPrio: PV.length === 0,
+      tagOpts: [['perso', 'Perso'], ['copyfy', 'Projet'], ['stage', 'École']].map((o) => { const on = (st.newTag || 'perso') === o[0]; return { label: o[1], pressed: String(on), pick: () => this.setState({ newTag: o[0] }), style: 'border: 0; border-radius: ' + t.rp + '; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + ';' }; }),
+      accCard: cardBg,
+      hello: meName ? 'Bonjour, ' + meName : 'Bonjour', meName: meName || 'Toi', meInit: (meName || 'L').charAt(0).toUpperCase(),
+      themeLabel: dark ? 'Passer en clair' : 'Passer en sombre',
+      switching: st.switching ? '1' : '0',
+      toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false }), 2200); },
+      dateLine: cap(JOURS[now.getDay()]) + ' ' + now.getDate() + ' ' + MOIS[now.getMonth()] + ' · ' + nPrio + '/' + PV.length + ' priorités · ' + nHab + '/' + HV.length + ' habitudes',
+      muTime: mu.hour + ':' + mu.minute, paTime: pa.hour + ':' + pa.minute,
+      offTxt: '· ' + (diff >= 0 ? '−' : '+') + Math.abs(diff) + ' h',
+      parisTitle: good ? 'Bon moment pour appeler un artisan' : 'Hors des heures de bureau en France',
+      gOffTxt: 'Maurice = Paris + ' + diff + ' h',
+      callTxt: callTxt,
+      levelTxt: 'Niveau ' + XPS.level,
+      xpInto: into, xpTodayTxt: '+' + fmtN(XPS.today) + ' XP aujourd\'hui',
+      m: m, mTiles: mTiles, mName: meName || 'toi', mPal: String(curP.i + 1),
+      mHp: hpLeft ? Math.round(hpLeft) + ' / ' + bT : 'Vaincu', mWon: eur(Math.min(total, bT)) + ' gagnés', mLeft: hpLeft ? eur(hpLeft) + ' pour le vaincre' : 'Boss vaincu ✓',
+      mCiPath: ciToday ? 'M5 12l5 5 9-10' : 'M13 2L4 14h7l-1 8 9-12h-7z',
+      mCiTitle: ciToday ? 'Check-in fait ✓' : 'Check-in du soir',
+      mCiSub: ciToday ? 'Fait · série de ' + ciStreak + (ciStreak > 1 ? ' jours' : ' jour') : FL.paused ? '⏸️ Pause jusqu\'au ' + FL.pause.to.split('-').reverse().slice(0, 2).join('/') + ' · ta flamme est protégée' : '2 min · +' + fmtN(300 * XPS.mult) + ' XP' + (FL.jokerUsed ? ' · 🛡️ joker utilisé' : ' · 🛡️ 1 joker cette semaine'),
+      lvAria: 'Niveau ' + XPS.level + ' sur 100. ' + (XPS.level >= 100 ? '' : 'Niveau ' + (XPS.level + 1) + ' dans ' + fmtN(XPS.need - XPS.into) + ' XP'),
+      lvStreakShort: (XPS.streak ? '🔥 ' + XPS.streak + ' j' : '🔥 0') + (FL.paused ? ' ⏸️' : FL.jokerUsed ? '' : ' 🛡️'),
+      hasBanner: !!(bossBanner || lvBanner), bnIco: bossBanner ? '⚔️' : '⬆️',
+      bnTitle: bossBanner ? lastKilled.name + ' vaincu !' : 'Niveau ' + XPS.level + ' atteint !',
+      bnSub: bossBanner ? '+' + fmtN(lastKilled.xp) + ' XP · montre-le en story' : 'Montre ta progression en story',
+      bnShare: () => { if (!LOx.share) return; if (bossBanner) LOx.share({ kind: 'boss', kicker: 'Boss vaincu', title: lastKilled.name, sub: bossGoalTxt(lastKilled), big: '+' + fmtN(lastKilled.xp) + ' XP', bigSub: 'Boss ' + (lastKilled.i + 1) + ' / ' + BX.list.length + ' de ma kill list', stats: shareStats, text: 'Boss vaincu sur LifeOS XP : ' + lastKilled.name + ' !' }); else LOx.share({ kind: 'niveau', kicker: 'Niveau atteint', title: 'Niveau ' + XPS.level, sub: 'sur 100 · LifeOS XP', big: String(XPS.level), bigSub: fmtN(XPS.total) + ' XP au total', bar: XPS.level / 100, stats: shareStats, text: 'Niveau ' + XPS.level + ' sur LifeOS XP !' }); this.setState({ seenLevel: XPS.level, seenBoss: BX ? (BX.cur < 0 ? BX.list.length : BX.cur) : 0 }); },
+      bnClose: () => this.setState({ seenLevel: XPS.level, seenBoss: BX ? (BX.cur < 0 ? BX.list.length : BX.cur) : 0 }),
+      bossCls: hitRecent ? 'lifeos-shake' : '', showDmg: !!hitRecent, dmgTxt: '−' + money(st.hitAmt || 0),
+      bossChip: bossB ? 'Boss ' + (BX.cur + 1) + ' / ' + BX.list.length : 'Kill list terminée', bossReward: bossB ? 'Récompense +' + fmtN(bossB.xp) + ' XP' : '',
+      bossKicker: bossB ? 'Ton adversaire' : 'Tous vaincus', bxName: bossB ? bossB.name : 'Légende de l\'argent', bossGoal: bossB ? bossGoalTxt(bossB) : 'Tu as battu les ' + (BX ? BX.list.length : 9) + ' Boss.',
+      bossAlive: !!bossB, bossHp: bossB ? money(BX.hp) + ' / ' + money(bossB.target) : '',
+      bossHave: bossB ? (bossB.kind === 'total' ? 'Gagné au total : ' + money(BX.total) : 'Ce mois-ci : ' + money(BX.thisMonth)) + ' · encore ' + money(BX.hp) + ' pour le vaincre' : '',
+      bossEmoji: LK.emoji,
+      bossActOn: !!(BX && BX.boss && !LN.on), bossAct: BX && BX.boss ? (BX.actFull ? '⚔️ Tes actions : −' + money(BX.actDmg) + ' (max 15 % atteint, le reste se gagne en vendant)' : BX.actDmg > 0 ? '⚔️ Tes actions : −' + money(BX.actDmg) + ' · chaque tâche cochée = −1 % de PV' : '⚔️ Chaque tâche cochée de ta kill list lui enlève aussi 1 % de PV') : '',
+      hasTrophies: trophies.length > 0, trophyIcons: trophies.map((x) => x.emoji).join(' '), trophyCount: trophies.length + (trophies.length > 1 ? ' trophées' : ' trophée'), trophyAria: 'Mes trophées : ' + trophies.map((x) => x.name).join(', '),
+      remNudge: !!(LOx.reminder && !LOx.reminder.get() && !st.remHidden && !(LOx.push && LOx.push.state() === 'on')), remNudgeTxt: (LOx.push && LOx.push.state() === 'off' ? 'Active les notifications pour ne pas oublier ton check-in de ' : 'Ajoute un rappel quotidien à ') + (((() => { try { return JSON.parse(localStorage.getItem('lifeos:profile') || '{}').ciHour; } catch (e) { return 0; } })()) || 21) + ' h' + (LOx.push && LOx.push.state() === 'off' ? '.' : ' pour ne pas oublier ton check-in.'),
+      addRem: () => { if (LOx.push && LOx.push.state() === 'off') { LOx.push.enable().then(() => this.setState({ remTick: Date.now() }), () => { if (LOx.reminder) LOx.reminder.add(); this.setState({ remTick: Date.now() }); }); return; } if (LOx.reminder) LOx.reminder.add(); this.setState({ remTick: Date.now() }); }, hideRem: () => this.setState({ remHidden: true }),
+      launchOn: !!LN.on, launchSteps: launchSteps,
+      ...(LN.on ? { bossChip: 'Boss 0 · Démarrage', bossReward: 'Récompense +5 000 XP', bossKicker: 'Avant ton premier euro', bxName: 'Le Démarrage',
+        bossGoal: 'Lance ton business en 5 étapes', bossAlive: true, bossHp: (5 - LN.nDone) + ' / 5 étapes',
+        bossHave: 'Chaque étape cochée : −1 PV et +200 XP. Ta première vente le termine.', dmgTxt: st.hitAmt ? '−' + money(st.hitAmt) : '−1 PV' } : {}),
+      ...(launchBanner ? { hasBanner: true, bnIco: '🚀', bnTitle: 'Le Démarrage vaincu !', bnSub: '+5 000 XP · ton premier euro est encaissé',
+        bnShare: () => { if (LOx.share) LOx.share({ kind: 'boss', kicker: 'Boss 0 vaincu', title: 'Le Démarrage', sub: 'Mon premier euro en ligne', big: '+5 000 XP', bigSub: 'Mon business est lancé', stats: shareStats, text: 'J\'ai encaissé mon premier euro sur LifeOS XP !' }); this.setState({ seenLaunch: true }); },
+        bnClose: () => this.setState({ seenLaunch: true }) } : {}),
+      revClosed: !st.revOpen, revOpenV: !!st.revOpen, revAmt: st.revAmt || '', revSrc: st.revSrc || '', revPh: 'Montant (' + cur$ + ')',
+      openRev: () => this.setState({ revOpen: true }), closeRev: () => this.setState({ revOpen: false, revAmt: '', revSrc: '' }),
+      onRevAmt: (e) => this.setState({ revAmt: e.target.value }), onRevSrc: (e) => this.setState({ revSrc: e.target.value }),
+      saveRev: () => {
+        const v = Number(String(this.state.revAmt || '').replace(',', '.')); if (!(v > 0)) return;
+        const eur = LOx.fromDisp ? LOx.fromDisp(v) : v;
+        this.setState((pS) => ({ revenus: (pS.revenus || []).concat([{ m: eur, src: String(pS.revSrc || '').trim() || 'Revenu', d: tdy }]), revOpen: false, revAmt: '', revSrc: '', hitAt: Date.now(), hitAmt: eur }));
+        clearTimeout(this._hitT); this._hitT = setTimeout(() => this.setState({ hitAt: 0 }), 1000);
+        try { if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } catch (e) {}
+      },
+      shareBoss: () => { if (!LOx.share || !BX) return; if (bossB) LOx.share({ kind: 'boss-en-cours', kicker: 'Mon Boss du moment', title: bossB.name, sub: bossGoalTxt(bossB), big: money(BX.hp), bigSub: 'de points de vie restants', bar: 1 - BX.hpPct / 100, stats: shareStats, text: 'Mon Boss du moment sur LifeOS XP : ' + bossB.name }); else LOx.share({ kind: 'legende', kicker: 'Kill list terminée', title: 'Les 9 Boss vaincus', big: '9 / 9', stats: shareStats }); },
+      killTxt: killDone + ' / ' + PV.length + ' · +' + killDone * 100 + ' XP', killEmpty: PV.length === 0,
+      slotTime: slotNow ? fmtH(slotNow.s) + ' – ' + fmtH(slotNow.e) : 'Planning', slotLine: slotNow ? ((toMin(slotNow.s) <= nowMin ? 'Maintenant : ' : 'Prochain : ') + slotNow.l + (afterSlot ? ' · ensuite ' + afterSlot.l + ' à ' + fmtH(afterSlot.s) : '')) : (todayB.length ? 'Plus rien au planning aujourd\'hui' : 'Ajoute tes créneaux de la semaine'),
+      lvN: String(XPS.level), lvToday: '+' + fmtN(XPS.today) + ' XP', lvInto: fmtN(XPS.into) + ' / ' + fmtN(XPS.need) + ' XP',
+      lvNext: XPS.level >= 100 ? 'Niveau maximum' : 'niveau ' + (XPS.level + 1) + ' dans ' + fmtN(XPS.need - XPS.into) + ' XP',
+      lvStreak: XPS.streak ? '🔥 série de ' + XPS.streak + ' j' + (XPS.mult > 1 ? ' · +' + Math.round((XPS.mult - 1) * 100) + ' %' : '') : 'Fais ton check-in pour lancer ta série',
+      hasSlot: !!slotNow, noSlot: !slotNow, noSlotTxt: todayB.length ? 'Plus rien au planning aujourd\'hui. Bravo.' : 'Rien au planning aujourd\'hui. Ajoute tes créneaux →',
+      slotS: slotNow ? fmtH(slotNow.s) : '', slotE: slotNow ? fmtH(slotNow.e) : '', slotL: slotNow ? slotNow.l : '',
+      slotSub: slotNow ? ((toMin(slotNow.s) <= nowMin ? 'En cours' : 'Prochain') + (afterSlot ? ' · ensuite ' + afterSlot.l + ' à ' + fmtH(afterSlot.s) : '')) : '',
+      prioLbl: 'Priorités · ' + PV.filter((x) => x.done).length + ' / ' + PV.length, canAddPrio: PV.length < 3,
+      hasHabs: habsAll.length > 0, habLbl: 'Habitudes · ' + habsDone + ' / ' + habsAll.length, mHabs: mHabs,
+      ciCls: ciLate ? 'lifeos-pulse' : '', ciIco: ciToday ? '✅' : '🔥',
+      ciTitle: ciToday ? 'Check-in fait · +' + ciToday.xp + ' XP' : (ciLate ? 'Check-in du soir à faire' : 'Check-in du soir'),
+      ciSub: ciToday ? '🔥 ' + ciStreak + (ciStreak > 1 ? ' jours de suite' : ' jour') + ' · niveau ' + XPS.level : '2 min, zéro clavier · série : ' + ciStreak + (ciStreak > 1 ? ' jours' : ' jour'),
+      ciGo: ciToday ? 'Revoir' : 'Go →',
+      isJour: isJour, planJourPressed: String(isJour), planSemPressed: String(!isJour),
+      planJour: () => this.setState({ plan: 'jour' }),
+      planSemaine: () => this.setState({ plan: 'semaine' }),
+      rows: rows, axis: axis, curAB: 'Semaine ' + curAB, flipAB: () => this.setState((p) => ({ abFlip: !p.abFlip })), mAgenda: mAgenda, mAgendaSub: mAgendaSub, hasAgenda: todayB.length > 0, showNow: showNow, nowTxt: nowTxt, nowStyle: nowStyle, dayList: dayList, legend: legend,
+      miniMoney: eur(total), miniPalTxt: 'Palier ' + (curP.i + 1) + ' · ' + pct(curP.val, curP.target) + ' % de ' + curP.amount,
+      miniBossTxt: hpLeft ? eur(hpLeft) + ' à gagner pour le vaincre' : 'Vaincu ✓',
+      hp: hp, hpTxt: hpLeft ? 'PV ' + hpLeft + ' / ' + bT : 'VAINCU', bossName: (st.bossName && st.bossName !== 'Le Gardien des 100 €') ? st.bossName : 'Le Gardien des ' + t1Lbl, bossState: hp ? 'en vie' : 'vaincu',
+      cf: cf, funnel: funnel, eq: eq, eqLabels: eqLabels,
+      prios: prios, prioCount: nPrio + ' / ' + PV.length, canAdd: PV.length < 3,
+      newPrio: st.newPrio, newTag: st.newTag,
+      onNewPrio: (e) => this.setState({ newPrio: e.target.value }),
+      onNewTag: (e) => this.setState({ newTag: e.target.value }),
+      addPrio: () => {
+        const txt = (this.state.newPrio || '').trim();
+        if (!txt || this.state.prios.filter(visP).length >= 3) return;
+        this.setState((prevSt) => ({ prios: prevSt.prios.filter(visP).concat([{ id: Date.now(), t: txt, tag: prevSt.newTag, done: false, day: tdy }]), newPrio: '' }));
+      },
+      palPct: pct(curP.val, curP.target) + ' %', palTxt: eur(curP.val) + ' sur ' + curP.amount, palChip: 'Palier ' + (curP.i + 1), palRows: palRows, bossNext: bossNext, spark: spark,
+      amt: st.amt, src: st.src,
+      onAmt: (e) => this.setState({ amt: e.target.value }),
+      onSrc: (e) => this.setState({ src: e.target.value }),
+      addRev: () => {
+        const m = (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).fromDisp(this.state.amt);
+        if (!(m > 0)) return;
+        this.setState((prevSt) => ({ revenus: prevSt.revenus.concat([{ m: m, src: (prevSt.src || '').trim() || 'Revenu', d: tdy }]), amt: '', src: '' }));
+      },
+      habits: habits, habCount: nHab + ' / ' + HV.length + ' aujourd\'hui',
+      g: this.globe(),
+      revueDone: revDone, revueOpen: !revDone,
+      doneRevue: () => this.setState({ revueWeek: this.weekKey(new Date()) }),
+      redoRevue: () => this.setState({ revueWeek: '' }),
+      todayTasks: TV.slice(0, 5).map((x) => ({
+        t: x.t, late: (x.due || tdy) < tdy, aria: 'Terminer : ' + x.t,
+        chk: 'width: 22px; height: 22px; border-radius: 50%; flex: none; padding: 0; cursor: pointer; background: transparent; border: 1.5px solid ' + t.faint + ';',
+        toggle: () => this.setState((p) => ({ tasks: p.tasks.map((y) => (y.id === x.id ? Object.assign({}, y, { done: true, doneAt: tdy }) : y)) }))
+      })),
+      plusProspect: () => this.setState((p) => {
+        const k = this.isoDay(new Date()), v = (Number((p.cfLog || {})[k]) || 0) + 1;
+        const patch = { cfLog: Object.assign({}, p.cfLog || {}, { [k]: v }) };
+        if (v >= HAB_GOAL) patch.habits = (p.habits || []).map((h) => (h.id === 'copyfy' && (h.log || {})[k] !== 1 ? this.hSet(h, k, 1) : h));
+        return patch;
+      }),
+      plusRep: () => this.setState((p) => ({ cfRep: (Number(p.cfRep) || 0) + 1 })),
+      hasTodayTasks: TV.length > 0, tasksMore: TV.length > 5 ? '+' + (TV.length - 5) + ' · Tout voir' : 'Tout voir',
+      lateColor: dark ? '#ff8a8a' : '#b42318'
+    });
+  }
+}
+</script>
+</body>
+</html>

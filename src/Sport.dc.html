@@ -1,0 +1,1269 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Sport</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[data-switching="1"],[data-switching="1"] *{transition:background-color 2s ease-in-out,color 2s ease-in-out,border-color 2s ease-in-out,fill 2s ease-in-out,stroke 2s ease-in-out,box-shadow 2s ease-in-out,opacity 2s ease-in-out!important}
+.sp-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.sp-ring{transition:stroke-dashoffset 300ms linear}
+@keyframes sp-swap{from{opacity:0;filter:blur(3px);transform:scale(.98)}to{opacity:1;filter:blur(0);transform:none}}
+.sp-swap{animation:sp-swap 220ms cubic-bezier(0.23,1,0.32,1)}
+@keyframes sp-lap{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sp-lap0{animation:sp-lap 200ms cubic-bezier(0.23,1,0.32,1)}
+@keyframes sp-blink{50%{opacity:.35}}
+.sp-live{animation:sp-blink 1.6s ease-in-out infinite}
+@keyframes sp-island{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+.sp-island{animation:sp-island 320ms cubic-bezier(0.32,0.72,0,1)}
+@media (prefers-reduced-motion: reduce){.sp-ring{transition:none}.sp-swap,.sp-lap0,.sp-live,.sp-island{animation:none}}
+.sp-in1{animation:sp-lap 300ms cubic-bezier(0.23,1,0.32,1) both}.sp-in2{animation:sp-lap 300ms 50ms cubic-bezier(0.23,1,0.32,1) both}.sp-in3{animation:sp-lap 300ms 90ms cubic-bezier(0.23,1,0.32,1) both}
+@keyframes sp-up{from{transform:translateY(100%)}to{transform:none}}
+.sp-sheet{animation:sp-up 420ms cubic-bezier(0.32,0.72,0,1) both}
+@keyframes sp-fade{from{opacity:0}to{opacity:1}}
+.sp-dim{animation:sp-fade 300ms ease both}
+@media (max-width:760px){.sp-sheet{padding-bottom:calc(110px + env(safe-area-inset-bottom))!important}}
+@media (prefers-reduced-motion: reduce){.sp-in1,.sp-in2,.sp-in3,.sp-sheet{animation:none}}
+</style>
+</helmet>
+<div data-switching="{{switching}}" style="{{s.root}}">
+  <div aria-hidden="true" style="{{s.orbWrap}}">
+    <div aria-hidden="true" style="position: absolute; width: 500px; height: 500px; left: 40%; top: -260px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 200px; height: 200px; right: -50px; bottom: 10%; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+  </div>
+  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
+
+    <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS</div>
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <a href="{{L.accueil}}" style="{{N.accueil}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+        <a href="CheckIn.dc.html" style="{{N.checkin}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
+        <a href="{{L.productivity}}" style="{{N.productivity}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Focus et tâches</a>
+        <a href="{{L.goals}}" style="{{N.goals}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>Objectifs</a>
+        <a href="{{L.habits}}" style="{{N.habits}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Habitudes</a>
+        <a href="Sport.dc.html" style="{{N.sport}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>Sport</a>
+        <a href="{{L.dev}}" style="{{N.dev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 12h8M8 16h5"></path></svg>Bilan</a>
+        <a href="Parametres.dc.html" style="{{N.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Paramètres</a>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 4px 2px">
+        <div>
+          <h1 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1">Sport</h1>
+          <div style="color: {{t.mut}}; font-weight: 600; font-size: 13px; margin-top: 2px">{{subLine}}</div>
+        </div>
+        <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}}">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+        </button>
+      </header>
+
+      <sc-if value="{{vMain}}" hint-placeholder-val="{{ true }}">
+      <sc-if value="{{hasLive}}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="lifeos-press sp-island" onClick="{{resume}}" aria-label="{{ch.islandAria}}" style="{{s.liveBanner}}"><i class="{{ch.dotCls}}" aria-hidden="true" style="{{ch.dot}} flex: none"></i><span style="display: flex; flex-direction: column; gap: 2px; text-align: left; flex: 1; min-width: 0"><b style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{liveName}} · {{ch.islandSet}}</b><span style="font-size: 12px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ch.islandSub}}</span></span><span class="sp-num" style="flex: none; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{ch.islandClock}}</span></button>
+      </sc-if>
+
+      <div class="sp-home" style="display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 640px; align-self: center">
+        <button type="button" class="lifeos-press sp-in1" onClick="{{goProg}}" aria-label="Ton rang : {{heroName}}. Voir ta progression" style="{{s.rankRow}}">
+          <span class="lifeos-emblem" style="{{smEm.wrap}}"><span style="{{smEm.shape}}"><span style="{{smEm.inner}}"></span><span style="{{smEm.shine}}"></span><b style="{{smEm.num}}">{{smEm.label}}</b></span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left">
+            <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">Ton rang</span>
+            <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: {{smRankColor}}">{{heroName}}</b>
+            <span style="{{sm.track}}"><i style="{{heroBar}}"></i></span>
+            <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{smRankSub}}</span>
+          </span>
+          <span aria-hidden="true" style="color: {{t.mut}}; font-weight: 800">›</span>
+        </button>
+
+        <section aria-label="Démarrer une séance" class="sp-in2" style="{{sm.hero}}">
+          <span style="font-size: 12.5px; font-weight: 700; color: {{t.invMut}}">{{nextKick}}</span>
+          <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.03em; line-height: 1">{{smName}}</span><span style="font-size: 13px; font-weight: 600; color: {{t.invMut}}">{{smList}}</span></span>
+          <button type="button" class="lifeos-press" onClick="{{smGo}}" style="{{sm.go}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{smIcon}}"></path></svg>{{smGoLbl}}</button>
+          <sc-if value="{{smHasR}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{openPick}}" style="{{s.heroLink}}">Faire une autre séance</button></sc-if>
+        </section>
+
+        <section aria-label="Mes séances" class="sp-in3" style="{{s.card}} gap: 4px">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0 2px 8px"><h2 style="{{s.h2}}">Mes séances</h2><button type="button" class="lifeos-press" onClick="{{openPick}}" style="{{s.btnGhost}} min-height: 36px">+ Nouvelle</button></div>
+          <sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0 0 6px; font-size: 13.5px; font-weight: 700">{{msg}}</p></sc-if>
+          <sc-for list="{{routines}}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid {{t.line}}">
+              <button type="button" onClick="{{r.edit}}" title="Modifier la séance type" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 2px 0"><b style="font-size: 15px">{{r.name}}</b><span style="font-size: 12.5px; font-weight: 600; color: {{t.mut}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.list}}</span></button>
+              <button type="button" class="lifeos-press" onClick="{{r.start}}" aria-label="Démarrer {{r.name}}" style="{{s.playBtn}}"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"></path></svg></button>
+            </div>
+          </sc-for>
+          <sc-if value="{{noRoutines}}" hint-placeholder-val="{{ false }}"><p style="margin: 4px 2px 0; font-size: 13.5px; color: {{t.mut}}">Pas encore de séance. Touche « + Nouvelle » : une séance prête s'ajoute en 1 clic.</p></sc-if>
+        </section>
+      </div>
+
+      <sc-if value="{{pickOpen}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" onClick="{{closePick}}" class="sp-dim" style="position: fixed; inset: 0; z-index: 70; background: rgba(13,14,16,.45)"></div>
+        <section role="dialog" aria-label="Quelle séance ?" class="sp-sheet" style="{{s.sheetBox}}">
+          <span aria-hidden="true" style="align-self: center; width: 40px; height: 5px; border-radius: 999px; background: {{t.line}}"></span>
+          <div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 24px; font-weight: 800">Quelle séance ?</h2><button type="button" onClick="{{closePick}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+          <sc-if value="{{hasRoutines}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 8px"><span style="{{s.sheetLbl}}">Mes séances</span>
+              <sc-for list="{{routines}}" as="r" hint-placeholder-count="2"><button type="button" class="lifeos-press" onClick="{{r.start}}" style="{{s.sheetRow}}"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left"><b style="font-size: 15px">{{r.name}}</b><span style="font-size: 12px; font-weight: 600; color: {{t.mut}}">{{r.meta}}</span></span><span style="font-size: 13px; font-weight: 800">Démarrer</span></button></sc-for>
+            </div>
+          </sc-if>
+          <div style="display: flex; flex-direction: column; gap: 8px"><span style="{{s.sheetLbl}}">Séances prêtes · ajoutées en 1 clic</span>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{presets}}" as="ps" hint-placeholder-count="6"><button type="button" class="lifeos-press" onClick="{{ps.go}}" style="{{s.presetBtn}} width: 100%"><b style="font-size: 14.5px">{{ps.l}}</b><span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}">{{ps.sub}}</span></button></sc-for>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+            <button type="button" class="lifeos-press" onClick="{{startEmpty}}" style="{{s.btnGhost}} min-height: 52px; justify-content: center">Séance libre</button>
+            <button type="button" class="lifeos-press" onClick="{{newRoutine}}" style="{{s.btn}} min-height: 52px; justify-content: center">+ Créer la mienne</button>
+          </div>
+        </section>
+      </sc-if>
+
+      </sc-if>
+
+      <sc-if value="{{vProg}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 980px; align-self: center">
+        <div style="display: flex; align-items: center; gap: 10px">
+          <button type="button" class="lifeos-press" onClick="{{backMain}}" aria-label="Retour à Sport" style="{{s.closeBtn}} width: 44px; height: 44px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
+          <h2 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -0.02em">Ta progression</h2>
+        </div>
+        <section aria-label="30 derniers jours" style="{{s.card}} gap: 10px">
+          <span style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 15px; font-weight: 800">30 derniers jours</span><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{smDaysTxt}}</span></span>
+          <span style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 460px"><sc-for list="{{smDays}}" as="dd" hint-placeholder-count="30"><i style="{{dd}}"></i></sc-for></span>
+        </section>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+        <div role="group" aria-label="Type d'entraînement" style="{{s.seg}}">
+          <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="2"><button type="button" onClick="{{tb.pick}}" aria-pressed="{{tb.pressed}}" style="{{tb.style}}">{{tb.label}}</button></sc-for>
+        </div>
+        <span style="{{s.chip}}">{{bwTxt}}</span>
+        <div role="group" aria-label="Unité de poids" style="{{s.seg}}"><sc-for list="{{units}}" as="un" hint-placeholder-count="2"><button type="button" onClick="{{un.pick}}" aria-pressed="{{un.pressed}}" style="{{un.style}}">{{un.label}}</button></sc-for></div>
+        <button type="button" onClick="{{openProfil}}" aria-label="Modifier ton profil sportif" title="Modifier ton profil sportif" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button>
+      </div>
+
+      <section aria-label="Tes rangs" style="{{s.inv}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+          <h2 style="{{s.h2}}">{{ranksTitle}}</h2>
+        </div>
+        <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 6px 0 4px">
+          <span class="lifeos-emblem" style="{{hero.wrap}}"><span style="{{hero.shape}}"><span style="{{hero.inner}}"></span><span style="{{hero.shine}}"></span><b style="{{hero.num}}">{{hero.label}}</b></span></span>
+          <span style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px">
+            <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: {{heroColor}}">{{heroName}}</b>
+            <span style="font-size: 13px; color: {{t.invMut}}; font-weight: 600">{{heroSub}}</span>
+            <span style="display: block; height: 8px; border-radius: 99px; background: {{t.invLine}}; overflow: hidden; max-width: 420px"><i style="{{heroBar}}"></i></span>
+          </span>
+        </div>
+        <p class="sp-howto" style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.invMut}}">{{ranksHint}}</p>
+        <div class="sp-howto" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><sc-for list="{{ladder}}" as="ld" hint-placeholder-count="6"><span style="{{ld.style}}">{{ld.l}}</span></sc-for></div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px">
+          <sc-for list="{{muscles}}" as="mu" hint-placeholder-count="6">
+            <div style="border: 1px solid {{t.invLine}}; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <span style="display: flex; align-items: center; gap: 10px"><span class="lifeos-emblem" style="{{mu.em.wrap}}"><span style="{{mu.em.shape}}"><span style="{{mu.em.inner}}"></span><span style="{{mu.em.shine}}"></span><b style="{{mu.em.num}}">{{mu.em.label}}</b></span></span><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><b style="font-size: 14px">{{mu.name}}</b><span style="{{mu.chip}}">{{mu.rank}}</span></span></span>
+              <span style="font-size: 12.5px; color: {{t.invMut}}">{{mu.best}}</span>
+              <span style="display: block; height: 5px; border-radius: 99px; background: {{t.invLine}}; overflow: hidden"><i style="{{mu.fill}}"></i></span>
+              <span style="font-size: 12px; color: {{t.invMut}}">{{mu.next}}</span>
+              <sc-if value="{{mu.canGo}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{mu.go}}" style="{{s.btnInvGhost}} align-self: flex-start">{{mu.goLbl}}</button></sc-if>
+            </div>
+          </sc-for>
+        </div>
+        <sc-if value="{{noRanked}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.invMut}}">Aucun exercice classé ici pour l'instant. Note une série d'un des exercices ci-dessous pour obtenir ton premier rang.</p></sc-if>
+        <sc-if value="{{hasToRank}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; font-weight: 800; color: {{t.invMut}}">À classer ensuite</span>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{toRank}}" as="tr" hint-placeholder-count="6"><button type="button" onClick="{{tr.go}}" style="{{s.btnInvGhost}}">+ {{tr.l}}</button></sc-for></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-label="Tes records" style="{{s.card}} flex: 1 1 360px">
+          <h2 style="{{s.h2}}">Tes records</h2>
+          <sc-if value="{{isGym}}" hint-placeholder-val="{{ true }}"><p class="sp-howto" style="margin: 0; font-size: 12.5px; line-height: 1.5; color: {{t.mut}}">Ta meilleure série par exercice. Le « max estimé » est le poids que tu pourrais soulever une seule fois, calculé à partir de cette série.</p></sc-if>
+          <div style="display: flex; flex-direction: column">
+            <sc-for list="{{records}}" as="rc" hint-placeholder-count="4">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid {{t.line}}; font-size: 13.5px"><span>{{rc.name}}</span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px"><b>{{rc.val}}</b><span style="font-size: 11.5px; color: {{t.mut}}; font-weight: 600">{{rc.sub}}</span></span></div>
+            </sc-for>
+            <sc-if value="{{noRecords}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Tes records apparaîtront ici après ta première série.</p></sc-if>
+          </div>
+        </section>
+        <section aria-label="Historique des séances" style="{{s.card}} flex: 1 1 360px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 style="{{s.h2}}">Historique</h2>
+            <span style="{{s.chip}}">{{weekTxt}}</span>
+          </div>
+          <div style="display: flex; flex-direction: column">
+            <sc-for list="{{history}}" as="hs" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid {{t.line}}"><b style="font-size: 13.5px">{{hs.date}}</b><span style="font-size: 12.5px; color: {{t.mut}}">{{hs.detail}}</span></div>
+            </sc-for>
+            <sc-if value="{{noHistory}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Aucune séance pour l'instant.</p></sc-if>
+          </div>
+        </section>
+      </div>
+      </div>
+      </sc-if>
+      <sc-if value="{{vEdit}}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Séance type" style="{{s.card}} width: 100%; max-width: 860px; align-self: center; box-sizing: border-box; gap: 16px">
+          <div style="display: flex; align-items: center; gap: 10px">
+            <button type="button" onClick="{{cancelEdit}}" aria-label="Annuler" title="Annuler" style="{{s.closeBtn}} flex: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+            <h2 style="{{s.h2}} flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{editTitle}}</h2>
+            <button type="button" onClick="{{saveRoutine}}" style="{{s.btn}} flex: none">Enregistrer</button>
+          </div>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Nom</span>
+            <input type="text" value="{{rdName}}" onChange="{{onRName}}" placeholder="ex. Fessiers" aria-label="Nom de la séance type" style="{{s.inpBox}}">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{nameChips}}" as="nc" hint-placeholder-count="6"><button type="button" onClick="{{nc.pick}}" aria-pressed="{{nc.pressed}}" style="{{nc.style}}">{{nc.l}}</button></sc-for></div>
+          </div>
+          <sc-if value="{{rdMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13.5px; font-weight: 700">{{rdMsgTxt}}</p></sc-if>
+          <sc-for list="{{rdEx}}" as="e" hint-placeholder-count="2">
+            <div style="{{s.exBox}}">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <b style="font-size: 15.5px; flex: 1; min-width: 0">{{e.n}}</b>
+                <button type="button" onClick="{{e.del}}" aria-label="Retirer l'exercice" title="Retirer l'exercice" style="{{s.miniBtn}} flex: none">✕</button>
+              </div>
+              <div style="{{e.qGrid}}">
+                <div style="{{s.qBox}}"><span style="{{s.qLbl}}">Séries</span><b style="{{s.qVal}}">{{e.nSets}}</b><span style="{{s.qRow}}"><button type="button" onClick="{{e.setsMinus}}" aria-label="Une série de moins" style="{{s.qBtn}}">−</button><button type="button" onClick="{{e.setsPlus}}" aria-label="Une série de plus" style="{{s.qBtn}}">+</button></span></div>
+                <sc-if value="{{e.isGym}}" hint-placeholder-val="{{ true }}"><div style="{{s.qBox}}"><span style="{{s.qLbl}}">{{uLbl}}</span><button type="button" onClick="{{e.pickAll}}" title="Régler précisément" style="{{s.qValBtn}}">{{e.kgTxt}}</button><span style="{{s.qRow}}"><button type="button" onClick="{{e.kgMinus}}" aria-label="Moins lourd" style="{{s.qBtn}}">−</button><button type="button" onClick="{{e.kgPlus}}" aria-label="Plus lourd" style="{{s.qBtn}}">+</button></span></div></sc-if>
+                <div style="{{s.qBox}}"><span style="{{s.qLbl}}">{{e.repsLbl}}</span><button type="button" onClick="{{e.pickAll}}" title="Régler précisément" style="{{s.qValBtn}}">{{e.repsTxt}}</button><span style="{{s.qRow}}"><button type="button" onClick="{{e.repsMinus}}" aria-label="Moins de répétitions" style="{{s.qBtn}}">−</button><button type="button" onClick="{{e.repsPlus}}" aria-label="Plus de répétitions" style="{{s.qBtn}}">+</button></span></div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <button type="button" onClick="{{e.cycleRest}}" title="Changer le temps de repos" style="{{s.chipBtn}}">⏱ Repos {{e.restTxt}}</button>
+                <span style="flex: 1"></span>
+                <button type="button" onClick="{{e.toggleDetail}}" aria-expanded="{{e.detailOn}}" style="{{s.linkBtn}}">{{e.detailLbl}}</button>
+              </div>
+              <sc-if value="{{e.mixed}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{e.mixedTxt}}</span></sc-if>
+              <sc-if value="{{e.detail}}" hint-placeholder-val="{{ false }}">
+                <div style="display: flex; flex-direction: column; gap: 8px">
+                  <div style="{{e.head}}"><span>SÉRIE</span><sc-if value="{{e.isGym}}" hint-placeholder-val="{{ true }}"><span>{{uHead}}</span></sc-if><span>{{e.repsHead}}</span><span></span></div>
+                  <sc-for list="{{e.sets}}" as="x" hint-placeholder-count="3">
+                    <div style="{{e.grid}}">
+                      <span style="{{s.setNo}}">{{x.no}}</span>
+                      <sc-if value="{{e.isGym}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{x.pick}}" style="{{s.valBtn}}">{{x.kg}}</button></sc-if>
+                      <button type="button" onClick="{{x.pick}}" style="{{s.valBtn}}">{{x.reps}}</button>
+                      <button type="button" onClick="{{x.del}}" aria-label="Supprimer la série" style="{{s.miniBtn}}">✕</button>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+          </sc-for>
+          <button type="button" onClick="{{openPickEdit}}" style="{{s.btn}} align-self: stretch; min-height: 48px; font-size: 15px">+ Ajouter des exercices</button>
+          <sc-if value="{{canDelRoutine}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{delRoutine}}" style="{{s.dangerGhost}} align-self: center">Supprimer la séance type</button></sc-if>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{vLive}}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Séance en cours" style="{{s.card}} width: 100%; max-width: 860px; align-self: center; box-sizing: border-box; gap: 14px">
+          <div style="display: flex; align-items: center; gap: 10px; justify-content: space-between">
+            <button type="button" class="lifeos-press" onClick="{{minimize}}" title="Revenir à la page Sport (la séance continue)" style="{{s.btnGhost}} flex: none">↓ Réduire</button>
+            <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center">
+              <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 19px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{liveName}}</b>
+              <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{liveDone}} · {{liveVol}}</span>
+            </div>
+            <button type="button" class="lifeos-press" onClick="{{finish}}" style="{{s.btn}} flex: none">Terminer</button>
+          </div>
+
+          <div aria-label="Chrono de la séance" style="{{ch.hero}}">
+            <span style="align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{ch.chip}}"><i class="{{ch.dotCls}}" style="{{ch.dot}}"></i>{{ch.status}}</span><span style="font-size: 12px; font-weight: 800; color: {{t.invMut}}">{{ch.xp}}</span></span>
+            <sc-if value="{{ch.chronoMode}}" hint-placeholder-val="{{ true }}">
+              <div class="sp-swap" style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 0 4px">
+                <span role="timer" aria-label="Temps de séance" class="sp-num" style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 76px; letter-spacing: -0.03em; line-height: 1">{{ch.mm}}<span style="font-size: 44px; color: {{t.invMut}}">,{{ch.cs}}</span></span>
+                <span class="sp-num" style="font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 600; color: {{t.invMut}}">{{ch.lapLine}}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ch.restMode}}" hint-placeholder-val="{{ false }}">
+              <div class="sp-swap" role="timer" aria-label="Repos" style="position: relative; width: 236px; height: 236px">
+                <svg width="236" height="236" viewBox="0 0 236 236" aria-hidden="true" style="transform: rotate(-90deg)"><circle cx="118" cy="118" r="108" fill="none" stroke="rgba(127,127,127,.25)" stroke-width="10"></circle><circle class="sp-ring" cx="118" cy="118" r="108" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="678.6" stroke-dashoffset="{{ch.ringOff}}"></circle></svg>
+                <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px">
+                  <span style="font-size: 12px; font-weight: 800; color: {{t.invMut}}">Repos</span>
+                  <span class="sp-num" style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 62px; letter-spacing: -0.03em; line-height: 1">{{restTxt}}</span>
+                  <span class="sp-num" style="font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 600; color: {{t.invMut}}">séance {{ch.mm}}</span>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ch.chronoMode}}" hint-placeholder-val="{{ true }}">
+              <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 4px">
+                <button type="button" class="lifeos-press" onClick="{{ch.leftAct}}" style="{{ch.leftStyle}}">{{ch.leftLbl}}</button>
+                <span style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0">
+                  <button type="button" class="lifeos-press" onClick="{{ch.togglePop}}" aria-expanded="{{ch.popAria}}" aria-label="{{ch.restAria}}" style="{{ch.restBtn}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M9 2h6"></path></svg>{{ch.restVal}}</button>
+                  <span style="font-size: 11px; font-weight: 700; color: {{t.invMut}}">repos</span>
+                  <div role="dialog" aria-label="Temps de repos" style="{{ch.popStyle}}">
+                    <b style="font-size: 13px; font-weight: 800">Repos après chaque série</b>
+                    <span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}; margin-top: -6px">pour : {{ch.restFor}}</span>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+                      <sc-for list="{{ch.opts}}" as="o" hint-placeholder-count="6"><button type="button" class="lifeos-press" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="{{o.style}}">{{o.l}}</button></sc-for>
+                    </div>
+                    <span style="font-size: 11px; font-weight: 700; color: {{t.mut}}; line-height: 1.35">{{ch.popNote}}</span>
+                  </div>
+                </span>
+                <button type="button" class="lifeos-press" onClick="{{ch.rightAct}}" style="{{ch.rightStyle}}">{{ch.rightLbl}}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{ch.restMode}}" hint-placeholder-val="{{ false }}">
+              <div style="align-self: stretch; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                <button type="button" class="lifeos-press" onClick="{{restMinus}}" style="{{ch.ghost}}">−15 s</button>
+                <button type="button" class="lifeos-press" onClick="{{restPlus}}" style="{{ch.ghost}}">+15 s</button>
+                <button type="button" class="lifeos-press" onClick="{{stopRest}}" style="{{ch.ghostOn}}">Passer</button>
+              </div>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ch.hasNext}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1px solid {{t.line}}">
+              <span style="display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0"><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{ch.nextKicker}}</span><b style="font-size: 16px; font-weight: 800">{{ch.nextEx}}</b><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">{{ch.nextSet}}</span></span>
+              <span class="sp-num" style="flex: none; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 24px; font-weight: 800">{{ch.progress}}</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{hasPr}}" hint-placeholder-val="{{ false }}"><p role="status" style="{{s.prMsg}}">{{prMsg}}</p></sc-if>
+          <sc-for list="{{lvEx}}" as="e" hint-placeholder-count="2">
+            <div style="{{s.exBox}}">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <b style="font-size: 15.5px; flex: 1; min-width: 140px">{{e.n}}</b>
+                <button type="button" onClick="{{e.cycleRest}}" title="Changer le temps de repos" style="{{s.chipBtn}}">⏱ {{e.restTxt}}</button>
+                <button type="button" onClick="{{e.del}}" aria-label="Retirer l'exercice" style="{{s.miniBtn}}">✕</button>
+              </div>
+              <div style="{{e.head}}"><span>SÉRIE</span><span>PRÉCÉDENT</span><sc-if value="{{e.isGym}}" hint-placeholder-val="{{ true }}"><span>{{uHead}}</span></sc-if><span>{{e.repsHead}}</span><span>✓</span></div>
+              <sc-for list="{{e.sets}}" as="x" hint-placeholder-count="3">
+                <div style="{{x.row}}">
+                  <span style="{{s.setNo}}">{{x.no}}</span>
+                  <button type="button" onClick="{{x.copyPrev}}" title="Reprendre ces valeurs" style="{{s.prevBtn}}">{{x.prev}}</button>
+                  <sc-if value="{{e.isGym}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{x.pick}}" style="{{x.val}}">{{x.kg}}</button></sc-if>
+                  <button type="button" onClick="{{x.pick}}" style="{{x.val}}">{{x.reps}}</button>
+                  <button type="button" onClick="{{x.check}}" aria-pressed="{{x.pressed}}" aria-label="Valider la série" style="{{x.chk}}">✓</button>
+                </div>
+              </sc-for>
+              <button type="button" onClick="{{e.addSet}}" style="{{s.addSet}}">+ Ajouter une série</button>
+            </div>
+          </sc-for>
+          <sc-if value="{{lvEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Séance libre : ajoute ton premier exercice.</p></sc-if>
+          <sc-if value="{{ch.hasLaps}}" hint-placeholder-val="{{ false }}">
+            <div style="{{s.exBox}} gap: 0">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px"><b style="font-size: 15.5px">Tes séries</b><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{ch.lapCount}}</span></div>
+              <sc-for list="{{ch.laps}}" as="l" hint-placeholder-count="3">
+                <div class="{{l.cls}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid {{t.line}}">
+                  <span style="width: 62px; flex: none; font-size: 13px; font-weight: 800">Série {{l.n}}</span>
+                  <span style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: {{t.mut}}; white-space: nowrap; overflow: hidden"><span style="overflow: hidden; text-overflow: ellipsis">{{l.ex}}</span><span style="{{l.tagStyle}}">{{l.tag}}</span></span>
+                  <span class="sp-num" style="{{l.timeStyle}}">{{l.t}}</span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <button type="button" onClick="{{openPickLive}}" style="{{s.btnGhost}} align-self: stretch; min-height: 46px">+ Ajouter un exercice</button>
+          <button type="button" onClick="{{discard}}" style="{{s.dangerGhost}} align-self: center">{{discardLabel}}</button>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{vSum}}" hint-placeholder-val="{{ false }}">
+        <section aria-label="Séance terminée" style="{{s.card}} width: 100%; max-width: 860px; align-self: center; box-sizing: border-box; align-items: center; text-align: center; gap: 14px; padding-top: 30px; padding-bottom: 30px">
+          <span aria-hidden="true" style="font-size: 60px; line-height: 1">🏆</span>
+          <h2 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: -0.02em">{{smTitle}}</h2>
+          <p style="margin: 0; font-size: 14px; font-weight: 600; color: {{t.mut}}">{{smSub}}</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; width: 100%; max-width: 620px">
+            <sc-for list="{{smStats}}" as="ss" hint-placeholder-count="4"><div style="border: 1px solid {{t.line}}; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><span style="{{s.flbl}}">{{ss.l}}</span><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 24px">{{ss.v}}</b></div></sc-for>
+          </div>
+          <sc-for list="{{smPrs}}" as="pr" hint-placeholder-count="2"><div style="{{s.prMsg}}">🏅 {{pr.t}}</div></sc-for>
+          <sc-if value="{{smRank}}" hint-placeholder-val="{{ false }}"><div style="{{s.prMsg}}">⭐ {{smRankTxt}}</div></sc-if>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center">
+            <sc-if value="{{smCanUpd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{smUpd}}" style="{{s.btnGhost}}">{{smUpdLabel}}</button></sc-if>
+            <button type="button" onClick="{{closeSum}}" style="{{s.btn}} min-width: 160px; min-height: 44px">Terminé</button>
+          </div>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+  <sc-if value="{{sheetVal}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{svTitle}}" style="{{s.sheet}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{svTitle}}</h2>
+          <button type="button" onClick="{{closeSheet}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{svGym}}" hint-placeholder-val="{{ true }}"><x-ruler value="{{svKgU}}" step="{{uStep}}" min="0" max="{{uMax}}" dec="{{uDec}}" unit="{{uLbl}}" accel="{{uAccel}}" label="Poids" dark="{{dark}}" onChange="{{svOnKg}}"></x-ruler></sc-if>
+        <x-ruler value="{{svReps}}" step="1" min="1" max="{{svMax}}" dec="0" unit="{{svUnit}}" accel="{{svAccel}}" label="{{svRepsLabel}}" dark="{{dark}}" onChange="{{svOnReps}}"></x-ruler>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap">
+          <button type="button" onClick="{{closeSheet}}" style="{{s.btnGhost}} flex: 1; min-height: 46px">OK</button>
+          <sc-if value="{{svLive}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{svCheck}}" style="{{s.btnGood}} flex: 1; min-height: 46px">Valider la série ✓</button></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{sheetEx}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="Ajouter des exercices" style="{{s.sheet}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{pkTitle}}</h2>
+          <button type="button" onClick="{{closeSheet}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <div role="group" aria-label="Type d'exercice" style="{{s.seg}}"><sc-for list="{{pkTabs}}" as="pt" hint-placeholder-count="2"><button type="button" onClick="{{pt.pick}}" aria-pressed="{{pt.pressed}}" style="{{pt.style}}">{{pt.label}}</button></sc-for></div>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{pkMus}}" as="pm" hint-placeholder-count="6"><button type="button" onClick="{{pm.pick}}" aria-pressed="{{pm.pressed}}" style="{{pm.style}}">{{pm.l}}</button></sc-for></div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{pkList}}" as="pe" hint-placeholder-count="6"><button type="button" onClick="{{pe.toggle}}" aria-pressed="{{pe.pressed}}" style="{{pe.style}}"><span style="display: flex; flex-direction: column; gap: 2px; text-align: left; min-width: 0"><b style="font-size: 14px">{{pe.n}}</b><span style="font-size: 12px; opacity: .7">{{pe.sub}}</span></span><span aria-hidden="true" style="{{pe.box}}">{{pe.mark}}</span></button></sc-for>
+        </div>
+        <sc-if value="{{pkMulti}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{addPicked}}" style="{{s.btn}} min-height: 48px; font-size: 15px; position: sticky; bottom: 0; box-shadow: 0 -10px 24px {{sheetBg}}">{{addPickedLbl}}</button></sc-if>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasEdit}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{em.title}}" style="{{s.modal}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{em.title}}</h2>
+          <button type="button" onClick="{{closeEdit}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{em.single}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{em.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{em.list}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{em.rows}}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid {{t.line}}; border-radius: 14px; padding: 10px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+                </sc-for>
+                <sc-if value="{{em.canDelRow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.del}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{em.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien pour l'instant.</p></sc-if>
+            <sc-if value="{{em.canAdd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.add}}" style="{{s.btnGhost}} align-self: flex-start">{{em.addLabel}}</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px">
+          <sc-if value="{{em.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{deleteEdit}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+          <span style="flex: 1"></span>
+          <button type="button" onClick="{{closeEdit}}" style="{{s.btnGhost}}">Annuler</button>
+          <button type="button" onClick="{{saveEdit}}" style="{{s.btn}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display: none">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: null, edit: null, tab: 'gym', bw: 70, sets: [], fEx: '', fReps: '', fKg: '', restEnd: 0, msg: '', habits: [], routines: [], rd: null, live: null, view: 'main', sheet: null, pickSel: [], pickTab: 'gym', sum: null, prMsg: '', wlog: [] };
+  }
+
+  componentDidMount() { setTimeout(() => this.syncRank(), 0); this._iv = setInterval(() => { const st = this.state, lv = st.live, fast = lv && st.view === 'live' && !lv.pausedAt && !((st.restEnd || 0) > Date.now()); if (!fast && this._n++ % 5) return; if ((st.restEnd || 0) > Date.now() - 1500 || lv) this.setState((p) => ({ tick: (p.tick || 0) + 1 })); }, 100); this._n = 0; }
+
+  componentWillUnmount() { clearInterval(this._iv); clearTimeout(this._msg); }
+
+  catalog() {
+    const R = (a) => a;
+    return {
+      gym: [
+        {"k": "bench", "n": "Développé couché", "g": "Pectoraux", "m": ["Pectoraux", "Triceps"], "th": [0.5, 0.75, 1.0, 1.5, 2.0, 2.4]},
+        {"k": "incline", "n": "Développé incliné barre", "g": "Pectoraux", "m": ["Pectoraux", "Épaules"], "th": [0.4, 0.65, 0.85, 1.25, 1.6, 1.92]},
+        {"k": "decline", "n": "Développé décliné barre", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.5, 0.75, 1.05, 1.45, 1.9, 2.28]},
+        {"k": "dbbench", "n": "Développé couché haltères", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.2, 0.35, 0.5, 0.75, 1.0, 1.2], "db": true},
+        {"k": "dbincline", "n": "Développé incliné haltères", "g": "Pectoraux", "m": ["Pectoraux", "Épaules"], "th": [0.15, 0.3, 0.45, 0.65, 0.9, 1.08], "db": true},
+        {"k": "fly", "n": "Écarté couché haltères", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.1, 0.15, 0.3, 0.45, 0.6, 0.72], "db": true},
+        {"k": "chestpress", "n": "Presse pectoraux (machine)", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.5, 0.8, 1.15, 1.6, 2.1, 2.52]},
+        {"k": "pecdeck", "n": "Pec deck (butterfly)", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.3, 0.6, 1.0, 1.5, 2.0, 2.4]},
+        {"k": "cablefly", "n": "Écarté à la poulie (vis-à-vis)", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.1, 0.25, 0.45, 0.7, 1.0, 1.2]},
+        {"k": "smithbench", "n": "Développé couché à la Smith", "g": "Pectoraux", "m": ["Pectoraux"], "th": [0.5, 0.8, 1.1, 1.5, 1.95, 2.34]},
+        {"k": "pullover", "n": "Pull-over haltère", "g": "Pectoraux", "m": ["Pectoraux", "Dos"], "th": [0.1, 0.2, 0.35, 0.5, 0.7, 0.84], "db": true},
+        {"k": "deadlift", "n": "Soulevé de terre", "g": "Dos", "m": ["Dos", "Jambes"], "th": [1.0, 1.5, 2.0, 2.5, 3.0, 3.6]},
+        {"k": "sumo", "n": "Soulevé de terre sumo", "g": "Dos", "m": ["Dos", "Jambes"], "th": [1.0, 1.5, 2.0, 2.5, 3.0, 3.6]},
+        {"k": "row", "n": "Rowing barre", "g": "Dos", "m": ["Dos"], "th": [0.5, 0.75, 1.0, 1.5, 1.75, 2.1]},
+        {"k": "pendlay", "n": "Rowing Pendlay", "g": "Dos", "m": ["Dos"], "th": [0.45, 0.7, 0.95, 1.3, 1.65, 1.98]},
+        {"k": "dbrow", "n": "Rowing haltère à un bras", "g": "Dos", "m": ["Dos"], "th": [0.15, 0.3, 0.5, 0.7, 1.0, 1.2], "db": true},
+        {"k": "tbar", "n": "Rowing T-bar", "g": "Dos", "m": ["Dos"], "th": [0.5, 0.85, 1.2, 1.65, 2.1, 2.52]},
+        {"k": "pulldown", "n": "Tirage vertical", "g": "Dos", "m": ["Dos", "Biceps"], "th": [0.5, 0.75, 1.0, 1.35, 1.75, 2.1]},
+        {"k": "cablerow", "n": "Tirage horizontal à la poulie", "g": "Dos", "m": ["Dos"], "th": [0.5, 0.75, 1.05, 1.4, 1.8, 2.16]},
+        {"k": "machinerow", "n": "Rowing machine", "g": "Dos", "m": ["Dos"], "th": [0.4, 0.7, 1.0, 1.4, 1.8, 2.16]},
+        {"k": "shrug", "n": "Shrug barre", "g": "Dos", "m": ["Trapèzes"], "th": [0.55, 0.95, 1.4, 1.95, 2.55, 3.06]},
+        {"k": "dbshrug", "n": "Shrug haltères", "g": "Dos", "m": ["Trapèzes"], "th": [0.2, 0.4, 0.6, 0.85, 1.15, 1.38], "db": true},
+        {"k": "goodmorning", "n": "Good morning", "g": "Dos", "m": ["Dos", "Ischios"], "th": [0.3, 0.55, 0.8, 1.15, 1.5, 1.8]},
+        {"k": "ohp", "n": "Développé militaire", "g": "Épaules", "m": ["Épaules", "Triceps"], "th": [0.35, 0.55, 0.8, 1.05, 1.35, 1.62]},
+        {"k": "pushpress", "n": "Push press", "g": "Épaules", "m": ["Épaules"], "th": [0.45, 0.7, 1.0, 1.35, 1.7, 2.04]},
+        {"k": "dbshoulder", "n": "Développé épaules haltères", "g": "Épaules", "m": ["Épaules"], "th": [0.15, 0.25, 0.4, 0.55, 0.75, 0.9], "db": true},
+        {"k": "arnold", "n": "Développé Arnold", "g": "Épaules", "m": ["Épaules"], "th": [0.1, 0.2, 0.35, 0.5, 0.7, 0.84], "db": true},
+        {"k": "machineshoulder", "n": "Développé épaules (machine)", "g": "Épaules", "m": ["Épaules"], "th": [0.35, 0.6, 0.85, 1.2, 1.55, 1.86]},
+        {"k": "lateral", "n": "Élévations latérales haltères", "g": "Épaules", "m": ["Épaules"], "th": [0.05, 0.1, 0.2, 0.3, 0.4, 0.48], "db": true},
+        {"k": "cablelateral", "n": "Élévations latérales à la poulie", "g": "Épaules", "m": ["Épaules"], "th": [0.05, 0.1, 0.2, 0.3, 0.45, 0.54]},
+        {"k": "uprightrow", "n": "Rowing menton", "g": "Épaules", "m": ["Épaules", "Trapèzes"], "th": [0.3, 0.5, 0.75, 1.0, 1.3, 1.56]},
+        {"k": "facepull", "n": "Face pull", "g": "Épaules", "m": ["Épaules"], "th": [0.2, 0.35, 0.55, 0.8, 1.05, 1.26]},
+        {"k": "reversefly", "n": "Oiseau (machine reverse fly)", "g": "Épaules", "m": ["Épaules"], "th": [0.2, 0.4, 0.65, 0.95, 1.3, 1.56]},
+        {"k": "curl", "n": "Curl biceps barre", "g": "Biceps", "m": ["Biceps"], "th": [0.2, 0.4, 0.6, 0.85, 1.15, 1.38]},
+        {"k": "ezcurl", "n": "Curl barre EZ", "g": "Biceps", "m": ["Biceps"], "th": [0.2, 0.4, 0.6, 0.85, 1.1, 1.32]},
+        {"k": "dbcurl", "n": "Curl haltères", "g": "Biceps", "m": ["Biceps"], "th": [0.1, 0.15, 0.25, 0.4, 0.55, 0.66], "db": true},
+        {"k": "hammer", "n": "Curl marteau", "g": "Biceps", "m": ["Biceps"], "th": [0.1, 0.2, 0.3, 0.45, 0.6, 0.72], "db": true},
+        {"k": "preacher", "n": "Curl pupitre", "g": "Biceps", "m": ["Biceps"], "th": [0.15, 0.3, 0.5, 0.7, 0.95, 1.14]},
+        {"k": "concentration", "n": "Curl concentré", "g": "Biceps", "m": ["Biceps"], "th": [0.05, 0.15, 0.25, 0.35, 0.5, 0.6], "db": true},
+        {"k": "cablecurl", "n": "Curl à la poulie", "g": "Biceps", "m": ["Biceps"], "th": [0.2, 0.35, 0.55, 0.8, 1.1, 1.32]},
+        {"k": "closegrip", "n": "Développé couché prise serrée", "g": "Triceps", "m": ["Triceps", "Pectoraux"], "th": [0.4, 0.65, 0.9, 1.25, 1.6, 1.92]},
+        {"k": "skull", "n": "Barre au front", "g": "Triceps", "m": ["Triceps"], "th": [0.15, 0.3, 0.5, 0.75, 1.0, 1.2]},
+        {"k": "triceps", "n": "Extension triceps à la poulie", "g": "Triceps", "m": ["Triceps"], "th": [0.25, 0.45, 0.7, 1.0, 1.35, 1.62]},
+        {"k": "dbtriceps", "n": "Extension triceps haltère", "g": "Triceps", "m": ["Triceps"], "th": [0.1, 0.15, 0.25, 0.4, 0.55, 0.66], "db": true},
+        {"k": "squat", "n": "Squat", "g": "Jambes", "m": ["Jambes", "Fessiers"], "th": [0.75, 1.25, 1.5, 2.25, 2.75, 3.3]},
+        {"k": "frontsquat", "n": "Squat avant", "g": "Jambes", "m": ["Jambes"], "th": [0.55, 0.85, 1.2, 1.65, 2.1, 2.52]},
+        {"k": "smithsquat", "n": "Squat à la Smith", "g": "Jambes", "m": ["Jambes"], "th": [0.65, 1.1, 1.5, 2.1, 2.7, 3.24]},
+        {"k": "hacksquat", "n": "Hack squat", "g": "Jambes", "m": ["Jambes"], "th": [0.75, 1.25, 2.0, 3.0, 3.75, 4.5]},
+        {"k": "press", "n": "Presse à cuisses", "g": "Jambes", "m": ["Jambes", "Fessiers"], "th": [1.0, 1.75, 2.75, 4.0, 5.25, 6.3]},
+        {"k": "legext", "n": "Leg extension", "g": "Jambes", "m": ["Jambes"], "th": [0.5, 0.8, 1.15, 1.6, 2.1, 2.52]},
+        {"k": "legcurl", "n": "Leg curl", "g": "Jambes", "m": ["Ischios"], "th": [0.4, 0.6, 0.9, 1.25, 1.6, 1.92]},
+        {"k": "rdl", "n": "Soulevé de terre roumain (RDL)", "g": "Fessiers", "m": ["Fessiers", "Ischios"], "th": [0.6, 1.0, 1.4, 1.9, 2.4, 2.88]},
+        {"k": "dbrdl", "n": "RDL haltères", "g": "Fessiers", "m": ["Fessiers", "Ischios"], "th": [0.15, 0.3, 0.5, 0.75, 1.0, 1.2], "db": true},
+        {"k": "lunge", "n": "Fentes barre", "g": "Jambes", "m": ["Jambes", "Fessiers"], "th": [0.3, 0.6, 0.9, 1.25, 1.6, 1.92]},
+        {"k": "dblunge", "n": "Fentes haltères", "g": "Jambes", "m": ["Jambes", "Fessiers"], "th": [0.1, 0.2, 0.35, 0.55, 0.75, 0.9], "db": true},
+        {"k": "bulgarian", "n": "Squat bulgare haltères", "g": "Jambes", "m": ["Jambes", "Fessiers"], "th": [0.1, 0.2, 0.35, 0.55, 0.8, 0.96], "db": true},
+        {"k": "goblet", "n": "Goblet squat", "g": "Jambes", "m": ["Jambes"], "th": [0.15, 0.3, 0.5, 0.75, 1.0, 1.2]},
+        {"k": "calf", "n": "Mollets debout (machine)", "g": "Jambes", "m": ["Mollets"], "th": [0.6, 1.1, 1.7, 2.5, 3.3, 3.96]},
+        {"k": "seatedcalf", "n": "Mollets assis", "g": "Jambes", "m": ["Mollets"], "th": [0.4, 0.8, 1.3, 1.9, 2.6, 3.12]},
+        {"k": "hipthrust", "n": "Hip thrust", "g": "Fessiers", "m": ["Fessiers"], "th": [0.5, 1.0, 1.5, 2.25, 3.0, 3.6]},
+        {"k": "abduction", "n": "Abduction (machine)", "g": "Fessiers", "m": ["Fessiers"], "th": [0.5, 0.9, 1.4, 2.0, 2.6, 3.12]},
+        {"k": "adduction", "n": "Adduction (machine)", "g": "Jambes", "m": ["Jambes"], "th": [0.5, 0.9, 1.4, 2.0, 2.6, 3.12]},
+        {"k": "kickback", "n": "Battement arrière à la poulie (kickback)", "g": "Fessiers", "m": ["Fessiers"], "th": [0.1, 0.2, 0.35, 0.55, 0.8, 0.96]},
+        {"k": "cableabd", "n": "Battement latéral à la poulie", "g": "Fessiers", "m": ["Fessiers"], "th": [0.08, 0.15, 0.25, 0.4, 0.55, 0.66]},
+        {"k": "glutebridge", "n": "Pont fessier barre", "g": "Fessiers", "m": ["Fessiers"], "th": [0.5, 1.0, 1.5, 2.1, 2.7, 3.24]},
+        {"k": "kbmachine", "n": "Kickback fessier (machine)", "g": "Fessiers", "m": ["Fessiers"], "th": [0.3, 0.55, 0.85, 1.2, 1.6, 1.92]},
+        {"k": "revlunge", "n": "Fentes arrière haltères", "g": "Fessiers", "m": ["Fessiers", "Jambes"], "th": [0.1, 0.2, 0.35, 0.55, 0.75, 0.9], "db": true},
+        {"k": "stepup", "n": "Step-up haltères", "g": "Fessiers", "m": ["Fessiers", "Jambes"], "th": [0.1, 0.2, 0.3, 0.45, 0.6, 0.72], "db": true},
+        {"k": "cablepullthrough", "n": "Pull-through à la poulie", "g": "Fessiers", "m": ["Fessiers", "Ischios"], "th": [0.25, 0.45, 0.7, 1.0, 1.3, 1.56]},
+        {"k": "cablecrunch", "n": "Crunch à la poulie", "g": "Abdos", "m": ["Abdos"], "th": [0.3, 0.55, 0.85, 1.2, 1.6, 1.92]},
+        {"k": "powerclean", "n": "Épaulé (power clean)", "g": "Dos", "m": ["Dos", "Jambes", "Épaules"], "th": [0.5, 0.75, 1.0, 1.3, 1.6, 1.92]}
+      ],
+      pdc: [
+        { k: 'pushup', n: 'Pompes', m: ['Pectoraux'], th: R([10, 20, 30, 40, 55, 70]) },
+        { k: 'pullup', n: 'Tractions', m: ['Dos'], th: R([1, 5, 10, 15, 20, 25]) },
+        { k: 'dips', n: 'Dips', m: ['Bras'], th: R([5, 10, 15, 25, 35, 45]) },
+        { k: 'pike', n: 'Pompes piquées (pike)', m: ['Épaules'], th: R([5, 10, 15, 20, 30, 40]) },
+        { k: 'bwsquat', n: 'Squats', m: ['Jambes'], th: R([20, 35, 50, 75, 100, 150]) },
+        { k: 'plank', n: 'Gainage (planche)', m: ['Abdos'], th: R([30, 60, 90, 120, 180, 300]), sec: true },
+        { k: 'lunge', n: 'Fentes', m: ['Jambes'], th: null },
+        { k: 'crunch', n: 'Crunchs', m: ['Abdos'], th: null },
+        { k: 'bwbridge', n: 'Pont fessier', m: ['Fessiers'], th: R([15, 25, 40, 60, 80, 100]) },
+        { k: 'slbridge', n: 'Pont fessier une jambe', m: ['Fessiers'], th: R([5, 10, 15, 20, 30, 40]) },
+        { k: 'donkey', n: 'Donkey kicks', m: ['Fessiers'], th: null },
+        { k: 'hydrant', n: 'Fire hydrants', m: ['Fessiers'], th: null },
+        { k: 'bwrevlunge', n: 'Fentes arrière', m: ['Fessiers'], th: null },
+        { k: 'sumosquat', n: 'Squat sumo', m: ['Fessiers'], th: null },
+        { k: 'bwstepup', n: 'Step-up sur une chaise', m: ['Fessiers'], th: null },
+        { k: 'frogpump', n: 'Frog pumps', m: ['Fessiers'], th: null }
+      ]
+    };
+  }
+
+
+  /* ---------- séances (routines) façon Hevy ---------- */
+  exOf(k) { const C = this.catalog(); for (const tb of ['gym', 'pdc']) { const e = C[tb].filter((x) => x.k === k)[0]; if (e) return Object.assign({ tab: tb }, e); } return { k: k, n: k, tab: 'gym', th: null }; }
+  prevOf(sets, k) {
+    const L = (sets || []).filter((x) => x.ex === k);
+    if (!L.length) return [];
+    const last = L.reduce((a, x) => (x.d > a ? x.d : a), '');
+    return L.filter((x) => x.d === last);
+  }
+  newEx(k, sets) {
+    const e = this.exOf(k), pv = this.prevOf(sets, k), last = pv[pv.length - 1];
+    const one = { kg: e.tab === 'gym' ? (last ? Number(last.kg) || 0 : 20) : 0, reps: last ? Number(last.reps) || 1 : (e.sec ? 30 : 10) };
+    return { k: k, tab: e.tab, rest: e.tab === 'gym' ? 90 : 60, sets: [Object.assign({}, one), Object.assign({}, one), Object.assign({}, one)] };
+  }
+  exMod(key, fn) { this.setState((p) => { const src = p[key]; if (!src) return null; return { [key]: Object.assign({}, src, { ex: fn(src.ex.slice(), p) }) }; }); }
+  setMod(key, ei, si, patch) { this.exMod(key, (ex) => ex.map((e, i) => (i !== ei ? e : Object.assign({}, e, { sets: e.sets.map((x, j) => (j !== si ? x : Object.assign({}, x, typeof patch === 'function' ? patch(x) : patch))) })))); }
+  preset(name, keys) {
+    const ex = keys.map((k) => this.newEx(k, this.state.sets)).map((e) => Object.assign({}, e, { rest: e.tab === 'gym' && ['squat', 'bench', 'deadlift', 'hipthrust', 'row', 'ohp', 'press', 'pulldown'].indexOf(e.k) >= 0 ? 120 : (e.tab === 'gym' ? 90 : 60) }));
+    const r = { id: this.uid(), name: name, ex: ex };
+    this.setState((p) => ({ pickSeance: false, routines: (p.routines || []).concat([r]), msg: '« ' + name + ' » ajoutée à tes séances types. Touche ▶ Démarrer quand tu es prêt(e).' }));
+    clearTimeout(this._msg); this._msg = setTimeout(() => this.setState({ msg: '' }), 4000);
+  }
+  startRoutine(r) {
+    this.setState((p) => {
+      const ex = (r ? r.ex : []).map((e) => {
+        const pv = this.prevOf(p.sets, e.k);
+        return { k: e.k, tab: e.tab, rest: e.rest, sets: e.sets.map((x, i) => { const v = pv[i]; return { kg: v ? Number(v.kg) || 0 : x.kg, reps: v ? Number(v.reps) || 1 : x.reps, done: false }; }) };
+      });
+      return { live: { rid: r ? r.id : null, name: r ? r.name : 'Séance libre', start: Date.now(), pausedAt: null, pausedMs: 0, lapAt: 0, laps: [], ex: ex }, view: 'live', prMsg: '', restEnd: 0, restTotal: 0, chPop: false, sum: null };
+    });
+    if (!r) setTimeout(() => this.setState({ sheet: { kind: 'ex', where: 'live' }, pickSel: [] }), 0);
+  }
+  liveEl(lv, now) { if (!lv) return 0; const n = now || Date.now(); return Math.max(0, n - lv.start - (lv.pausedMs || 0) - (lv.pausedAt ? n - lv.pausedAt : 0)); }
+  checkSet(ei, si) {
+    const p = this.state, lv = p.live; if (!lv) return;
+    const e = lv.ex[ei], x = e.sets[si], on = !x.done;
+    this.setMod('live', ei, si, { done: on });
+    if (!on) return;
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (er) {}
+    const el = this.liveEl(lv), lap = { k: e.k, d: Math.max(0, el - (lv.lapAt || 0)) };
+    this.setState((q) => (q.live ? { live: Object.assign({}, q.live, { lapAt: el, laps: [lap].concat(q.live.laps || []) }) } : null));
+    const upd = { restEnd: e.rest ? Date.now() + e.rest * 1000 : 0, restTotal: (e.rest || 0) * 1000, chPop: false };
+    const ed = this.exOf(e.k), gym = e.tab === 'gym';
+    const val = gym ? this.e1rm(x) : Number(x.reps) || 0;
+    const prev = this.bests(p.sets || [], e.tab)[e.k] || 0;
+    const inLive = e.sets.filter((y, j) => j !== si && y.done).reduce((a, y) => Math.max(a, gym ? this.e1rm(y) : Number(y.reps) || 0), 0);
+    if (prev > 0 && val > prev && val > inLive) upd.prMsg = 'Nouveau record sur ' + ed.n + ' : ' + (gym ? this.wTxt(val) + ' max estimé' : x.reps + (ed.sec ? ' s' : ' reps')) + ' 🔥';
+    this.setState(upd);
+  }
+  finishLive() {
+    const p = this.state, lv = p.live; if (!lv) return;
+    const tdy = this.isoDay(new Date());
+    const done = [];
+    lv.ex.forEach((e) => e.sets.forEach((x) => { if (x.done) done.push({ id: this.uid(), d: tdy, tab: e.tab, ex: e.k, reps: Number(x.reps) || 0, kg: e.tab === 'gym' ? Number(x.kg) || 0 : 0 }); }));
+    if (!done.length) { this.setState({ prMsg: 'Valide au moins une série (✓) avant de terminer, ou abandonne la séance.' }); return; }
+    const newSets = (p.sets || []).concat(done);
+    const prs = [];
+    const seen = {};
+    done.forEach((x) => {
+      if (seen[x.ex]) return;
+      const mine = done.filter((y) => y.ex === x.ex), gym = x.tab === 'gym';
+      const best = mine.reduce((a, y) => Math.max(a, gym ? this.e1rm(y) : y.reps), 0);
+      const prev = this.bests(p.sets || [], x.tab)[x.ex] || 0;
+      seen[x.ex] = 1;
+      if (prev > 0 && best > prev) { const ed = this.exOf(x.ex); prs.push({ t: ed.n + ' : ' + (gym ? this.wTxt(best) + ' max estimé' : best + (ed.sec ? ' s' : ' reps')) }); }
+    });
+    const oldRank = this.bestRank(p.sets || [], p.bw), newRank = this.bestRank(newSets, p.bw);
+    const habits = (p.habits || []).map((h) => (h.id === 'sport' && (h.log || {})[tdy] !== 1 ? Object.assign({}, h, { log: Object.assign({}, h.log || {}, { [tdy]: 1 }) }) : h));
+    const dur = Math.max(1, Math.round((Date.now() - lv.start) / 60000));
+    const vol = done.reduce((a, x) => a + x.kg * x.reps, 0);
+    const wlog = (p.wlog || []).concat([{ d: tdy, rid: lv.rid, name: lv.name, dur: dur, sets: done.length, vol: vol }]);
+    const snap = lv.ex.map((e) => ({ k: e.k, tab: e.tab, rest: e.rest, sets: e.sets.map((x) => ({ kg: x.kg, reps: x.reps })) }));
+    this.setState({ sets: newSets, habits: habits, bestRank: newRank, wlog: wlog, live: null, view: 'sum', restEnd: 0, prMsg: '',
+      sum: { n: wlog.length, name: lv.name, dur: dur, sets: done.length, vol: vol, exN: snap.length, prs: prs, rankUp: newRank > oldRank ? newRank : 0, rid: lv.rid, snap: snap, saved: false } });
+    try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); } catch (er) {}
+  }
+
+  e1rm(set) { const r = Math.max(1, Math.min(30, Number(set.reps) || 0)); return r <= 1 ? (Number(set.kg) || 0) : (Number(set.kg) || 0) * (1 + r / 30); }
+
+  /* meilleure performance par exercice : force max estimée (gym) ou répétitions / secondes (poids du corps) */
+  bests(sets, tab) {
+    const out = {};
+    (sets || []).filter((x) => x.tab === tab).forEach((x) => { const v = tab === 'gym' ? this.e1rm(x) : (Number(x.reps) || 0); if (!out[x.ex] || v > out[x.ex]) out[x.ex] = v; });
+    return out;
+  }
+
+  wTxt(kg) { return this.state.unit === 'lbs' ? Math.round(kg * 2.20462).toLocaleString('fr-FR') + ' lbs' : (Math.round(kg * 10) / 10).toLocaleString('fr-FR') + ' kg'; }
+  spx() { return window.LifeOS.sport; }
+  /* Rangs façon Liftoff : force max estimée (Epley, 30 reps max), ramenée au poids de corps
+     (courbe continue : les plus lourds ne sont pas avantagés), courbes homme / femme. */
+  grp(e) { const g = e.g || (e.m || [])[0] || ''; return g === 'Fessiers' ? 'Jambes' : (g === 'Biceps' || g === 'Triceps') ? 'Bras' : g; }
+  sexF(e, sex) { if (sex !== 'f') return 1; return this.grp(e) === 'Jambes' || e.k === 'deadlift' || e.k === 'sumo' ? 0.72 : 0.62; }
+  relOf(e, raw, tab, bw, sex) {
+    if (tab !== 'gym') return raw / (sex === 'f' ? 0.65 : 1);
+    const b = Number(bw) || 70;
+    return raw / b * Math.pow(b / 75, 0.33) / this.sexF(e, sex);
+  }
+  exRanks(sets, tab, bw, sex) {
+    const SPX = this.spx(), C = this.catalog()[tab], B = this.bests(sets, tab), out = [];
+    C.filter((e) => e.th && B[e.k]).forEach((e) => {
+      const raw = B[e.k], val = this.relOf(e, raw, tab, bw, sex), rt = SPX.rating(val, e.th), r = SPX.rankOfRating(rt);
+      const nextR = r >= 9 ? null : (r === 0 ? 1 : (r === 1 ? 200 : (r + 1) * 100));
+      let next = null;
+      if (nextR) { const v = SPX.valueFor(nextR, e.th); next = tab !== 'gym' ? v * (sex === 'f' ? 0.65 : 1) : v * this.sexF(e, sex) * (Number(bw) || 70) / Math.pow((Number(bw) || 70) / 75, 0.33); }
+      out.push({ ex: e, raw: raw, val: val, rating: rt, rank: r, lp: SPX.lp(rt), next: next, prog: r >= 9 ? 1 : SPX.lp(rt) / 100 });
+    });
+    return out;
+  }
+  /* Rang général : moyenne des 6 groupes musculaires (meilleur exercice de chaque groupe).
+     Un groupe jamais travaillé compte 0 : il faut être fort partout pour monter. */
+  overall(sets, bw, sex) {
+    const SPX = this.spx(), G = ['Pectoraux', 'Dos', 'Jambes', 'Épaules', 'Bras', 'Abdos'], best = {};
+    const all = this.exRanks(sets, 'gym', bw, sex).concat(this.exRanks(sets, 'pdc', bw, sex));
+    all.forEach((x) => { const g = this.grp(x.ex); if (G.indexOf(g) >= 0 && (!best[g] || x.rating > best[g])) best[g] = x.rating; });
+    const n = Object.keys(best).length;
+    if (!n) return { r: 0, rating: 0, n: 0, groups: best };
+    const rating = Math.floor(G.reduce((a, g) => a + (best[g] || 0), 0) / G.length);
+    return { r: SPX.rankOfRating(rating), rating: rating, n: n, groups: best };
+  }
+  rankInfo(sets, bw, sex) {
+    const SPX = this.spx(), o = this.overall(sets, bw, sex), r = o.r;
+    return { v: 2, r: r, rating: o.rating, name: SPX.names[r], nextName: r < 9 ? SPX.names[r + 1] : '', muscle: o.n ? o.n + ' / 6 groupes classés' : '', pct: o.n ? SPX.lp(o.rating) : 0, n: o.n };
+  }
+  syncRank() {
+    const st = this.state, info = this.rankInfo(st.sets || [], st.bw, st.sex);
+    const old = st.rankInfo || {};
+    if (old.v !== 2 || old.r !== info.r || old.pct !== info.pct || old.muscle !== info.muscle || st.bestRank !== info.r) this.setState({ rankInfo: info, bestRank: info.r });
+  }
+  componentDidUpdate(pp, ps) { if (ps && (ps.sets !== this.state.sets || ps.bw !== this.state.bw || ps.sex !== this.state.sex)) this.syncRank(); }
+  bestRank(sets, bw) { return this.overall(sets, bw, this.state.sex).r; }
+  tok(dark) {
+    if (dark) {
+      return {
+        bg: '#0b0b0c', panel: '#151517', panelB: 'rgba(255,255,255,.06)', sh: 'none',
+        ink: '#f2f2f3', mut: '#8e9096', faint: '#5d5f65', line: 'rgba(255,255,255,.08)', hover: 'rgba(255,255,255,.04)',
+        strong: '#ececee', strongInk: '#0b0b0c', navOnBg: 'rgba(255,255,255,.08)', navOnInk: '#f2f2f3',
+        inv: '#1b1b1e', invInk: '#f2f2f3', invMut: '#8e9096', invLine: 'rgba(255,255,255,.07)', invFill: '#ececee', invFillInk: '#0b0b0c',
+        good: '#5fae7b', orb: 'radial-gradient(circle at 32% 26%, #8a8c91 0 5%, #45474c 18%, #1d1e21 50%, #0b0b0c 72%, #2b2c30 100%)', r: '18px', rp: '999px', h2Font: "'Manrope', system-ui, sans-serif", h2Size: '15.5px', orbs: false
+      };
+    }
+    return {
+      bg: '#e6e7e9', panel: 'rgba(255,255,255,.55)', panelB: 'rgba(255,255,255,.8)', sh: '0 12px 40px rgba(20,22,26,.08)',
+      ink: '#0d0e10', mut: '#5c6067', faint: '#9a9da3', line: 'rgba(13,14,16,.10)', hover: 'rgba(13,14,16,.05)',
+      strong: '#0d0e10', strongInk: '#ffffff', navOnBg: '#0d0e10', navOnInk: '#ffffff',
+      inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', invLine: 'rgba(255,255,255,.16)', invFill: '#ffffff', invFillInk: '#0d0e10',
+      good: '#1f8a4c',
+      orb: 'radial-gradient(circle at 32% 26%, #ffffff 0 6%, #e6e7ea 15%, #aeb1b7 36%, #3a3d43 58%, #1b1d21 66%, #8e9197 80%, #eef0f2 100%)',
+      r: '26px', rp: '999px', h2Font: "'Urbanist', 'Manrope', system-ui, sans-serif", h2Size: '18px', orbs: true
+    };
+  }
+
+  base(t, dark, active) {
+    const UI = "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif";
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; border-radius: ' + t.rp + '; padding: 3px 10px; font-family: ' + UI + '; font-size: 12px; font-weight: 700; white-space: nowrap;';
+    const s = {
+      root: 'position: relative; min-height: 100%; overflow: hidden; box-sizing: border-box; font-family: ' + UI + '; font-size: 14.5px; line-height: 1.45; color: ' + t.ink + '; background-color: ' + t.bg + ';',
+      card: 'position: relative; box-sizing: border-box; background: ' + t.panel + '; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid ' + t.panelB + '; border-radius: ' + t.r + '; box-shadow: ' + t.sh + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.ink + ';',
+      inv: 'position: relative; box-sizing: border-box; background: ' + t.inv + '; border: 1px solid ' + t.invLine + '; border-radius: ' + t.r + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.invInk + ';',
+      h2: 'margin: 0; font-family: ' + t.h2Font + '; font-size: ' + t.h2Size + '; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px;',
+      chip: chip + ' border: 1px solid ' + t.line + '; color: ' + t.mut + ';',
+      chipInv: chip + ' border: 1px solid ' + t.invLine + '; color: ' + t.invMut + ';',
+      ico: 'width: 34px; height: 34px; border-radius: 50%; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; flex: none;',
+      mark: 'width: 30px; height: 30px; border-radius: 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; font-size: 15px;',
+      round: 'width: 44px; height: 44px; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer; padding: 0;',
+      btnGhost: 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer; min-height: 40px;',
+      btnLink: 'display: inline-flex; align-items: center; border: 0; background: ' + t.strong + '; border-radius: ' + t.rp + '; padding: 9px 16px; font-weight: 700; font-size: 13px; color: ' + t.strongInk + '; text-decoration: none; min-height: 40px; box-sizing: border-box;',
+      btnInv: 'border: 0; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; background: ' + t.invFill + '; color: ' + t.invFillInk + '; cursor: pointer; min-height: 40px;',
+      btnGhostInv: 'border: 1px solid ' + t.invLine + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.invInk + '; cursor: pointer; min-height: 40px;',
+      btnInvLink: 'display: inline-flex; align-items: center; border: 0; border-radius: ' + t.rp + '; padding: 9px 14px; font-weight: 700; font-size: 13px; background: ' + t.invFill + '; color: ' + t.invFillInk + '; text-decoration: none; min-height: 40px; box-sizing: border-box;'
+    };
+    const nav = 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; text-decoration: none;';
+    const suf = dark ? 'Sombre' : '';
+    const L = { accueil: dark ? 'Ecran.dc.html' : 'Main.dc.html', productivity: 'Productivity' + suf + '.dc.html', goals: 'Objectifs' + suf + '.dc.html', habits: 'Habitudes' + suf + '.dc.html', dev: 'Developpement' + suf + '.dc.html', agents: 'Agents' + suf + '.dc.html' };
+    const N = {};
+    ['accueil', 'productivity', 'goals', 'habits', 'dev', 'agents', 'settings', 'prospects', 'sport', 'checkin'].forEach((k) => {
+      N[k] = nav + (k === active ? ' background: ' + t.navOnBg + '; color: ' + t.navOnInk + ';' : ' color: ' + t.mut + ';');
+    });
+    return { s: s, L: L, N: N };
+  }
+
+  emEngine(t, s) {
+    const st = this.state, e = st.edit;
+    const close = () => this.setState({ edit: null });
+    if (!e) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const spec = (this.editSpecs() || {})[e.kind];
+    if (!spec) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const DL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const fieldOf = (f, val, on, togDay, inList) => {
+      const v = val == null ? '' : val;
+      return {
+        label: f.label, value: f.type === 'days' ? '' : String(v), on: on,
+        isText: f.type === 'text', isNum: f.type === 'number', isDate: f.type === 'date', isTime: f.type === 'time',
+        isSelect: f.type === 'select', isRange: f.type === 'range', isArea: f.type === 'area', isDays: f.type === 'days',
+        options: (f.options || []).map((o) => ({ v: o[0], l: o[1] })),
+        wrap: 'display: flex; flex-direction: column; gap: 6px; min-width: 0;' + (inList ? ' flex: ' + (f.flex || '1 1 120px') + ';' : (f.wide ? ' grid-column: 1 / -1;' : '')),
+        days: f.type === 'days' ? [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const onD = (v || []).indexOf(d) >= 0;
+          return { label: DL[d - 1], pressed: String(onD), toggle: togDay(d), style: 'width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid ' + (onD ? t.strong : t.line) + '; background: ' + (onD ? t.strong : 'transparent') + '; color: ' + (onD ? t.strongInk : t.mut) + ';' };
+        }) : []
+      };
+    };
+    const upd = (fn) => this.setState((p) => ({ edit: fn(p.edit) }));
+    const flip = (cur, d) => ((cur || []).indexOf(d) >= 0 ? cur.filter((y) => y !== d) : (cur || []).concat([d]).sort());
+    const setV = (k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: v }) })); };
+    const togV = (k) => (d) => () => upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: flip(x.values[k], d) }) }));
+    const setR = (i, k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: v }) : r)) })); };
+    const togR = (i, k) => (d) => () => upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: flip(r[k], d) }) : r)) }));
+    const list = !!spec.list;
+    const rows = e.rows || [];
+    return {
+      hasEdit: true,
+      em: {
+        title: spec.title, single: !list, list: list, canDelete: !!spec.del, canAdd: list && !spec.noAdd, canDelRow: list && !spec.noDelRow,
+        addLabel: spec.addLabel || '+ Ajouter',
+        fields: list ? [] : spec.fields.map((f) => fieldOf(f, (e.values || {})[f.k], setV(f.k), togV(f.k), false)),
+        rows: list ? rows.map((r, i) => ({
+          fields: spec.fields.map((f) => fieldOf(Object.assign({}, f, { label: f.rowLabel ? r[f.rowLabel] : f.label }), r[f.k], setR(i, f.k), togR(i, f.k), true)),
+          del: () => upd((x) => Object.assign({}, x, { rows: x.rows.filter((y, j) => j !== i) }))
+        })) : [],
+        empty: list && rows.length === 0,
+        add: () => upd((x) => Object.assign({}, x, { rows: (x.rows || []).concat([typeof spec.newRow === 'function' ? spec.newRow() : Object.assign({}, spec.newRow || {})]) }))
+      },
+      closeEdit: close,
+      saveEdit: () => { const x = this.state.edit; if (!x) return; const patch = spec.save(x, this.state); if (patch) this.setState(Object.assign({ edit: null }, patch)); },
+      deleteEdit: () => { const x = this.state.edit; if (!x || !spec.del) return; this.setState(Object.assign({ edit: null }, spec.del(x, this.state))); }
+    };
+  }
+
+  open(kind, init) {
+    return () => this.setState((p) => ({ edit: Object.assign({ kind: kind }, typeof init === 'function' ? init(p) : init) }));
+  }
+
+  uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+  isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  editSpecs() {
+    const st = this.state, C = this.catalog(), tab = st.tab === 'pdc' ? 'pdc' : 'gym';
+    const EX = C[tab].map((e) => [e.k, e.n]);
+    const tdy = this.isoDay(new Date());
+    return {
+      profil: { title: 'Ton profil sportif', fields: [ { k: 'bw', label: 'Ton poids de corps (kg)', type: 'number' }, { k: 'sex', label: 'Classement', type: 'select', options: [['h', 'Homme'], ['f', 'Femme']] } ],
+        save: (x) => { const v = Number(x.values.bw); if (!(v > 25 && v < 250)) return null; return { bw: Math.round(v * 10) / 10, sex: x.values.sex === 'f' ? 'f' : 'h' }; } },
+      today: { title: 'Séance du jour · ' + (tab === 'gym' ? 'Gym' : 'Poids du corps'), list: true, addLabel: '+ Ajouter une série',
+        newRow: () => ({ id: this.uid(), ex: EX[0][0], reps: '', kg: '' }),
+        fields: [ { k: 'ex', label: 'Exercice', type: 'select', options: EX, flex: '2 1 200px' }, { k: 'reps', label: tab === 'gym' ? 'Répétitions' : 'Répétitions ou secondes', type: 'number', flex: '1 1 110px' } ].concat(tab === 'gym' ? [ { k: 'kg', label: 'Poids (kg)', type: 'number', flex: '1 1 110px' } ] : []),
+        save: (x, s2) => {
+          const keep = (s2.sets || []).filter((y) => !(y.d === tdy && y.tab === tab));
+          const rows = x.rows.filter((r) => Number(r.reps) > 0).map((r) => ({ id: r.id || this.uid(), d: tdy, tab: tab, ex: r.ex, reps: Number(r.reps), kg: tab === 'gym' ? (Number(r.kg) || 0) : 0 }));
+          const sets = keep.concat(rows);
+          return { sets: sets, bestRank: this.bestRank(sets, s2.bw) };
+        } }
+    };
+  }
+
+  renderVals() {
+    const mode = this.state.theme || this.props.theme || 'clair';
+    const dark = mode === 'sombre';
+    const t = this.tok(dark);
+    const b = this.base(t, dark, 'sport');
+    const s = b.s;
+    const TR = ' transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease;';
+    Object.keys(s).forEach((k) => { if (s[k]) s[k] = s[k] + TR; });
+    Object.keys(b.N).forEach((k) => { b.N[k] = b.N[k] + TR; });
+    s.corner = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.cornerInv = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + '; min-height: 40px;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.btn = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;';
+    s.orbWrap = 'position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 2s ease-in-out; opacity:' + (t.orbs ? '1' : '0') + ';';
+    const st = this.state;
+    const tdy = this.isoDay(new Date());
+    s.seg = 'display: inline-flex; padding: 3px; border-radius: ' + t.rp + '; border: 1px solid ' + t.line + '; gap: 2px;';
+    s.fld = 'display: flex; flex-direction: column; gap: 6px; min-width: 0;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 7px 12px; font: inherit; font-weight: 700; font-size: 12.5px; color: ' + t.ink + '; cursor: pointer; white-space: nowrap;';
+    s.prChip = 'font-size: 11px; font-weight: 800; border-radius: ' + t.rp + '; padding: 3px 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap;';
+    const C = this.catalog(), tab = st.tab === 'pdc' ? 'pdc' : 'gym', isGym = tab === 'gym', list = C[tab];
+    const ex = list.filter((e) => e.k === st.fEx)[0] || list[0];
+    const bw = Number(st.bw) || 70;
+    const lastSet = (st.sets || []).filter((x) => x.ex === ex.k).slice(-1)[0] || null;
+    const kgV = st.fKg !== '' && st.fKg != null ? Number(st.fKg) : (lastSet && lastSet.kg ? lastSet.kg : 20);
+    const repsV = st.fReps !== '' && st.fReps != null ? Number(st.fReps) : (lastSet ? lastSet.reps : (ex.sec ? 30 : 8));
+    const SPX = this.spx(), RN = SPX.names, RC = RN.map((n, i) => SPX.emblem(i).color);
+    const LB = st.unit === 'lbs', UF = LB ? 2.20462 : 1, uLbl = LB ? 'lbs' : 'kg';
+    const kgTxt = (v) => (LB ? Math.round(v * UF) : Math.round(v * 10) / 10).toLocaleString('fr-FR') + ' ' + uLbl;
+    const toKg = (v) => (LB ? Math.round(v / UF * 100) / 100 : v);
+    const fmtVal = (e, v) => (isGym ? kgTxt(v) + ' max estimé' : (e.sec ? v + ' s' : v + ' rép.'));
+    const fmtDay = (iso) => { const d = new Date(iso + 'T12:00:00'); return ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'][d.getDay()] + ' ' + d.getDate() + '/' + (d.getMonth() + 1); };
+    const nameOf = (tb, k) => ((C[tb].filter((e) => e.k === k)[0]) || { n: k }).n;
+    const sets = st.sets || [];
+    const todays = sets.filter((x) => x.d === tdy && x.tab === tab);
+    /* records battus aujourd'hui : meilleure valeur du jour > meilleure valeur avant aujourd'hui */
+    const before = this.bests(sets.filter((x) => x.d < tdy), tab);
+    const sex = st.sex === 'f' ? 'f' : 'h', heroI = this.rankInfo(sets, bw, sex), heroR = heroI.r;
+    const bestSetOf = (k) => { let bs = null, bv = -1; sets.filter((x) => x.ex === k && x.tab === tab).forEach((x) => { const v = isGym ? this.e1rm(x) : Number(x.reps) || 0; if (v > bv) { bv = v; bs = x; } }); return bs; };
+    const setTxt = (e, x) => (isGym ? kgTxt(x.kg) + ' × ' + x.reps : (e.sec ? x.reps + ' s' : x.reps + ' rép.'));
+    const goEx = (k) => () => { this.setState({ fEx: k, fReps: '', fKg: '' }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (er) {} };
+    const XR = this.exRanks(sets, tab, bw, sex).sort((x, y) => y.rating - x.rating);
+    const muscles = XR.map((r) => {
+      const e = r.ex, nextTh = r.next;
+      const need = nextTh ? (isGym ? 'soulève ' + kgTxt(Math.ceil(nextTh * 2) / 2) + (e.db ? ' par haltère' : '') + ' une fois (ou un peu moins en plusieurs reps)' : 'fais ' + Math.ceil(nextTh) + (e.sec ? ' s' : ' répétitions') + ' d\'affilée') : '';
+      const x = bestSetOf(e.k);
+      return {
+        name: e.n, rank: RN[r.rank] + (r.rank ? ' · ' + r.lp + ' LP' : ''), em: SPX.emblem(r.rank, 34),
+        chip: 'font-size: 12px; font-weight: 800; color: ' + (r.rank ? RC[r.rank] : t.invMut) + ';',
+        best: x ? 'Ta meilleure série : ' + setTxt(e, x) + (e.db ? ' (par haltère)' : '') : '',
+        canGo: true, goLbl: 'Noter une série', go: goEx(e.k),
+        fill: 'display: block; height: 100%; width: ' + Math.round(r.prog * 100) + '%; background: ' + (r.rank ? RC[Math.min(r.rank + 1, 9)] : t.invFill) + '; border-radius: inherit; transition: width .6s cubic-bezier(.4,0,.2,1);',
+        next: nextTh ? 'Pour ' + RN[r.rank + 1] + ' : ' + need : 'Rang maximum atteint'
+      };
+    });
+    const KEY = isGym ? ['bench', 'squat', 'deadlift', 'ohp', 'row', 'pulldown', 'curl', 'hipthrust', 'press', 'dbbench'] : list.map((e) => e.k);
+    const doneK = XR.map((r) => r.ex.k);
+    const toRank = KEY.filter((k) => doneK.indexOf(k) < 0).slice(0, 8).map((k) => { const e = this.exOf(k); return { l: e.n, go: goEx(k) }; });
+    const B = this.bests(sets, tab);
+    const records = list.filter((e) => B[e.k]).map((e) => { const x = bestSetOf(e.k); return { name: e.n, val: x ? setTxt(e, x) : fmtVal(e, B[e.k]), sub: isGym && x && Number(x.reps) > 1 ? 'max estimé : ' + kgTxt(this.e1rm(x)) : (isGym ? 'ton max sur 1 répétition' : 'record d\'affilée') }; });
+    const todayGroups = [];
+    todays.forEach((x) => { let g = todayGroups.filter((y) => y.k === x.ex)[0]; if (!g) { const e = list.filter((y) => y.k === x.ex)[0] || { n: x.ex }; g = { k: x.ex, e: e, name: e.n, sets: [], pr: false, last: null }; todayGroups.push(g); } g.sets.push({ no: g.sets.length + 1, v: setTxt(g.e, x), del: () => this.setState((p) => ({ sets: (p.sets || []).filter((y) => y.id !== x.id) })) }); g.last = x; const v = isGym ? this.e1rm(x) : x.reps; if (v > (before[x.ex] || 0) && v >= (B[x.ex] || 0) && (before[x.ex] || 0) > 0) g.pr = true; });
+    todayGroups.forEach((g) => { g.again = () => this.setState({ fEx: g.k, fKg: g.last.kg, fReps: g.last.reps }, () => { const btn = document.querySelector('[data-add-set]'); if (btn) btn.click(); }); });
+    const days = [...new Set(sets.map((x) => x.d))].sort().reverse();
+    const wk = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return this.isoDay(d); })();
+    const weekN = days.filter((d) => d >= wk).length;
+    const history = days.slice(0, 8).map((d) => { const ds = sets.filter((x) => x.d === d); const exs = [...new Set(ds.map((x) => nameOf(x.tab, x.ex)))]; return { date: (d === tdy ? 'Aujourd\'hui' : fmtDay(d)), detail: ds.length + ' série' + (ds.length > 1 ? 's' : '') + ' · ' + exs.join(', ') }; });
+    const restLeft = Math.max(0, Math.ceil(((st.restEnd || 0) - Date.now()) / 1000));
+    const setMsg = (m) => { this.setState({ msg: m }); clearTimeout(this._msg); this._msg = setTimeout(() => this.setState({ msg: '' }), 4000); };
+    const TBS = [['gym', 'Gym'], ['pdc', 'Poids du corps']];
+
+
+    // ---------- séances façon Hevy ----------
+    const ROUTS = st.routines || [], view = ['edit', 'live', 'sum', 'prog'].indexOf(st.view) >= 0 ? st.view : 'main';
+    const vEff = view === 'live' && !st.live ? 'main' : (view === 'edit' && !st.rd ? 'main' : (view === 'sum' && !st.sum ? 'main' : view));
+    const restFmt = (sec) => (sec ? Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2) : 'off');
+    const RESTS = [60, 90, 120, 150, 180, 0];
+    const nextRest = (r) => RESTS[(RESTS.indexOf(r) + 1) % RESTS.length];
+    const fmtKg = (v) => (LB ? Math.round((Number(v) || 0) * UF) : Math.round((Number(v) || 0) * 10) / 10).toLocaleString('fr-FR');
+    const ago = (d) => { if (!d) return ''; const days = Math.round((new Date(tdy + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000); return days <= 0 ? 'aujourd\'hui' : days === 1 ? 'hier' : 'il y a ' + days + ' jours'; };
+    s.restBox = 'display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid ' + t.line + ';';
+    s.stepNum = 'width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; background: ' + t.strong + '; color: ' + t.strongInk + ';';
+    s.rCard = 'display: flex; flex-direction: column; gap: 8px; padding: 16px; border-radius: ' + (dark ? '16px' : '20px') + '; border: 1px solid ' + t.line + '; background: ' + (dark ? 'rgba(255,255,255,.02)' : 'rgba(255,255,255,.6)') + '; min-height: 170px; box-sizing: border-box;';
+    s.exBox = 'display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 16px; border: 1px solid ' + t.line + ';';
+    s.chipBtn = 'border: 1px solid ' + t.line + '; background: transparent; color: ' + t.ink + '; border-radius: 999px; padding: 5px 11px; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace;';
+    s.miniBtn = 'width: 34px; height: 34px; flex: none; border: 1px solid ' + t.line + '; background: transparent; color: ' + t.mut + '; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; padding: 0;';
+    s.setNo = 'display: grid; place-items: center; font-weight: 800; font-size: 14px; font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace;';
+    s.valBtn = 'min-height: 42px; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; color: ' + t.ink + '; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; font-variant-numeric: tabular-nums;';
+    s.prevBtn = 'min-height: 42px; border: 0; background: transparent; color: ' + t.mut + '; border-radius: 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+    s.addSet = 'border: 1px dashed ' + t.line + '; background: transparent; color: ' + t.ink + '; border-radius: 12px; min-height: 40px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer;';
+    s.btnGood = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 800; font-size: 13.5px; background: ' + t.good + '; color: #ffffff; cursor: pointer; white-space: nowrap; min-height: 40px;';
+    s.btnInvGhost = 'border: 1px solid ' + t.invLine + '; background: transparent; color: ' + t.invInk + '; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;';
+    s.restBar = 'display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 16px; border-radius: 16px; background: ' + t.inv + '; color: ' + t.invInk + '; position: sticky; top: 10px; z-index: 5;';
+    s.liveBanner = 'display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px 12px 16px; border-radius: 999px; box-shadow: 0 14px 34px rgba(13,14,16,.25); border: 0; background: ' + t.inv + '; color: ' + t.invInk + '; font: inherit; cursor: pointer; width: 100%;';
+    s.prMsg = 'margin: 0; padding: 10px 14px; border-radius: 14px; font-size: 14px; font-weight: 800; background: ' + (dark ? 'rgba(231,195,90,.12)' : 'rgba(154,107,0,.10)') + '; color: ' + (dark ? '#e7c35a' : '#8a5f00') + ';';
+    s.mono = 'font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 600; color: ' + t.mut + ';';
+    s.sheet = 'box-sizing: border-box; width: 100%; max-width: 520px; max-height: 92vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.presetBtn = 'flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 14px; min-height: 52px; box-sizing: border-box; border-radius: 16px; border: 1px solid ' + t.line + '; background: ' + t.hover + '; color: ' + t.ink + '; font: inherit; cursor: pointer; white-space: nowrap;';
+    s.rankRow = 'display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 24px; background: ' + t.panel + '; border: 1px solid ' + t.panelB + '; box-shadow: ' + t.sh + '; color: ' + t.ink + '; font: inherit; cursor: pointer; width: 100%; box-sizing: border-box;';
+    s.heroLink = 'align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: ' + t.invInk + '; font: inherit; font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer;';
+    s.playBtn = 'width: 42px; height: 42px; flex: none; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer;';
+    s.sheetBox = 'position: fixed; z-index: 71; left: 0; right: 0; margin: 0 auto; bottom: 0; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; box-sizing: border-box; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border-radius: 30px 30px 0 0; padding: 10px 18px calc(28px + env(safe-area-inset-bottom)); --sp-pad: 1; display: flex; flex-direction: column; gap: 16px;';
+    s.sheetLbl = 'font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ' + t.mut + ';';
+    s.sheetRow = 'display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 18px; border: 0; background: ' + t.hover + '; color: ' + t.ink + '; font: inherit; cursor: pointer;';
+    s.qBox = 'display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 16px; background: ' + (dark ? 'rgba(255,255,255,.05)' : '#ffffff') + '; border: 1px solid ' + t.line + '; min-width: 0;';
+    s.qLbl = 'font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ' + t.mut + ';';
+    s.qRow = 'display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;';
+    s.qBtn = 'width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid ' + t.line + '; background: transparent; color: ' + t.ink + '; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; display: grid; place-items: center;';
+    s.qVal = 'text-align: center; font-family: \'Urbanist\', \'Manrope\', system-ui, sans-serif; font-size: 26px; font-weight: 800; line-height: 1.1;';
+    s.qValBtn = s.qVal + ' border: 0; background: transparent; color: ' + t.ink + '; padding: 0; cursor: pointer; min-width: 0;';
+    s.linkBtn = 'border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; padding: 6px 2px; text-decoration: underline; text-underline-offset: 3px;';
+    const gridOf = (gym, live) => 'display: grid; grid-template-columns: ' + (live ? (gym ? '36px minmax(0, 1.1fr) 1fr 1fr 44px' : '36px minmax(0, 1.1fr) 1fr 44px') : (gym ? '36px 1fr 1fr 34px' : '36px 1fr 34px')) + '; gap: 8px; align-items: center;';
+    const headOf = (gym, live) => gridOf(gym, live) + ' font-size: 11px; font-weight: 800; letter-spacing: .06em; color: ' + t.mut + '; text-align: center;';
+    const repsHeadOf = (k) => (this.exOf(k).sec ? 'SEC' : 'REPS');
+    const routines = ROUTS.map((r) => {
+      const last = (st.wlog || []).filter((w) => w.rid === r.id).slice(-1)[0];
+      const nS = r.ex.reduce((a, e) => a + e.sets.length, 0);
+      return { name: r.name, list: r.ex.map((e) => this.exOf(e.k).n).join(' · ') || 'Aucun exercice',
+        meta: r.ex.length + (r.ex.length > 1 ? ' exercices' : ' exercice') + ' · ' + nS + ' séries' + (last ? ' · dernière fois ' + ago(last.d) : ''),
+        start: () => this.startRoutine(r),
+        edit: () => this.setState({ rd: JSON.parse(JSON.stringify(r)), view: 'edit', rdMsg: '' }) };
+    });
+    const RD = st.rd || { name: '', ex: [] };
+    const NAMES = ['Push', 'Pull', 'Jambes', 'Haut du corps', 'Bas du corps', 'Full body', 'Pecs / triceps', 'Dos / biceps'];
+    const chipSt = (on) => 'border: 1px solid ' + (on ? t.strong : t.line) + '; border-radius: ' + t.rp + '; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.ink) + ';';
+    const rdEx = RD.ex.map((e, ei) => {
+      const gym = e.tab === 'gym', sec = !!this.exOf(e.k).sec, s0 = e.sets[0] || { kg: gym ? 20 : 0, reps: sec ? 30 : 10 };
+      const mixed = e.sets.some((x) => Number(x.kg) !== Number(s0.kg) || Number(x.reps) !== Number(s0.reps));
+      const allSets = (patch) => this.exMod('rd', (ex) => ex.map((x, i) => (i !== ei ? x : Object.assign({}, x, { sets: (x.sets.length ? x.sets : [s0]).map((z) => Object.assign({}, z, patch(z))) }))));
+      const kgStep = LB ? 5 / UF : 2.5, rStep = sec ? 5 : 1, detailOn = !!(st.rdDetail || {})[ei];
+      return { n: this.exOf(e.k).n, isGym: gym, restTxt: restFmt(e.rest), repsHead: repsHeadOf(e.k), grid: gridOf(gym, false), head: headOf(gym, false),
+        qGrid: 'display: grid; grid-template-columns: repeat(' + (gym ? 3 : 2) + ', minmax(0, 1fr)); gap: 8px;',
+        nSets: String(e.sets.length), kgTxt: LB ? String(Math.round((Number(s0.kg) || 0) * UF)) : (Math.round((Number(s0.kg) || 0) * 10) / 10).toLocaleString('fr-FR'),
+        repsTxt: String(Number(s0.reps) || 0), repsLbl: sec ? 'Secondes' : 'Reps',
+        mixed: mixed && !detailOn, mixedTxt: 'Tes séries ont des valeurs différentes : + et − les remettent toutes pareilles.',
+        detail: detailOn, detailOn: String(detailOn), detailLbl: detailOn ? 'Masquer le détail' : 'Détail par série',
+        toggleDetail: () => this.setState((p) => ({ rdDetail: Object.assign({}, p.rdDetail || {}, { [ei]: !(p.rdDetail || {})[ei] }) })),
+        setsMinus: () => this.exMod('rd', (ex) => ex.map((x, i) => (i === ei && x.sets.length > 1 ? Object.assign({}, x, { sets: x.sets.slice(0, -1) }) : x))),
+        setsPlus: () => this.exMod('rd', (ex) => ex.map((x, i) => (i === ei && x.sets.length < 10 ? Object.assign({}, x, { sets: x.sets.concat([Object.assign({}, x.sets[x.sets.length - 1] || s0)]) }) : x))),
+        kgMinus: () => allSets(() => ({ kg: Math.max(0, Math.round(((Number(s0.kg) || 0) - kgStep) * 100) / 100) })),
+        kgPlus: () => allSets(() => ({ kg: Math.round(((Number(s0.kg) || 0) + kgStep) * 100) / 100 })),
+        repsMinus: () => allSets(() => ({ reps: Math.max(1, (Number(s0.reps) || 1) - rStep) })),
+        repsPlus: () => allSets(() => ({ reps: (Number(s0.reps) || 0) + rStep })),
+        pickAll: () => this.setState({ sheet: { kind: 'val', where: 'rd', ei: ei, si: 0, all: true } }),
+        cycleRest: () => this.exMod('rd', (ex) => ex.map((x, i) => (i === ei ? Object.assign({}, x, { rest: nextRest(x.rest) }) : x))),
+        up: () => this.exMod('rd', (ex) => { if (ei > 0) { const tmp = ex[ei - 1]; ex[ei - 1] = ex[ei]; ex[ei] = tmp; } return ex; }),
+        down: () => this.exMod('rd', (ex) => { if (ei < ex.length - 1) { const tmp = ex[ei + 1]; ex[ei + 1] = ex[ei]; ex[ei] = tmp; } return ex; }),
+        del: () => this.exMod('rd', (ex) => ex.filter((x, i) => i !== ei)),
+        addSet: () => this.exMod('rd', (ex) => ex.map((x, i) => (i === ei ? Object.assign({}, x, { sets: x.sets.concat([Object.assign({}, x.sets[x.sets.length - 1] || { kg: gym ? 20 : 0, reps: 10 })]) }) : x))),
+        sets: e.sets.map((x, si) => ({ no: si + 1, kg: fmtKg(x.kg), reps: x.reps, pick: () => this.setState({ sheet: { kind: 'val', where: 'rd', ei: ei, si: si } }),
+          del: () => this.exMod('rd', (ex) => ex.map((y, i) => (i === ei ? Object.assign({}, y, { sets: y.sets.filter((z, j) => j !== si) }) : y))) })) };
+    });
+    const LV = st.live;
+    const elapsed = LV ? Math.max(0, Math.floor((Date.now() - LV.start) / 1000)) : 0;
+    const clock = (Math.floor(elapsed / 3600) ? Math.floor(elapsed / 3600) + ':' : '') + ('0' + Math.floor((elapsed % 3600) / 60)).slice(-2) + ':' + ('0' + (elapsed % 60)).slice(-2);
+    const lvAll = LV ? LV.ex.reduce((a, e) => a.concat(e.sets.map((x) => Object.assign({ tab: e.tab }, x))), []) : [];
+    const lvDone = lvAll.filter((x) => x.done);
+    const lvVol = lvDone.reduce((a, x) => a + (x.tab === 'gym' ? (Number(x.kg) || 0) * (Number(x.reps) || 0) : 0), 0);
+    const lvEx = (LV ? LV.ex : []).map((e, ei) => {
+      const gym = e.tab === 'gym', pv = this.prevOf(st.sets, e.k), ed = this.exOf(e.k);
+      return { n: ed.n, isGym: gym, restTxt: restFmt(e.rest), repsHead: repsHeadOf(e.k), head: headOf(gym, true),
+        cycleRest: () => this.exMod('live', (ex) => ex.map((x, i) => (i === ei ? Object.assign({}, x, { rest: nextRest(x.rest) }) : x))),
+        del: () => this.exMod('live', (ex) => ex.filter((x, i) => i !== ei)),
+        addSet: () => this.exMod('live', (ex) => ex.map((x, i) => (i === ei ? Object.assign({}, x, { sets: x.sets.concat([Object.assign({}, x.sets[x.sets.length - 1] || { kg: gym ? 20 : 0, reps: 10 }, { done: false })]) }) : x))),
+        sets: e.sets.map((x, si) => {
+          const v = pv[si];
+          return { no: si + 1, kg: fmtKg(x.kg), reps: x.reps, pressed: String(!!x.done),
+            prev: v ? (gym ? fmtKg(v.kg) + ' × ' + v.reps : v.reps + (ed.sec ? ' s' : '')) : '—',
+            copyPrev: () => { if (v) this.setMod('live', ei, si, { kg: Number(v.kg) || 0, reps: Number(v.reps) || 1 }); },
+            pick: () => this.setState({ sheet: { kind: 'val', where: 'live', ei: ei, si: si } }),
+            check: () => this.checkSet(ei, si),
+            row: gridOf(gym, true) + ' padding: 4px; border-radius: 14px; background: ' + (x.done ? (dark ? 'rgba(95,174,123,.16)' : 'rgba(31,138,76,.10)') : 'transparent') + '; transition: background-color .25s ease;',
+            val: s.valBtn + (x.done ? ' background: transparent; border-color: transparent;' : ''),
+            chk: 'width: 40px; height: 40px; justify-self: center; border-radius: 12px; font: inherit; font-size: 17px; font-weight: 900; cursor: pointer; border: ' + (x.done ? '0' : '1px solid ' + t.line) + '; background: ' + (x.done ? t.good : 'transparent') + '; color: ' + (x.done ? '#ffffff' : t.mut) + ';' };
+        }) };
+    });
+    // ---------- chrono de séance (façon Chronomètre Apple) ----------
+    const nowMs = Date.now(), elMs = this.liveEl(LV, nowMs), paused = !!(LV && LV.pausedAt);
+    const p2 = (n) => String(n).padStart(2, '0');
+    const chMM = (ms) => (ms >= 3600000 ? Math.floor(ms / 3600000) + ':' : '') + p2(Math.floor(ms / 60000) % 60) + ':' + p2(Math.floor(ms / 1000) % 60);
+    const chFull = (ms) => chMM(ms) + ',' + p2(Math.floor(ms / 10) % 100);
+    let nxt = null;
+    (LV ? LV.ex : []).forEach((e, ei) => e.sets.forEach((x, si) => { if (!nxt && !x.done) nxt = { e: e, ei: ei, si: si, x: x }; }));
+    const nxtEx = nxt ? this.exOf(nxt.e.k) : null;
+    const curEx = nxt ? nxt.e : (LV && LV.ex.length ? LV.ex[LV.ex.length - 1] : null);
+    const curRest = curEx ? (curEx.rest || 0) : 90;
+    const restOn = restLeft > 0, LAPS = (LV && LV.laps) || [];
+    const lds = LAPS.map((l) => l.d), lmn = Math.min.apply(null, lds), lmx = Math.max.apply(null, lds);
+    const rnd = (bg, ink, ring) => 'width: 84px; height: 84px; flex: none; border-radius: 50%; border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 800; background: ' + bg + '; color: ' + ink + '; box-shadow: 0 0 0 3px ' + t.inv + ', 0 0 0 5px ' + ring + ';';
+    const rGrey = rnd('rgba(127,127,127,.22)', t.invInk, 'rgba(127,127,127,.22)'), rLight = rnd(t.invInk, t.inv, 'rgba(127,127,127,.45)');
+    const saveRest = (sec) => this.setState((q) => {
+      if (!q.live || !curEx) return { chPop: false };
+      const k = curEx.k;
+      const live = Object.assign({}, q.live, { ex: q.live.ex.map((x) => (x.k === k ? Object.assign({}, x, { rest: sec }) : x)) });
+      const routines = q.live.rid ? (q.routines || []).map((r) => (r.id !== q.live.rid ? r : Object.assign({}, r, { ex: r.ex.map((x) => (x.k === k ? Object.assign({}, x, { rest: sec }) : x)) }))) : q.routines;
+      return { live: live, routines: routines, chPop: false };
+    });
+    const ch = {
+      hero: 'position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 20px; border-radius: 28px; background: ' + t.inv + '; color: ' + t.invInk + '; box-shadow: 0 18px 40px rgba(13,14,16,.22);',
+      chip: 'display: inline-flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: rgba(127,127,127,.2);',
+      dot: 'width: 7px; height: 7px; border-radius: 50%; background: ' + (paused ? t.invMut : '#ff6b2c') + ';',
+      dotCls: !paused && !restOn ? 'sp-live' : '',
+      status: restOn ? 'Repos' : paused ? 'En pause' : 'En cours', xp: '+500 XP à la fin',
+      chronoMode: !restOn, restMode: restOn,
+      mm: chMM(elMs), cs: p2(Math.floor(elMs / 10) % 100),
+      lapLine: 'Série ' + (LAPS.length + 1) + '  ' + chFull(Math.max(0, elMs - ((LV && LV.lapAt) || 0))),
+      ringOff: restOn && st.restTotal ? (678.6 * (1 - Math.min(1, ((st.restEnd || 0) - nowMs) / st.restTotal))).toFixed(1) : '0',
+      leftLbl: paused ? 'Réinit.' : (nxt ? 'Série ✓' : 'Tout fait'),
+      leftStyle: rGrey + (!paused && !nxt ? ' opacity: .5;' : ''),
+      leftAct: () => {
+        if (paused) { this.setState((q) => (q.live ? { live: Object.assign({}, q.live, { start: Date.now(), pausedAt: Date.now(), pausedMs: 0, lapAt: 0, laps: [] }), restEnd: 0 } : null)); return; }
+        if (nxt) this.checkSet(nxt.ei, nxt.si);
+      },
+      rightLbl: paused ? 'Reprendre' : 'Pause', rightStyle: paused ? rLight : rGrey,
+      rightAct: () => this.setState((q) => {
+        const lv = q.live; if (!lv) return null; const n = Date.now();
+        return { live: Object.assign({}, lv, lv.pausedAt ? { pausedMs: (lv.pausedMs || 0) + (n - lv.pausedAt), pausedAt: null } : { pausedAt: n }) };
+      }),
+      restVal: restFmt(curRest), restAria: 'Temps de repos : ' + restFmt(curRest) + '. Changer',
+      restFor: curEx ? this.exOf(curEx.k).n : '', popAria: String(!!st.chPop),
+      popNote: LV && LV.rid ? 'Enregistré dans ta séance type : la prochaine fois, ce sera déjà réglé.' : 'Valable pour cette séance.',
+      togglePop: () => this.setState((q) => ({ chPop: !q.chPop })),
+      restBtn: 'display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(127,127,127,.22); color: ' + t.invInk + '; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap;',
+      popStyle: 'position: absolute; bottom: calc(100% + 10px); left: 50%; width: 232px; margin-left: -116px; box-sizing: border-box; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 18px 40px rgba(0,0,0,.35); z-index: 6; transform-origin: 50% 100%; transition: opacity 180ms cubic-bezier(0.23,1,0.32,1), transform 180ms cubic-bezier(0.23,1,0.32,1); ' + (st.chPop ? 'opacity: 1; transform: none;' : 'opacity: 0; transform: scale(.95); pointer-events: none; visibility: hidden;'),
+      opts: [30, 45, 60, 90, 120, 180].map((o) => { const on = curRest === o; return { l: restFmt(o), on: String(on),
+        style: 'min-height: 40px; border: 0; border-radius: 12px; font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; background: ' + (on ? t.strong : t.hover) + '; color: ' + (on ? t.strongInk : t.ink) + ';',
+        pick: () => saveRest(o) }; }),
+      ghost: 'min-height: 48px; border: 0; border-radius: 999px; background: rgba(127,127,127,.22); color: ' + t.invInk + '; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;',
+      ghostOn: 'min-height: 48px; border: 0; border-radius: 999px; background: ' + t.invInk + '; color: ' + t.inv + '; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;',
+      hasNext: !!nxt, nextKicker: restOn ? 'Ensuite' : 'Maintenant', nextEx: nxtEx ? nxtEx.n : '',
+      nextSet: nxt ? 'Série ' + (nxt.si + 1) + ' / ' + nxt.e.sets.length + (nxt.e.tab === 'gym' ? ' · ' + fmtKg(nxt.x.kg) + ' ' + uLbl + ' × ' + nxt.x.reps : ' · ' + nxt.x.reps + (nxtEx.sec ? ' s' : ' reps')) : '',
+      progress: lvDone.length + '/' + lvAll.length,
+      hasLaps: LAPS.length > 0, lapCount: LAPS.length + (LAPS.length > 1 ? ' terminées' : ' terminée'),
+      laps: LAPS.slice(0, 12).map((l, i) => {
+        const best = lds.length > 1 && l.d === lmn, worst = lds.length > 1 && l.d === lmx;
+        return { n: String(LAPS.length - i), ex: this.exOf(l.k).n, t: chFull(l.d), cls: i === 0 ? 'sp-lap0' : '',
+          tag: best ? 'la plus courte' : worst ? 'la plus longue' : '',
+          tagStyle: best || worst ? 'flex: none; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: ' + (best ? t.strong : t.hover) + '; color: ' + (best ? t.strongInk : t.mut) + ';' : 'display: none;',
+          timeStyle: 'font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace; font-size: 14px; font-weight: ' + (best ? 700 : 600) + '; color: ' + (worst ? t.mut : t.ink) + ';' };
+      }),
+      islandSet: nxt ? 'série ' + (lvDone.length + 1) + '/' + lvAll.length : 'tout est fait',
+      islandSub: restOn ? 'Repos · ' + Math.floor(restLeft / 60) + ':' + p2(restLeft % 60) : (paused ? 'En pause' : (nxtEx ? nxtEx.n + ' · ' + (nxt.e.tab === 'gym' ? fmtKg(nxt.x.kg) + ' ' + uLbl + ' × ' + nxt.x.reps : nxt.x.reps + (nxtEx.sec ? ' s' : ' reps')) : 'Touche pour terminer')),
+      islandClock: chMM(elMs), islandAria: 'Séance en cours, ' + chMM(elMs) + '. Revenir au chrono'
+    };
+    // feuilles (valeurs, exercices)
+    const SH = st.sheet;
+    let svSet = null, svEx = null;
+    if (SH && SH.kind === 'val') { const src = SH.where === 'rd' ? st.rd : st.live; if (src && src.ex[SH.ei] && src.ex[SH.ei].sets[SH.si]) { svEx = src.ex[SH.ei]; svSet = svEx.sets[SH.si]; } }
+    const svEd = svEx ? this.exOf(svEx.k) : { n: '', sec: false };
+    const pkTab = st.pickTab === 'pdc' ? 'pdc' : 'gym', sel = st.pickSel || [];
+    const already = SH && SH.kind === 'ex' ? ((SH.where === 'rd' ? st.rd : st.live) || { ex: [] }).ex.map((e) => e.k) : [];
+    const MUS = ['Tous'].concat([...new Set(C[pkTab].map((e) => e.g || (e.m || [])[0]))]);
+    const pkMus = MUS.indexOf(st.pickMus) >= 0 ? st.pickMus : 'Tous';
+    const quick = !!(SH && SH.where === 'quick');
+    const pkList = C[pkTab].filter((e) => pkMus === 'Tous' || (e.g || (e.m || [])[0]) === pkMus).map((e) => {
+      const on = sel.indexOf(e.k) >= 0, has = already.indexOf(e.k) >= 0;
+      return { n: e.n, sub: (e.m || []).join(', ') + (e.db ? ' · poids par haltère' : '') + (e.th ? '' : ' · hors rang') + (has ? ' · déjà dans la séance' : ''), pressed: String(on), mark: on ? '✓' : '',
+        toggle: () => { if (quick) { this.setState({ fEx: e.k, fReps: '', fKg: '', sheet: null, tab: pkTab }); return; } this.setState((p) => { const L = (p.pickSel || []).slice(), i = L.indexOf(e.k); if (i >= 0) L.splice(i, 1); else L.push(e.k); return { pickSel: L }; }); },
+        style: 'display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid ' + (on ? t.strong : t.line) + '; background: ' + (on ? t.hover : 'transparent') + '; color: ' + t.ink + '; font: inherit; cursor: pointer; min-height: 52px;',
+        box: (quick ? 'display: none; ' : '') + 'flex: none; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-weight: 900; border: 2px solid ' + (on ? t.strong : t.faint) + '; background: ' + (on ? t.strong : 'transparent') + '; color: ' + t.strongInk + ';' };
+    });
+
+    // ---------- version téléphone ----------
+    const sm = {}, cardBgM = dark ? '#151517' : '#ffffff';
+    sm.hero = 'display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 28px; background: ' + t.inv + '; color: ' + t.invInk + '; box-shadow: 0 18px 40px rgba(13,14,16,.22);';
+    sm.chip = 'font-size: 12px; font-weight: 800; padding: 6px 11px; border-radius: 999px; background: rgba(255,255,255,.1);';
+    sm.pill = 'font-size: 12px; font-weight: 700; padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16);';
+    sm.go = 'display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border: 0; border-radius: 999px; background: ' + t.invInk + '; color: ' + t.inv + '; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer;';
+    sm.alt = 'border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 2px;';
+    sm.card = 'display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 24px; background: ' + cardBgM + ';';
+    sm.stat = 'display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; border-radius: 20px; text-align: center; background: ' + cardBgM + ';';
+    sm.trend = 'font-size: 11px; font-weight: 800; color: ' + t.good + ';';
+    sm.track = 'display: block; height: 7px; border-radius: 999px; overflow: hidden; background: ' + (dark ? 'rgba(255,255,255,.08)' : '#edeef0') + ';';
+    const lastW = (st.wlog || []).filter((w) => w.rid).slice(-1)[0];
+    const heroRout = (lastW && ROUTS.filter((r) => r.id === lastW.rid)[0]) || ROUTS[0] || null;
+    const allDays = [...new Set(sets.map((x) => x.d))];
+    const wkStart = (() => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return this.isoDay(d); })();
+    const volAll = sets.reduce((a, x) => a + (Number(x.kg) || 0) * (Number(x.reps) || 0), 0);
+    const volWeek = sets.filter((x) => x.d >= wkStart).reduce((a, x) => a + (Number(x.kg) || 0) * (Number(x.reps) || 0), 0);
+    const bigW = (v) => { const u = LB ? v * UF : v; return u >= 10000 ? (Math.round(u / 100) / 10).toLocaleString('fr-FR') + (LB ? 'k lbs' : ' t') : Math.round(u).toLocaleString('fr-FR') + (LB ? ' lbs' : ' kg'); };
+    const d30 = []; for (let i = 29; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); d30.push(this.isoDay(d)); }
+    const n30 = d30.filter((d) => allDays.indexOf(d) >= 0).length;
+    const SM = st.sum;
+    const recentK = []; (st.sets || []).slice().reverse().forEach((x) => { if (x.tab === tab && recentK.indexOf(x.ex) < 0) recentK.push(x.ex); });
+    const baseK = isGym ? ['bench', 'squat', 'deadlift', 'ohp', 'row', 'pulldown'] : list.map((e) => e.k);
+    let chipK = recentK.concat(baseK.filter((k) => recentK.indexOf(k) < 0)).filter((k) => list.some((e) => e.k === k)).slice(0, isGym ? 7 : 8);
+    if (chipK.indexOf(ex.k) < 0) chipK = [ex.k].concat(chipK.slice(0, chipK.length - 1));
+    const sheetKey = SH ? SH.where : 'rd';
+    return Object.assign(this.emEngine(t, s), {
+      sm: sm, smEm: SPX.emblem(heroR, 56), smRankColor: heroR ? RC[heroR] : t.ink,
+      smRankSub: heroI.n ? heroI.pct + ' LP · ' + heroI.muscle : 'Note une série pour être classé',
+      smHasR: !!heroRout, smTag: heroRout ? 'Séance type' : 'À créer', smName: heroRout ? heroRout.name : 'Ta première séance',
+      smList: heroRout ? heroRout.ex.map((e) => this.exOf(e.k).n).slice(0, 3).join(' · ') : 'Crée ta séance type une fois, puis démarre-la en un tap.',
+      smPills: heroRout ? [heroRout.ex.length + (heroRout.ex.length > 1 ? ' exercices' : ' exercice'), heroRout.ex.reduce((a, e) => a + e.sets.length, 0) + ' séries', '~ ' + Math.max(15, heroRout.ex.reduce((a, e) => a + e.sets.length, 0) * 3) + ' min'] : [],
+      smIcon: heroRout ? 'M7 4.5v15l13-7.5z' : 'M11 5h2v14h-2zM5 11h14v2H5z', smGoLbl: heroRout ? 'Démarrer' : 'Choisir ma séance',
+      smGo: () => { if (heroRout) this.startRoutine(heroRout); else { this.setState({ pickSeance: true }); return; } this.setState({ rd: { id: null, name: '', ex: [] }, view: 'edit', rdMsg: '', sheet: { kind: 'ex', where: 'rd' }, pickSel: [] }); },
+      smAltLbl: 'ou une séance libre', smAlt: () => this.startRoutine(null),
+      smStats: [{ v: String(allDays.length), l: allDays.length > 1 ? 'séances' : 'séance', trend: '+' + allDays.filter((d) => d >= wkStart).length + ' sem.' }, { v: String(sets.length), l: 'séries', trend: '+' + sets.filter((x) => x.d >= wkStart).length + ' sem.' }, { v: bigW(volAll), l: 'volume', trend: '+' + bigW(volWeek) }],
+      smDaysTxt: n30 + (n30 > 1 ? ' séances' : ' séance'),
+      smDays: d30.map((d, i) => { const on = allDays.indexOf(d) >= 0, today = i === 29; return 'display: block; height: 22px; border-radius: 7px; background: ' + (on ? t.ink : (dark ? 'rgba(255,255,255,.07)' : '#edeef0')) + ';' + (today && !on ? ' box-shadow: inset 0 0 0 2px ' + t.ink + ';' : ''); }),
+      vMain: vEff === 'main', vEdit: vEff === 'edit', vLive: vEff === 'live', vSum: vEff === 'sum', vProg: vEff === 'prog',
+      goProg: () => { this.setState({ view: 'prog', pickSeance: false }); try { window.scrollTo(0, 0); } catch (e) {} },
+      backMain: () => this.setState({ view: 'main' }),
+      pickOpen: !!st.pickSeance && vEff === 'main',
+      openPick: () => this.setState({ pickSeance: true }), closePick: () => this.setState({ pickSeance: false }),
+      nextKick: heroRout ? 'Ta prochaine séance' : 'Ta première séance',
+      ch: ch,
+      hasLive: !!LV, liveName: LV ? LV.name : '', liveClock: clock, liveDone: lvDone.length + ' / ' + lvAll.length + ' séries', liveVol: kgTxt(Math.round(lvVol)),
+      resume: () => this.setState({ view: 'live' }), minimize: () => this.setState({ view: 'main' }),
+      rCount: String(ROUTS.length), routines: routines, noRoutines: !ROUTS.length,
+      startEmpty: () => { this.setState({ pickSeance: false }); this.startRoutine(null); },
+      presets: [
+        ['Fessiers', ['hipthrust', 'rdl', 'bulgarian', 'abduction', 'kickback']],
+        ['Fessiers maison', ['bwbridge', 'bwrevlunge', 'sumosquat', 'donkey', 'hydrant']],
+        ['Push', ['bench', 'ohp', 'dbincline', 'lateral', 'triceps']],
+        ['Pull', ['pulldown', 'row', 'cablerow', 'facepull', 'dbcurl']],
+        ['Jambes', ['squat', 'press', 'rdl', 'legcurl', 'calf']],
+        ['Full body', ['squat', 'bench', 'row', 'ohp', 'hipthrust']]
+      ].filter((x) => x[1].every((k) => this.exOf(k).n !== k)).map((x) => ({ l: x[0], sub: x[1].length + ' exercices', go: () => this.preset(x[0], x[1]) })),
+      newRoutine: () => this.setState({ pickSeance: false, rd: { id: null, name: '', ex: [] }, view: 'edit', rdMsg: '', sheet: { kind: 'ex', where: 'rd' }, pickSel: [] }),
+      editTitle: st.rd && st.rd.id ? 'Modifier la séance' : 'Nouvelle séance',
+      rdName: RD.name, onRName: (e) => { const v = e.target.value; this.setState((p) => ({ rd: Object.assign({}, p.rd, { name: v }) })); },
+      nameChips: NAMES.map((n) => ({ l: n, pressed: String(RD.name === n), style: chipSt(RD.name === n), pick: () => this.setState((p) => ({ rd: Object.assign({}, p.rd, { name: n }) })) })),
+      rdEx: rdEx, rdMsg: !!st.rdMsg, rdMsgTxt: st.rdMsg || '',
+      cancelEdit: () => this.setState({ rd: null, view: st.live ? 'live' : 'main', rdMsg: '' }),
+      saveRoutine: () => {
+        const r = this.state.rd; if (!r) return;
+        const name = (r.name || '').trim();
+        if (!name) { this.setState({ rdMsg: 'Donne un nom à ta séance type (tape sur Push, Pull, Jambes… ou écris-le).' }); return; }
+        if (!r.ex.length) { this.setState({ rdMsg: 'Ajoute au moins un exercice.' }); return; }
+        const saved = Object.assign({}, r, { name: name, id: r.id || this.uid() });
+        this.setState((p) => ({ routines: r.id ? (p.routines || []).map((x) => (x.id === r.id ? saved : x)) : (p.routines || []).concat([saved]), rd: null, view: 'main', rdMsg: '' }));
+      },
+      canDelRoutine: !!(st.rd && st.rd.id),
+      delRoutine: () => { const id = this.state.rd && this.state.rd.id; this.setState((p) => ({ routines: (p.routines || []).filter((x) => x.id !== id), rd: null, view: 'main' })); },
+      openPickEdit: () => this.setState({ sheet: { kind: 'ex', where: 'rd' }, pickSel: [] }),
+      openPickLive: () => this.setState({ sheet: { kind: 'ex', where: 'live' }, pickSel: [] }),
+      lvEx: lvEx, lvEmpty: !!LV && !LV.ex.length,
+      finish: () => this.finishLive(),
+      discardLabel: lvDone.length ? 'Abandonner la séance (rien ne sera enregistré)' : 'Abandonner la séance',
+      discard: () => this.setState({ live: null, view: 'main', restEnd: 0, prMsg: '' }),
+      restMinus: () => this.setState((p) => ({ restEnd: Math.max(Date.now(), (p.restEnd || 0) - 15000) })),
+      restPlus: () => this.setState((p) => ({ restEnd: Math.max(Date.now(), p.restEnd || 0) + 15000, restTotal: (p.restTotal || 0) + 15000 })),
+      hasPr: !!st.prMsg, prMsg: st.prMsg || '',
+      sheetVal: !!svSet, sheetEx: !!(SH && SH.kind === 'ex'),
+      svTitle: svSet ? svEd.n + (SH.all ? ' · toutes les séries' : ' · série ' + (SH.si + 1)) : '', svGym: !!svEx && svEx.tab === 'gym', svLive: !!SH && SH.where === 'live' && !!svSet && !svSet.done,
+      svKg: svSet ? Number(svSet.kg) || 0 : 0, svKgU: svSet ? (LB ? Math.round((Number(svSet.kg) || 0) * UF) : Number(svSet.kg) || 0) : 0, svReps: svSet ? Number(svSet.reps) || 1 : 1,
+      svMax: svEd.sec ? 600 : 50, svUnit: svEd.sec ? 'sec' : 'reps', svAccel: svEd.sec ? '1,5,10' : '1,1,2', svRepsLabel: svEd.sec ? 'Secondes' : 'Répétitions',
+      svOnKg: (v) => { const S2 = this.state.sheet; if (!S2) return; if (S2.all) this.exMod(S2.where, (ex) => ex.map((x, i) => (i !== S2.ei ? x : Object.assign({}, x, { sets: x.sets.map((z) => Object.assign({}, z, { kg: toKg(v) })) })))); else this.setMod(S2.where, S2.ei, S2.si, { kg: toKg(v) }); },
+      svOnReps: (v) => { const S2 = this.state.sheet; if (!S2) return; if (S2.all) this.exMod(S2.where, (ex) => ex.map((x, i) => (i !== S2.ei ? x : Object.assign({}, x, { sets: x.sets.map((z) => Object.assign({}, z, { reps: v })) })))); else this.setMod(S2.where, S2.ei, S2.si, { reps: v }); },
+      svCheck: () => { const S2 = this.state.sheet; this.setState({ sheet: null }); if (S2) this.checkSet(S2.ei, S2.si); },
+      closeSheet: () => this.setState({ sheet: null, pickSel: [] }),
+      pkTabs: [['gym', 'Gym'], ['pdc', 'Poids du corps']].map((x) => ({ label: x[1], pressed: String(pkTab === x[0]), pick: () => this.setState({ pickTab: x[0] }), style: 'border: 0; border-radius: ' + t.rp + '; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: ' + (pkTab === x[0] ? t.strong : 'transparent') + '; color: ' + (pkTab === x[0] ? t.strongInk : t.mut) + ';' })),
+      pkList: pkList, pkMulti: !quick, pkTitle: quick ? 'Choisir un exercice' : 'Ajouter des exercices',
+      pkMus: MUS.map((m) => ({ l: m, pressed: String(m === pkMus), pick: () => this.setState({ pickMus: m }), style: 'border: 1px solid ' + (m === pkMus ? t.strong : t.line) + '; border-radius: ' + t.rp + '; padding: 6px 12px; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; background: ' + (m === pkMus ? t.strong : 'transparent') + '; color: ' + (m === pkMus ? t.strongInk : t.ink) + ';' })), sheetBg: dark ? '#151517' : '#ffffff', addPickedLbl: sel.length ? 'Ajouter ' + sel.length + (sel.length > 1 ? ' exercices' : ' exercice') : 'Choisis un ou plusieurs exercices',
+      addPicked: () => {
+        const L = this.state.pickSel || [], key = sheetKey === 'live' ? 'live' : 'rd';
+        if (!L.length) return;
+        this.exMod(key, (ex, p) => ex.concat(L.map((k) => { const n = this.newEx(k, p.sets); if (key === 'live') n.sets = n.sets.map((x) => Object.assign({}, x, { done: false })); return n; })));
+        this.setState({ sheet: null, pickSel: [] });
+      },
+      smTitle: SM ? 'Séance n°' + SM.n + ' terminée !' : '', smSub: SM ? SM.name + ' · ' + SM.dur + ' min' : '',
+      smStats: SM ? [{ l: 'Durée', v: SM.dur + ' min' }, { l: 'Exercices', v: String(SM.exN) }, { l: 'Séries', v: String(SM.sets) }, { l: 'Volume', v: kgTxt(Math.round(SM.vol)) }] : [],
+      smPrs: SM ? SM.prs : [], smRank: !!(SM && SM.rankUp), smRankTxt: SM && SM.rankUp ? 'Nouveau rang : ' + RN[SM.rankUp] + ' !' : '',
+      smCanUpd: !!SM && !SM.saved, smUpdLabel: SM && SM.rid ? 'Mettre à jour la séance type avec ces valeurs' : 'Enregistrer comme séance type',
+      smUpd: () => {
+        const sm = this.state.sum; if (!sm) return;
+        if (sm.rid) this.setState((p) => ({ routines: (p.routines || []).map((r) => (r.id === sm.rid ? Object.assign({}, r, { ex: sm.snap }) : r)), sum: Object.assign({}, sm, { saved: true }) }));
+        else this.setState({ rd: { id: null, name: '', ex: sm.snap }, view: 'edit', sum: null, rdMsg: 'Donne un nom à cette séance pour la retrouver dans Mes séances.' });
+      },
+      closeSum: () => this.setState({ sum: null, view: 'main' }),
+
+      t: t, s: s, L: b.L, N: b.N, dark: dark, light: !dark,
+      themeLabel: dark ? 'Passer en clair' : 'Passer en sombre',
+      switching: st.switching ? '1' : '0',
+      toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false, theme: null }), 2200); },
+      subLine: weekN + ' séance' + (weekN > 1 ? 's' : '') + ' cette semaine · un rang par exercice, comme dans un jeu',
+      tabs: TBS.map((x) => { const on = tab === x[0]; return { label: x[1], pressed: String(on), pick: () => this.setState({ tab: x[0], fEx: '', fReps: '', fKg: '' }), style: 'border: 0; border-radius: ' + t.rp + '; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + ';' }; }),
+      bwTxt: 'Poids de corps : ' + kgTxt(bw),
+      units: [['kg', 'kg'], ['lbs', 'lbs']].map((u) => { const on = (st.unit === 'lbs' ? 'lbs' : 'kg') === u[0]; return { label: u[1], pressed: String(on), pick: () => this.setState({ unit: u[0] }), style: 'border: 0; border-radius: ' + t.rp + '; padding: 6px 13px; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + ';' }; }),
+      uLbl: uLbl, uHead: LB ? 'LBS' : 'KG', uStep: LB ? 1 : 0.5, uDec: LB ? 0 : 1, uMax: LB ? 880 : 400, uAccel: LB ? '1,3,5' : '1,2,4',
+      kgVu: LB ? Math.round(kgV * UF) : kgV,
+      openProfil: this.open('profil', (p) => ({ values: { bw: String(p.bw || 70), sex: p.sex === 'f' ? 'f' : 'h' } })),
+      exOpts: list.map((e) => ({ v: e.k, l: e.n + (e.th ? '' : ' (hors rang)') })),
+      fEx: ex.k, onEx: (e) => this.setState({ fEx: e.target.value }),
+      isGym: isGym, repsLabel: ex.sec ? 'Secondes' : 'Répétitions',
+      exAll: () => this.setState({ sheet: { kind: 'ex', where: 'quick' }, pickSel: [], pickTab: tab, pickMus: 'Tous' }), exCount: String(list.length),
+      exChips: chipK.map((k) => list.filter((e) => e.k === k)[0]).map((e) => { const on = e.k === ex.k; return { l: e.n, title: e.th ? 'Compte pour ton rang' : 'Hors rang', pressed: String(on), pick: () => this.setState({ fEx: e.k, fReps: '', fKg: '' }), style: 'border: 1px solid ' + (on ? t.strong : t.line) + '; border-radius: ' + t.rp + '; padding: 8px 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : (e.th ? t.ink : t.mut)) + ';' }; }),
+      dark: dark, kgV: kgV, repsV: repsV,
+      repsMax: ex.sec ? 600 : 50, repsUnit: ex.sec ? 'sec' : 'reps', repsAccel: ex.sec ? '1,5,10' : '1,1,2',
+      onKgV: (v) => this.setState({ fKg: toKg(v) }), onRepsV: (v) => this.setState({ fReps: v }),
+      lastTxt: lastSet ? 'Pré-rempli avec ta dernière série : ' + (isGym ? kgTxt(lastSet.kg) + ' × ' : '') + lastSet.reps + (ex.sec ? ' s' : ' reps') + '. Glisse la roulette ou la molette pour changer.' : 'Glisse la roulette (ou la molette de la souris) pour régler. Plus tu vas vite, plus ça monte vite.',
+      addSet: () => {
+        const p = this.state, reps = repsV, kg = kgV;
+        if (!(reps > 0) || (isGym && !(kg > 0))) { setMsg(isGym ? 'Indique les répétitions et le poids.' : 'Indique les répétitions (ou les secondes).'); return; }
+        const set = { id: this.uid(), d: tdy, tab: tab, ex: ex.k, reps: reps, kg: isGym ? kg : 0 };
+        const val = isGym ? this.e1rm(set) : reps, prev = this.bests(p.sets || [], tab)[ex.k] || 0;
+        const newSets = (p.sets || []).concat([set]);
+        const oldRank = this.bestRank(p.sets || [], p.bw), newRank = this.bestRank(newSets, p.bw);
+        const habits = (p.habits || []).map((h) => (h.id === 'sport' && (h.log || {})[tdy] !== 1 ? Object.assign({}, h, { log: Object.assign({}, h.log || {}, { [tdy]: 1 }) }) : h));
+        this.setState({ sets: newSets, habits: habits, bestRank: newRank, fReps: '', fKg: '' });
+        if (newRank > oldRank) setMsg('Nouveau rang : ' + RN[newRank] + ' ! Continue comme ça.');
+        else if (val > prev && prev > 0) setMsg('Nouveau record sur ' + ex.n + ' : ' + fmtVal(ex, val) + ' !');
+        else setMsg('Série ajoutée. Ton habitude « 20 min de sport » est validée pour aujourd\'hui.');
+      },
+      msg: st.msg, hasMsg: !!st.msg,
+      msgStyle: 'margin: 0; font-size: 13.5px; font-weight: 700; color: ' + (/record|rang/i.test(st.msg || '') ? (dark ? '#e7c35a' : '#9a6b00') : t.ink) + ';',
+      rests: [[60, '1 min'], [90, '1 min 30'], [120, '2 min'], [150, '2 min 30'], [180, '3 min']].map((r) => ({ label: r[1], go: () => this.setState({ restEnd: Date.now() + r[0] * 1000 }) })),
+      resting: restLeft > 0, restTxt: Math.floor(restLeft / 60) + ':' + ('0' + (restLeft % 60)).slice(-2),
+      stopRest: () => this.setState({ restEnd: 0, restTotal: 0 }),
+      todayCount: todays.length + ' série' + (todays.length > 1 ? 's' : ''),
+      todaySets: todays.map((x) => { const e = list.filter((y) => y.k === x.ex)[0] || { n: x.ex }; const v = isGym ? this.e1rm(x) : x.reps; return { name: e.n, detail: isGym ? x.reps + ' × ' + kgTxt(x.kg) + ' · ≈ ' + kgTxt(this.e1rm(x)) + ' max estimé' : (e.sec ? x.reps + ' s' : x.reps + ' répétitions'), pr: v > (before[x.ex] || 0) && v >= (B[x.ex] || 0) }; }),
+      noToday: todays.length === 0,
+      openToday: this.open('today', (p) => ({ rows: (p.sets || []).filter((y) => y.d === tdy && y.tab === tab).map((y) => ({ id: y.id, ex: y.ex, reps: String(y.reps), kg: String(y.kg || '') })) })),
+      ranksTitle: 'Tes rangs · ' + (isGym ? 'Gym' : 'Poids du corps'),
+      noRanked: muscles.length === 0, toRank: toRank, hasToRank: toRank.length > 0,
+      ranksHint: 'Comme Liftoff : 9 rangs (Bois → Olympien), une note de force de 1 à 1000 et 100 LP par rang. Chaque exercice est noté sur ta meilleure série (max estimé, 30 reps maximum), comparée à ton poids de corps (' + kgTxt(bw) + ') et à ton sexe. Ton rang général est la moyenne de tes 6 groupes musculaires (pecs, dos, jambes, épaules, bras, abdos) : un groupe jamais travaillé compte zéro. Or = déjà costaud, Champion = élite, Olympien = niveau mondial.',
+      ladder: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => { const E = SPX.emblem(i); return { l: E.family, style: 'font-size: 11px; font-weight: 800; border-radius: 999px; padding: 3px 9px; background: ' + E.color + '; color: #fff;' }; }),
+      hero: SPX.emblem(heroR, 72), heroName: RN[heroR], heroColor: heroR ? RC[heroR] : t.invInk,
+      heroSub: heroI.n ? 'Note ' + heroI.rating + ' / 1000 · ' + heroI.pct + ' LP · ' + heroI.muscle + (heroI.nextName ? ' · prochain : ' + heroI.nextName : '') : 'Pas encore classé : note une série d\'un exercice ci-dessous.',
+      heroBar: 'display: block; height: 100%; width: ' + (heroI.pct || 0) + '%; background: ' + (heroR ? RC[Math.min(heroR + 1, 17)] : t.invFill) + '; border-radius: inherit; transition: width .6s ease;',
+      muscles: muscles,
+      records: records, noRecords: records.length === 0,
+      todayGroups: todayGroups, howSteps: [{ n: '1', t: 'Crée ta séance type', d: 'Donne-lui un nom et choisis tes exercices. Les séries sont réglées avec tes dernières charges.' }, { n: '2', t: 'Démarre-la', d: 'À la salle, appuie sur ▶ Démarrer. Tout est pré-rempli.' }, { n: '3', t: 'Coche tes séries', d: 'Un ✓ par série, le repos se lance tout seul. À la fin : ton résumé et tes records.' }],
+      hasRoutines: ROUTS.length > 0,
+      weekTxt: weekN + ' cette semaine',
+      history: history, noHistory: history.length === 0
+    });
+  }
+}
+</script>
+</body>
+</html>

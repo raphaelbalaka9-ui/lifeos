@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Habitudes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[data-switching="1"],[data-switching="1"] *{transition:background-color 2s ease-in-out,color 2s ease-in-out,border-color 2s ease-in-out,fill 2s ease-in-out,stroke 2s ease-in-out,box-shadow 2s ease-in-out,opacity 2s ease-in-out!important}
+</style>
+</helmet>
+<div data-switching="{{switching}}" style="{{s.root}}">
+  <div aria-hidden="true" style="{{s.orbWrap}}">
+    <div aria-hidden="true" style="position: absolute; width: 480px; height: 480px; right: -160px; top: 30%; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 220px; height: 220px; left: 20%; top: -110px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+  </div>
+  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
+
+    <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS</div>
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <a href="{{L.accueil}}" style="{{N.accueil}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+        <a href="CheckIn.dc.html" style="{{N.checkin}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
+        <a href="{{L.productivity}}" style="{{N.productivity}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Focus et tâches</a>
+        <a href="{{L.goals}}" style="{{N.goals}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>Objectifs</a>
+        <a href="{{L.habits}}" style="{{N.habits}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Habitudes</a>
+        <a href="Sport.dc.html" style="{{N.sport}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>Sport</a>
+        <a href="{{L.dev}}" style="{{N.dev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 12h8M8 16h5"></path></svg>Bilan</a>
+        <a href="Parametres.dc.html" style="{{N.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Paramètres</a>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 4px 2px">
+        <div>
+          <h1 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1">Habitudes</h1>
+          <div style="color: {{t.mut}}; font-weight: 600; font-size: 13px; margin-top: 2px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill: {{t.flame}}"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Flame : engagement tenu</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="stroke: {{t.ice}}"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"></path></svg>Ice : engagement manqué</span>
+          </div>
+        </div>
+        <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}}">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+        </button>
+      </header>
+
+      <section aria-label="Tes habitudes" style="display: flex; flex-wrap: wrap; gap: 16px">
+        <sc-for list="{{habits}}" as="h" hint-placeholder-count="3">
+          <div style="{{h.cardStyle}}">
+            <button type="button" onClick="{{h.pick}}" aria-pressed="{{h.selected}}" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 10px; width: 100%">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%">
+                <span style="{{s.chip}}">{{h.area}}</span>
+                <span style="font-size: 12px; color: {{t.mut}}; font-weight: 600">{{h.goal}}</span>
+              </span>
+              <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 22px; letter-spacing: -0.01em">{{h.n}}</span>
+              <span style="display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap">
+                <span style="display: flex; align-items: center; gap: 6px"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="{{h.flameStyle}}"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg><span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 32px; line-height: 1">{{h.serie}}</span><span style="font-size: 12px; color: {{t.mut}}; font-weight: 700">{{h.serieLbl}}</span></span>
+                <span style="font-size: 12.5px; color: {{t.mut}}; font-weight: 600">Record {{h.record}} j · {{h.rate}} sur 30 jours</span>
+              </span>
+            </button>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+              <button type="button" onClick="{{h.toggle}}" aria-pressed="{{h.done}}" style="{{h.btnStyle}}">{{h.btnLabel}}</button>
+              <span style="margin-left: auto"><button type="button" onClick="{{h.edit}}" aria-label="Modifier l'habitude" title="Modifier l'habitude" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+            </div>
+          </div>
+        </sc-for>
+      </section>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-label="Calendrier du mois" style="{{s.card}} flex: 2 1 560px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+            <h2 style="{{s.h2}}">{{calTitle}}</h2>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="{{s.chip}}">{{calStats}}</span><button type="button" onClick="{{openCal}}" aria-label="Modifier l'historique du mois" title="Modifier l'historique du mois" style="{{s.corner}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></span>
+          </div>
+          <div class="hab-grid" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+            <sc-for list="{{dow}}" as="d" hint-placeholder-count="7">
+              <span style="font-size: 11.5px; font-weight: 700; color: {{t.mut}}; text-align: center">{{d}}</span>
+            </sc-for>
+            <sc-for list="{{cells}}" as="c" hint-placeholder-count="30">
+              <div class="hab-cell" style="{{c.style}}">
+                <span style="{{c.numStyle}}">{{c.num}}</span>
+                <sc-if value="{{c.flame}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" aria-label="Flame" role="img" style="fill: {{t.flame}}"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg></sc-if>
+                <sc-if value="{{c.ice}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-label="Ice" role="img" style="stroke: {{t.ice}}"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5"></path></svg></sc-if>
+                <sc-if value="{{c.today}}" hint-placeholder-val="{{ false }}"><button type="button" class="hab-cell-btn" onClick="{{toggleSel}}" aria-label="{{c.todayLabel}}" style="{{c.todayBtn}}">{{c.todayLabel}}</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <section aria-label="Les 7 derniers jours" style="{{s.inv}}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><h2 style="{{s.h2}}">Les 7 derniers jours</h2><button type="button" onClick="{{openWeek}}" aria-label="Modifier les 7 derniers jours" title="Modifier les 7 derniers jours" style="{{s.cornerInv}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button></div>
+            <div style="display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{week}}" as="w" hint-placeholder-count="3">
+                <div style="display: flex; align-items: center; gap: 10px">
+                  <span style="width: 92px; flex: none; font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{w.n}}</span>
+                  <div style="flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+                    <sc-for list="{{w.days}}" as="x" hint-placeholder-count="7">
+                      <span title="{{x.title}}" style="{{x.style}}">
+                        <sc-if value="{{x.flame}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" style="fill: {{t.flame}}"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg></sc-if>
+                        <sc-if value="{{x.ice}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="stroke: {{t.ice}}"><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17"></path></svg></sc-if>
+                      </span>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+            <p style="margin: 0; font-size: 12.5px; color: {{t.invMut}}; font-weight: 600">{{weekSummary}}</p>
+          </section>
+
+          <section aria-label="Nouvelle habitude" style="{{s.card}}">
+            <h2 style="{{s.h2}}">Nouvelle habitude</h2>
+            <input type="text" value="{{newHabit}}" onChange="{{onNewHabit}}" maxlength="40" placeholder="ex. Coucher avant 23 h" aria-label="Nom de l'habitude" style="{{s.inp}}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+              <select value="{{newArea}}" onChange="{{onNewArea}}" aria-label="Domaine" style="{{s.inp}} flex: 1 1 140px">
+                <option value="Business">Business</option>
+                <option value="Santé">Santé</option>
+                <option value="Perso">Perso</option>
+              </select>
+              <button type="button" onClick="{{addHabit}}" data-enter-btn="1" style="{{s.btn}}">Créer</button>
+            </div>
+            <p style="margin: 0; font-size: 12.5px; color: {{t.mut}}">Garde-en 3 à 5 maximum : mieux vaut 3 Flames que 8 Ices.</p>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <sc-if value="{{hasEdit}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{em.title}}" style="{{s.modal}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{em.title}}</h2>
+          <button type="button" onClick="{{closeEdit}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{em.single}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{em.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{em.list}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{em.rows}}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid {{t.line}}; border-radius: 14px; padding: 10px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+                </sc-for>
+                <sc-if value="{{em.canDelRow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.del}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{em.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien pour l'instant.</p></sc-if>
+            <sc-if value="{{em.canAdd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.add}}" style="{{s.btnGhost}} align-self: flex-start">{{em.addLabel}}</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px">
+          <sc-if value="{{em.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{deleteEdit}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+          <span style="flex: 1"></span>
+          <button type="button" onClick="{{closeEdit}}" style="{{s.btnGhost}}">Annuler</button>
+          <button type="button" onClick="{{saveEdit}}" style="{{s.btn}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display: none">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: null, sel: 'planif', newHabit: '', newArea: 'Santé', edit: null,
+      habits: [
+        { id: 'planif', n: 'Préparer demain (5 min)', area: 'Perso', goal: 'Mieux m\'organiser', log: {} },
+        { id: 'sport', n: '20 min de sport', area: 'Santé', goal: 'Énergie et discipline', log: {} },
+        { id: 'lire', n: 'Lire 10 pages', area: 'Perso', goal: 'Apprendre chaque jour', log: {} }
+      ]
+    };
+  }
+
+  tok(dark) {
+    if (dark) {
+      return {
+        bg: '#0b0b0c', panel: '#151517', panelB: 'rgba(255,255,255,.06)', sh: 'none',
+        ink: '#f2f2f3', mut: '#8e9096', faint: '#5d5f65', line: 'rgba(255,255,255,.08)', hover: 'rgba(255,255,255,.04)',
+        strong: '#ececee', strongInk: '#0b0b0c', navOnBg: 'rgba(255,255,255,.08)', navOnInk: '#f2f2f3',
+        inv: '#1b1b1e', invInk: '#f2f2f3', invMut: '#8e9096', invLine: 'rgba(255,255,255,.07)', invTrack: 'rgba(255,255,255,.08)', invFill: '#ececee', invFillInk: '#0b0b0c',
+        flame: '#f08a4b', flameSoft: 'rgba(240,138,75,.10)', ice: '#8fb3d9', iceSoft: 'rgba(143,179,217,.08)',
+        orb: 'radial-gradient(circle at 32% 26%, #8a8c91 0 5%, #45474c 18%, #1d1e21 50%, #0b0b0c 72%, #2b2c30 100%)', r: '18px', rp: '999px', h2Font: "'Manrope', system-ui, sans-serif", h2Size: '15.5px', orbs: false
+      };
+    }
+    return {
+      bg: '#e6e7e9', panel: 'rgba(255,255,255,.55)', panelB: 'rgba(255,255,255,.8)', sh: '0 12px 40px rgba(20,22,26,.08)',
+      ink: '#0d0e10', mut: '#5c6067', faint: '#9a9da3', line: 'rgba(13,14,16,.10)', hover: 'rgba(13,14,16,.05)',
+      strong: '#0d0e10', strongInk: '#ffffff', navOnBg: '#0d0e10', navOnInk: '#ffffff',
+      inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', invLine: 'rgba(255,255,255,.16)', invTrack: 'rgba(255,255,255,.16)', invFill: '#ffffff', invFillInk: '#0d0e10',
+      flame: '#d9531e', flameSoft: 'rgba(217,83,30,.08)', ice: '#4f78a8', iceSoft: 'rgba(79,120,168,.07)',
+      orb: 'radial-gradient(circle at 32% 26%, #ffffff 0 6%, #e6e7ea 15%, #aeb1b7 36%, #3a3d43 58%, #1b1d21 66%, #8e9197 80%, #eef0f2 100%)',
+      r: '26px', rp: '999px', h2Font: "'Urbanist', 'Manrope', system-ui, sans-serif", h2Size: '18px', orbs: true
+    };
+  }
+
+  base(t, dark, active) {
+    const UI = "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif";
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; border-radius: ' + t.rp + '; padding: 3px 10px; font-family: ' + UI + '; font-size: 12px; font-weight: 700; white-space: nowrap;';
+    const s = {
+      root: 'position: relative; min-height: 100%; overflow: hidden; box-sizing: border-box; font-family: ' + UI + '; font-size: 14.5px; line-height: 1.45; color: ' + t.ink + '; background-color: ' + t.bg + ';',
+      card: 'position: relative; box-sizing: border-box; background: ' + t.panel + '; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid ' + t.panelB + '; border-radius: ' + t.r + '; box-shadow: ' + t.sh + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.ink + ';',
+      inv: 'position: relative; box-sizing: border-box; background: ' + t.inv + '; border: 1px solid ' + t.invLine + '; border-radius: ' + t.r + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.invInk + ';',
+      h2: 'margin: 0; font-family: ' + t.h2Font + '; font-size: ' + t.h2Size + '; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px;',
+      chip: chip + ' border: 1px solid ' + t.line + '; color: ' + t.mut + ';',
+      mark: 'width: 30px; height: 30px; border-radius: 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; font-size: 15px;',
+      round: 'width: 44px; height: 44px; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer; padding: 0;',
+      btn: 'border: 0; border-radius: ' + t.rp + '; padding: 10px 16px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;',
+      inp: 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + t.panel + '; border-radius: ' + t.rp + '; padding: 9px 14px; min-width: 0; font: inherit; font-size: 13.5px; color: ' + t.ink + ';'
+    };
+    const nav = 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; text-decoration: none;';
+    const suf = dark ? 'Sombre' : '';
+    const L = { accueil: dark ? 'Ecran.dc.html' : 'Main.dc.html', productivity: 'Productivity' + suf + '.dc.html', goals: 'Objectifs' + suf + '.dc.html', habits: 'Habitudes' + suf + '.dc.html', dev: 'Developpement' + suf + '.dc.html', agents: 'Agents' + suf + '.dc.html' };
+    const N = {};
+    ['accueil', 'productivity', 'goals', 'habits', 'dev', 'agents', 'settings', 'prospects', 'sport', 'checkin'].forEach((k) => {
+      N[k] = nav + (k === active ? ' background: ' + t.navOnBg + '; color: ' + t.navOnInk + ';' : ' color: ' + t.mut + ';');
+    });
+    return { s: s, L: L, N: N };
+  }
+
+  emEngine(t, s) {
+    const st = this.state, e = st.edit;
+    const close = () => this.setState({ edit: null });
+    if (!e) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const spec = (this.editSpecs() || {})[e.kind];
+    if (!spec) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const DL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const fieldOf = (f, val, on, togDay, inList) => {
+      const v = val == null ? '' : val;
+      return {
+        label: f.label, value: f.type === 'days' ? '' : String(v), on: on,
+        isText: f.type === 'text', isNum: f.type === 'number', isDate: f.type === 'date', isTime: f.type === 'time',
+        isSelect: f.type === 'select', isRange: f.type === 'range', isArea: f.type === 'area', isDays: f.type === 'days',
+        options: (f.options || []).map((o) => ({ v: o[0], l: o[1] })),
+        wrap: 'display: flex; flex-direction: column; gap: 6px; min-width: 0;' + (inList ? ' flex: ' + (f.flex || '1 1 120px') + ';' : (f.wide ? ' grid-column: 1 / -1;' : '')),
+        days: f.type === 'days' ? [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const onD = (v || []).indexOf(d) >= 0;
+          return { label: DL[d - 1], pressed: String(onD), toggle: togDay(d), style: 'width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid ' + (onD ? t.strong : t.line) + '; background: ' + (onD ? t.strong : 'transparent') + '; color: ' + (onD ? t.strongInk : t.mut) + ';' };
+        }) : []
+      };
+    };
+    const upd = (fn) => this.setState((p) => ({ edit: fn(p.edit) }));
+    const flip = (cur, d) => ((cur || []).indexOf(d) >= 0 ? cur.filter((y) => y !== d) : (cur || []).concat([d]).sort());
+    const setV = (k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: v }) })); };
+    const togV = (k) => (d) => () => upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: flip(x.values[k], d) }) }));
+    const setR = (i, k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: v }) : r)) })); };
+    const togR = (i, k) => (d) => () => upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: flip(r[k], d) }) : r)) }));
+    const list = !!spec.list;
+    const rows = e.rows || [];
+    return {
+      hasEdit: true,
+      em: {
+        title: spec.title, single: !list, list: list, canDelete: !!spec.del, canAdd: list && !spec.noAdd, canDelRow: list && !spec.noDelRow,
+        addLabel: spec.addLabel || '+ Ajouter',
+        fields: list ? [] : spec.fields.map((f) => fieldOf(f, (e.values || {})[f.k], setV(f.k), togV(f.k), false)),
+        rows: list ? rows.map((r, i) => ({
+          fields: spec.fields.map((f) => fieldOf(Object.assign({}, f, { label: f.rowLabel ? r[f.rowLabel] : f.label }), r[f.k], setR(i, f.k), togR(i, f.k), true)),
+          del: () => upd((x) => Object.assign({}, x, { rows: x.rows.filter((y, j) => j !== i) }))
+        })) : [],
+        empty: list && rows.length === 0,
+        add: () => upd((x) => Object.assign({}, x, { rows: (x.rows || []).concat([typeof spec.newRow === 'function' ? spec.newRow() : Object.assign({}, spec.newRow || {})]) }))
+      },
+      closeEdit: close,
+      saveEdit: () => { const x = this.state.edit; if (!x) return; const patch = spec.save(x, this.state); if (patch) this.setState(Object.assign({ edit: null }, patch)); },
+      deleteEdit: () => { const x = this.state.edit; if (!x || !spec.del) return; this.setState(Object.assign({ edit: null }, spec.del(x, this.state))); }
+    };
+  }
+
+  open(kind, init) {
+    return () => this.setState((p) => ({ edit: Object.assign({ kind: kind }, typeof init === 'function' ? init(p) : init) }));
+  }
+
+  uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+  isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  calRows(p) {
+    const now = new Date(), today = now.getDate();
+    const MO = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const h0 = (p.habits || []).filter((x) => x.id === p.sel)[0] || (p.habits || [])[0];
+    const h = h0 ? this.hView(h0, 40) : null;
+    if (!h) return { id: null, rows: [] };
+    const rows = [];
+    for (let d = 1; d <= today; d++) {
+      let v;
+      if (d === today) v = h.done ? '1' : '-1';
+      else { const idx = h.hist.length - (today - d); v = idx >= 0 ? String(h.hist[idx]) : '-1'; }
+      rows.push({ day: d, label: d + ' ' + MO[now.getMonth()] + (d === today ? ' (aujourd\'hui)' : ''), v: v });
+    }
+    return { id: h.id, name: h.n, rows: rows };
+  }
+
+  weekRows(p) {
+    const now = new Date();
+    const JC = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+    const rows = [];
+    (p.habits || []).map((h0) => this.hView(h0, 40)).forEach((h) => {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now); d.setDate(now.getDate() - i);
+        const v = i === 0 ? (h.done ? '1' : '-1') : String(h.hist[h.hist.length - i] == null ? -1 : h.hist[h.hist.length - i]);
+        rows.push({ hid: h.id, back: i, label: h.n + ' · ' + JC[d.getDay()] + ' ' + d.getDate(), v: v });
+      }
+    });
+    return { rows: rows };
+  }
+
+  editSpecs() {
+    const AREAS = [['Business', 'Business'], ['Santé', 'Santé'], ['Perso', 'Perso']];
+    const VAL = [['1', 'Flame (fait)'], ['0', 'Ice (manqué)'], ['-1', 'Pas de donnée']];
+    const applyBack = (hab, back, v) => { const d = new Date(); d.setDate(d.getDate() - back); const n = Number(v); return this.hSet(hab, this.isoDay(d), n === 1 || n === 0 ? n : null); };
+    return {
+      hab: { title: 'Modifier l\'habitude', fields: [ { k: 'n', label: 'Nom de l\'habitude', type: 'text', wide: true }, { k: 'area', label: 'Domaine', type: 'select', options: AREAS }, { k: 'goal', label: 'Objectif lié', type: 'text' } ],
+        save: (x, st) => { const nn = (x.values.n || '').trim(); if (!nn) return null; return { habits: st.habits.map((y) => (y.id === x.id ? Object.assign({}, y, { n: nn, area: x.values.area, goal: (x.values.goal || '').trim() || 'Aucun objectif lié' }) : y)) }; },
+        del: (x, st) => { const left = st.habits.filter((y) => y.id !== x.id); return { habits: left, sel: left.length ? left[0].id : null }; } },
+      cal: { title: 'Modifier l\'historique du mois', list: true, noAdd: true, noDelRow: true,
+        fields: [ { k: 'v', label: '', rowLabel: 'label', type: 'select', options: VAL, flex: '1 1 160px' } ],
+        save: (x, st) => { if (!x.id) return null; const today = new Date().getDate(); return { habits: st.habits.map((h) => { if (h.id !== x.id) return h; let nh = h; x.rows.forEach((r) => { nh = applyBack(nh, today - r.day, r.v); }); return nh; }) }; } },
+      week: { title: 'Modifier les 7 derniers jours', list: true, noAdd: true, noDelRow: true,
+        fields: [ { k: 'v', label: '', rowLabel: 'label', type: 'select', options: VAL, flex: '1 1 200px' } ],
+        save: (x, st) => ({ habits: st.habits.map((h) => { let nh = h; x.rows.filter((r) => r.hid === h.id).forEach((r) => { nh = applyBack(nh, r.back, r.v); }); return nh; }) }) }
+    };
+  }
+
+  weekKey(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return this.isoDay(x); }
+
+  hView(h, n, flat) {
+    const log = h.log || {}, now = new Date(), hist = [];
+    for (let i = n; i >= 1; i--) { const d = new Date(now); d.setDate(d.getDate() - i); const v = log[this.isoDay(d)]; hist.push(flat ? (v === 1 ? 1 : 0) : (v === 1 ? 1 : (v === 0 ? 0 : -1))); }
+    return Object.assign({}, h, { hist: hist, done: log[this.isoDay(now)] === 1 });
+  }
+
+  hSet(h, iso, v) { const log = Object.assign({}, h.log || {}); if (v === 1 || v === 0) log[iso] = v; else delete log[iso]; return Object.assign({}, h, { log: log }); }
+
+  renderVals() {
+    const mode = this.state.theme || this.props.theme || 'clair';
+    const dark = mode === 'sombre';
+    const t = this.tok(dark);
+    const b = this.base(t, dark, 'habits');
+    const s = b.s;
+    const TR = ' transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease;';
+    Object.keys(s).forEach((k) => { if (s[k]) s[k] = s[k] + TR; });
+    Object.keys(b.N).forEach((k) => { b.N[k] = b.N[k] + TR; });
+    s.editBtn = 'display: inline-flex; align-items: center; gap: 6px; flex: none; border: 1px solid ' + t.line + '; background: ' + (dark ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.7)') + '; border-radius: ' + t.rp + '; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 700; color: ' + t.ink + '; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 600px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;';
+    s.fld = 'display: flex; flex-direction: column; gap: 6px; min-width: 0;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + ';';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.corner = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.cornerInv = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + '; min-height: 40px;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.btn = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;';
+    s.orbWrap = 'position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 2s ease-in-out; opacity:' + (t.orbs ? '1' : '0') + ';';
+    const st0 = this.state;
+    const st = Object.assign({}, st0, { habits: (st0.habits || []).map((h) => this.hView(h, 40)) });
+    const now = new Date();
+    const MOISL = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const JC = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+
+    const serie = (h) => { let n = 0; for (let i = h.hist.length - 1; i >= 0 && h.hist[i] === 1; i--) n++; return n + (h.done ? 1 : 0); };
+    const record = (h) => { let best = 0, cur = 0; h.hist.concat([h.done ? 1 : 0]).forEach((v) => { cur = v === 1 ? cur + 1 : 0; if (cur > best) best = cur; }); return best; };
+    const rate = (h) => { const last = h.hist.slice(-29).concat([h.done ? 1 : 0]); const known = last.filter((v) => v !== -1); return known.length ? Math.round(known.filter((v) => v === 1).length / known.length * 100) + ' %' : '—'; };
+    const toggleFor = (id) => () => this.setState((p) => ({ habits: p.habits.map((x) => { if (x.id !== id) return x; const k = this.isoDay(new Date()); return this.hSet(x, k, (x.log || {})[k] === 1 ? null : 1); }) }));
+
+    const habits = st.habits.map((h) => {
+      const on = st.sel === h.id, sr = serie(h);
+      return {
+        n: h.n, area: h.area, goal: h.goal, serie: sr, serieLbl: sr > 1 ? 'jours' : 'jour', record: record(h), rate: rate(h),
+        selected: String(on), done: String(h.done),
+        flameStyle: 'fill: ' + (sr > 0 ? t.flame : t.faint) + ';',
+        cardStyle: s.card + ' flex: 1 1 280px;' + (on ? ' border: 1.5px solid ' + t.strong + ';' : ''),
+        btnStyle: 'align-self: flex-start; border-radius: ' + t.rp + '; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; min-height: 40px; ' + (h.done ? 'border: 1px solid ' + t.line + '; background: transparent; color: ' + t.mut + ';' : 'border: 0; background: ' + t.strong + '; color: ' + t.strongInk + ';'),
+        btnLabel: h.done ? 'Fait aujourd\'hui · annuler' : 'Valider aujourd\'hui',
+        pick: () => this.setState({ sel: h.id }),
+        edit: this.open('hab', { id: h.id, values: { n: h.n, area: h.area, goal: h.goal } }),
+        toggle: toggleFor(h.id)
+      };
+    });
+
+    const sel = st.habits.filter((x) => x.id === st.sel)[0] || st.habits[0] || { id: null, n: 'Aucune habitude', done: false, hist: [] };
+    const y = now.getFullYear(), m = now.getMonth(), today = now.getDate();
+    const first = new Date(y, m, 1), lastDay = new Date(y, m + 1, 0).getDate();
+    const lead = (first.getDay() + 6) % 7;
+    const cells = [];
+    for (let i = 0; i < lead; i++) cells.push({ num: '', flame: false, ice: false, today: false, style: 'min-height: 64px;', numStyle: 'display: none;', todayBtn: '', todayLabel: '' });
+    let fl = 0, ic = 0;
+    for (let d = 1; d <= lastDay; d++) {
+      let v = null;
+      if (d < today) { const idx = sel.hist.length - (today - d); v = idx >= 0 ? sel.hist[idx] : -1; }
+      const isToday = d === today, isFlame = (v === 1) || (isToday && sel.done), isIce = v === 0;
+      if (isFlame) fl++; if (isIce) ic++;
+      cells.push({
+        num: String(d), flame: isFlame, ice: isIce, today: isToday && !sel.done,
+        style: 'position: relative; min-height: 64px; border-radius: 14px; display: grid; place-items: center; box-sizing: border-box; ' + (isFlame ? 'background: ' + t.flameSoft + '; border: 1px solid transparent;' : (isIce ? 'background: ' + t.iceSoft + '; border: 1px solid transparent;' : 'border: 1px ' + (isToday ? 'dashed ' + t.strong : 'solid ' + t.line) + ';')) + (d > today ? ' opacity: 0.45;' : ''),
+        numStyle: 'position: absolute; top: 6px; left: 8px; font-size: 11px; font-weight: 700; font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace; color: ' + (isToday ? t.ink : t.mut) + ';',
+        todayBtn: 'border: 0; border-radius: ' + t.rp + '; padding: 6px 10px; font: inherit; font-size: 11.5px; font-weight: 700; background: ' + t.strong + '; color: ' + t.strongInk + '; cursor: pointer; margin-top: 10px;',
+        todayLabel: 'Valider'
+      });
+    }
+
+    const week = st.habits.map((h) => {
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now); d.setDate(d.getDate() - i);
+        const v = i === 0 ? (h.done ? 1 : null) : h.hist[h.hist.length - i];
+        days.push({
+          title: JC[d.getDay()] + ' ' + d.getDate() + (v === 1 ? ' : Flame' : (v === 0 ? ' : Ice' : ' : pas encore fait')),
+          flame: v === 1, ice: v === 0,
+          style: 'height: 30px; border-radius: 8px; display: grid; place-items: center; border: 1px ' + (i === 0 ? 'dashed ' + t.invFill : 'solid ' + t.invLine) + ';'
+        });
+      }
+      return { n: h.n, days: days };
+    });
+    let wf = 0, wt = 0;
+    st.habits.forEach((h) => { h.hist.slice(-6).forEach((v) => { if (v !== -1) { wt++; if (v === 1) wf++; } }); wt++; if (h.done) wf++; });
+
+    const ed = st.edit;
+    const setE = (k) => (ev) => { const v = ev.target.value; this.setState((p) => ({ edit: Object.assign({}, p.edit, { [k]: v }) })); };
+    return Object.assign(this.emEngine(t, s), {
+      openCal: this.open('cal', (p) => this.calRows(p)),
+      openWeek: this.open('week', (p) => this.weekRows(p)),
+      t: t, s: s, L: b.L, N: b.N, dark: dark, light: !dark,
+      themeLabel: dark ? 'Passer en clair' : 'Passer en sombre',
+      switching: st.switching ? '1' : '0',
+      toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false }), 2200); },
+      habits: habits,
+      calTitle: sel.n + ' · ' + MOISL[m] + ' ' + y,
+      calStats: fl + ' Flames · ' + ic + ' Ices',
+      dow: ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'],
+      cells: cells, toggleSel: toggleFor(sel.id),
+      week: week, weekSummary: wf + ' Flames sur ' + wt + ' engagements cette semaine, aujourd\'hui compris.',
+      newHabit: st.newHabit, newArea: st.newArea,
+      onNewHabit: (e) => this.setState({ newHabit: e.target.value }),
+      onNewArea: (e) => this.setState({ newArea: e.target.value }),
+      addHabit: () => {
+        const txt = (this.state.newHabit || '').trim();
+        if (!txt) return;
+        const id = 'h' + Date.now();
+        this.setState((p) => ({ habits: p.habits.concat([{ id: id, n: txt, area: p.newArea, goal: 'Aucun objectif lié', log: {} }]), sel: id, newHabit: '' }));
+      }
+    });
+  }
+}
+</script>
+</body>
+</html>

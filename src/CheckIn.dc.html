@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Check-in</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@keyframes ci-pop{0%{opacity:0;transform:translateY(8px) scale(.7)}18%{opacity:1;transform:translateY(-4px) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1)}}
+@keyframes ci-fall{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),108vh,0) rotate(var(--rot))}}
+@keyframes ci-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes ci-bump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes ci-card{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ci-flame{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.14) rotate(4deg)}}
+@keyframes ci-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,107,44,.40)}50%{box-shadow:0 0 0 16px rgba(255,107,44,0)}}
+.ci-step{animation:ci-in .34s cubic-bezier(.2,.7,.2,1)}
+.ci-bump{animation:ci-bump .26s ease}
+.ci-card{animation:ci-card .28s cubic-bezier(.2,.7,.2,1)}
+.ci-flame{display:inline-block;animation:ci-flame 1.6s ease-in-out infinite}
+.ci-pop{animation:ci-pop 1s ease-out forwards}
+.ci-glow{animation:ci-glow 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ci-step,.ci-bump,.ci-card,.ci-flame,.ci-glow{animation:none}}
+</style>
+</helmet>
+<div style="{{s.root}}">
+  <sc-if value="{{fxOn}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60"><sc-for list="{{fx}}" as="c" hint-placeholder-count="20"><i style="{{c.style}}"></i></sc-for></div>
+  </sc-if>
+  <div style="{{s.col}}">
+
+    <div style="display: flex; align-items: center; gap: 10px">
+      <a href="Main.dc.html" aria-label="Fermer le check-in" title="Retour à l'accueil" style="{{s.iconBtn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></a>
+      <div role="progressbar" aria-label="Progression du check-in" aria-valuemin="0" aria-valuemax="{{nSteps}}" aria-valuenow="{{stepNo}}" style="{{s.prog}}"><i style="{{s.progFill}}"></i></div>
+      <span title="Ta série de jours de check-in" style="{{s.streak}}"><span class="ci-flame" aria-hidden="true">🔥</span>{{streakN}}</span>
+      <button type="button" onClick="{{toggleMute}}" aria-label="{{muteLabel}}" title="{{muteLabel}}" style="{{s.iconBtn}}">{{muteIco}}</button>
+    </div>
+
+    <div style="{{s.xpCard}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px">
+        <b style="font-size: 14px; font-weight: 800">{{rankLine}}</b>
+        <span style="{{s.mono}}">{{xpTxt}}</span>
+      </div>
+      <div role="progressbar" aria-label="XP vers le niveau suivant" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{xpPct}}" style="{{s.xpTrack}}"><i style="{{s.xpFill}}"></i></div>
+      <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{nextTxt}}</span>
+      <sc-if value="{{popA}}" hint-placeholder-val="{{ false }}"><span class="ci-pop" aria-hidden="true" style="{{s.pop}}">{{popTxt}}</span></sc-if>
+      <sc-if value="{{popB}}" hint-placeholder-val="{{ false }}"><span class="ci-pop" aria-hidden="true" style="{{s.pop}}">{{popTxt}}</span></sc-if>
+    </div>
+
+    <sc-if value="{{isFlow}}" hint-placeholder-val="{{ true }}">
+      <main aria-label="Check-in du soir" style="{{s.stage}}">
+
+        <sc-if value="{{at.energy}}" hint-placeholder-val="{{ true }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Ton énergie aujourd'hui ?</h1>
+            <p style="{{s.qs}}">{{energyHint}}</p>
+            <div style="display: flex; justify-content: space-between; gap: 6px; margin-top: auto; margin-bottom: auto">
+              <sc-for list="{{emo}}" as="e" hint-placeholder-count="5"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.pressed}}" aria-label="{{e.label}}" title="{{e.label}}" style="{{e.style}}"><span aria-hidden="true" style="{{e.ico}}">{{e.emoji}}</span><span style="font-size: 11px; font-weight: 800">{{e.label}}</span></button></sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+
+
+        <sc-if value="{{at.money}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Argent gagné aujourd'hui</h1>
+            <p style="{{s.qs}}">Fais tourner la roulette (ou la molette de la souris). Plus tu vas vite, plus ça monte vite.</p>
+            <div style="text-align: center; margin-top: auto">
+              <sc-if value="{{bumpA}}" hint-placeholder-val="{{ true }}"><b class="ci-bump" aria-live="polite" style="{{s.big}}">{{moneyTxt}}</b></sc-if>
+              <sc-if value="{{bumpB}}" hint-placeholder-val="{{ false }}"><b class="ci-bump" aria-live="polite" style="{{s.big}}">{{moneyTxt}}</b></sc-if>
+            </div>
+            <div role="slider" tabindex="0" aria-label="Montant gagné aujourd'hui" aria-valuemin="0" aria-valuenow="{{d.money}}" aria-valuetext="{{moneyTxt}}" onPointerDown="{{mw.down}}" onPointerMove="{{mw.move}}" onPointerUp="{{mw.up}}" onPointerCancel="{{mw.up}}" onWheel="{{mw.wheel}}" onKeyDown="{{mw.key}}" style="{{s.ruler}}">
+              <div style="{{s.rulerInner}}"><sc-for list="{{ticks}}" as="k" hint-placeholder-count="41"><i style="{{k.style}}"></i></sc-for></div>
+              <i aria-hidden="true" style="{{s.fadeL}}"></i><i aria-hidden="true" style="{{s.fadeR}}"></i><i aria-hidden="true" style="{{s.needle}}"></i>
+            </div>
+            <div style="display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap">
+              <button type="button" onClick="{{mw.minus}}" aria-label="Moins" style="{{s.smallRound}}">−</button>
+              <sc-for list="{{moneyQuick}}" as="mq" hint-placeholder-count="3"><button type="button" onClick="{{mq.go}}" style="{{s.chipGhost}}">{{mq.label}}</button></sc-for>
+              <button type="button" onClick="{{mw.plus}}" aria-label="Plus" style="{{s.smallRound}}">+</button>
+            </div>
+            <sc-if value="{{hasBossHit}}" hint-placeholder-val="{{ false }}">
+              <div style="{{s.bossBox}}">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="font-size: 12px; font-weight: 800; color: {{t.mut}}">{{bhKicker}}</span><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 22px; font-weight: 800; color: #ff6b2c">{{bhDmg}}</b></div>
+                <b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-size: 20px; font-weight: 700">{{bhName}}</b>
+                <span style="position: relative; display: block; height: 12px; border-radius: 999px; background: {{t.track}}; overflow: hidden"><i class="lifeos-hp" style="{{s.bhBefore}}"></i><i class="lifeos-hp" style="{{s.bhAfter}}"></i></span>
+                <span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">{{bhTxt}}</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{showMoneyY}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: center"><button type="button" onClick="{{moneyLikeY}}" style="{{s.chip}}">{{moneyYTxt}}</button></div></sc-if>
+            <sc-if value="{{moneyPos}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: auto">
+                <span style="{{s.flbl}}">D'où vient l'argent ?</span>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{srcs}}" as="c" hint-placeholder-count="4"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="{{c.style}}">{{c.label}}</button></sc-for></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{moneyZeroMsg}}" hint-placeholder-val="{{ true }}"><p style="{{s.msg}} margin-bottom: auto">Rien aujourd'hui ? Pas grave, passe. Le Boss t'attend demain.</p></sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.habits}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Tes habitudes</h1>
+            <p style="{{s.qs}}">{{habHint}}</p>
+            <sc-for list="{{autoH}}" as="a" hint-placeholder-count="1"><div style="{{a.style}}"><span style="min-width: 0">{{a.n}}</span><b style="{{a.badgeStyle}}">{{a.badge}}</b></div></sc-for>
+            <sc-if value="{{hasCard}}" hint-placeholder-val="{{ true }}">
+              <div style="{{s.deck}}">
+                <sc-if value="{{hasCard2}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="{{s.card2}}"><b style="font-size: 20px">{{card2.n}}</b></div></sc-if>
+                <sc-if value="{{cardA}}" hint-placeholder-val="{{ true }}">
+                  <div class="ci-card" aria-label="{{card.aria}}" onPointerDown="{{sw.down}}" onPointerMove="{{sw.move}}" onPointerUp="{{sw.up}}" onPointerCancel="{{sw.up}}" style="{{s.card1}}">
+                    <span aria-hidden="true" style="{{s.stampYes}}">FAIT ✓</span><span aria-hidden="true" style="{{s.stampNo}}">PAS FAIT ✕</span>
+                    <span style="{{s.areaChip}}">{{card.area}}</span>
+                    <b style="{{s.cardTitle}}">{{card.n}}</b>
+                    <span style="{{s.cardSub}}">{{card.sub}}</span>
+                    <span style="{{s.cardHint}}">← pas fait · fait →</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{cardB}}" hint-placeholder-val="{{ false }}">
+                  <div class="ci-card" aria-label="{{card.aria}}" onPointerDown="{{sw.down}}" onPointerMove="{{sw.move}}" onPointerUp="{{sw.up}}" onPointerCancel="{{sw.up}}" style="{{s.card1}}">
+                    <span aria-hidden="true" style="{{s.stampYes}}">FAIT ✓</span><span aria-hidden="true" style="{{s.stampNo}}">PAS FAIT ✕</span>
+                    <span style="{{s.areaChip}}">{{card.area}}</span>
+                    <b style="{{s.cardTitle}}">{{card.n}}</b>
+                    <span style="{{s.cardSub}}">{{card.sub}}</span>
+                    <span style="{{s.cardHint}}">← pas fait · fait →</span>
+                  </div>
+                </sc-if>
+              </div>
+              <div style="display: flex; justify-content: center; gap: 26px">
+                <button type="button" onClick="{{swNo}}" aria-label="Pas fait" title="Pas fait (flèche gauche)" style="{{s.noBtn}}">✕</button>
+                <button type="button" onClick="{{swYes}}" aria-label="Fait" title="Fait (flèche droite)" style="{{s.yesBtn}}">✓</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{cardsDone}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto; margin-bottom: auto">
+                <sc-for list="{{recap}}" as="r" hint-placeholder-count="2"><button type="button" onClick="{{r.flip}}" aria-label="{{r.aria}}" style="{{r.style}}"><span style="min-width: 0; text-align: left">{{r.n}}</span><b style="{{r.badgeStyle}}">{{r.badge}}</b></button></sc-for>
+                <span style="{{s.note}} text-align: center">Tape une habitude pour changer ta réponse.</span>
+              </div>
+            </sc-if>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.prios}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Tes priorités du jour</h1>
+            <p style="{{s.qs}}">Tape celles que tu as faites. +10 XP chacune.</p>
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto; margin-bottom: auto">
+              <sc-for list="{{pr}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{p.toggle}}" aria-pressed="{{p.pressed}}" style="{{p.style}}"><span aria-hidden="true" style="{{p.box}}">{{p.mark}}</span><span style="flex: 1; min-width: 0; text-align: left">{{p.t}}</span></button></sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.win}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Qu'est-ce qui a le plus compté aujourd'hui ?</h1>
+            <p style="{{s.qs}}">Un seul choix.</p>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: auto">
+              <sc-for list="{{wins}}" as="w" hint-placeholder-count="6"><button type="button" onClick="{{w.pick}}" aria-pressed="{{w.pressed}}" style="{{w.style}}"><span aria-hidden="true" style="font-size: 22px">{{w.emoji}}</span><span>{{w.label}}</span></button></sc-for>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: auto">
+              <span style="{{s.flbl}}">Note facultative · +5 XP</span>
+              <textarea rows="2" value="{{d.note}}" onChange="{{onNote}}" aria-label="Note facultative" placeholder="Un mot sur ta journée… (Windows + H pour dicter)" style="{{s.area}}"></textarea>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap">
+                <sc-if value="{{hasMic}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{mic}}" style="{{s.chipGhost}}">{{micLabel}}</button></sc-if>
+                <sc-if value="{{micMsg}}" hint-placeholder-val="{{ false }}"><span style="{{s.note}}">{{micTxt}}</span></sc-if>
+              </div>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.weight}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Ton poids cette semaine</h1>
+            <p style="{{s.qs}}">Une fois par semaine, le dimanche. Il sert à calculer tes rangs de muscu.</p>
+            <div style="text-align: center; margin-top: auto">
+              <sc-if value="{{bumpA}}" hint-placeholder-val="{{ true }}"><b class="ci-bump" aria-live="polite" style="{{s.big}}">{{bwTxt}}</b></sc-if>
+              <sc-if value="{{bumpB}}" hint-placeholder-val="{{ false }}"><b class="ci-bump" aria-live="polite" style="{{s.big}}">{{bwTxt}}</b></sc-if>
+            </div>
+            <div role="slider" tabindex="0" aria-label="Poids de corps" aria-valuemin="25" aria-valuemax="250" aria-valuenow="{{d.bw}}" aria-valuetext="{{bwTxt}}" onPointerDown="{{bww.down}}" onPointerMove="{{bww.move}}" onPointerUp="{{bww.up}}" onPointerCancel="{{bww.up}}" onWheel="{{bww.wheel}}" onKeyDown="{{bww.key}}" style="{{s.ruler}}">
+              <div style="{{s.rulerInner}}"><sc-for list="{{ticks}}" as="k" hint-placeholder-count="41"><i style="{{k.style}}"></i></sc-for></div>
+              <i aria-hidden="true" style="{{s.fadeL}}"></i><i aria-hidden="true" style="{{s.fadeR}}"></i><i aria-hidden="true" style="{{s.needle}}"></i>
+            </div>
+            <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: auto">
+              <button type="button" onClick="{{bww.minus}}" aria-label="Moins 100 grammes" style="{{s.smallRound}}">−</button>
+              <button type="button" onClick="{{bww.plus}}" aria-label="Plus 100 grammes" style="{{s.smallRound}}">+</button>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.week}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}}">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Ta semaine, globalement ?</h1>
+            <p style="{{s.qs}}">{{weekHint}}</p>
+            <div style="display: flex; justify-content: space-between; gap: 6px; margin-top: auto; margin-bottom: auto">
+              <sc-for list="{{wemo}}" as="e" hint-placeholder-count="5"><button type="button" onClick="{{e.pick}}" aria-pressed="{{e.pressed}}" aria-label="{{e.label}}" title="{{e.label}}" style="{{e.style}}"><span aria-hidden="true" style="{{e.ico}}">{{e.emoji}}</span><span style="font-size: 11px; font-weight: 800">{{e.label}}</span></button></sc-for>
+            </div>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{at.validate}}" hint-placeholder-val="{{ false }}">
+          <section class="ci-step" style="{{s.step}} align-items: center; text-align: center">
+            <span style="{{s.kicker}}">{{kicker}}</span>
+            <h1 style="{{s.q}}">Valide ta journée</h1>
+            <p style="{{s.qs}}">Reste appuyé sur le cercle jusqu'au bout.</p>
+            <button type="button" onPointerDown="{{holdStart}}" onPointerUp="{{holdEnd}}" onPointerLeave="{{holdEnd}}" onPointerCancel="{{holdEnd}}" onKeyDown="{{holdKey}}" onKeyUp="{{holdEnd}}" onContextMenu="{{noMenu}}" aria-label="Reste appuyé pour valider ta journée" style="{{s.hold}}">
+              <svg width="200" height="200" viewBox="0 0 200 200" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+                <circle cx="100" cy="100" r="88" fill="none" stroke="{{t.track}}" stroke-width="12"></circle>
+                <circle cx="100" cy="100" r="88" fill="none" stroke="#ff6b2c" stroke-width="12" stroke-linecap="round" style="{{s.ring}}"></circle>
+              </svg>
+              <span style="display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none">
+                <span aria-hidden="true" style="font-size: 44px; line-height: 1">{{holdIco}}</span>
+                <b style="font-size: 15px; font-weight: 800">{{holdTxt}}</b>
+                <span style="{{s.mono}}">{{holdXp}}</span>
+              </span>
+            </button>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: auto">
+              <sc-for list="{{recapAll}}" as="ra" hint-placeholder-count="4"><div style="{{s.mini}}"><span style="{{s.flbl}}">{{ra.l}}</span><b style="font-size: 17px">{{ra.v}}</b></div></sc-for>
+            </div>
+          </section>
+        </sc-if>
+      </main>
+
+      <div style="{{s.footer}}">
+        <sc-if value="{{canBack}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{back}}" aria-label="Question précédente" style="{{s.backBtn}}">←</button></sc-if>
+        <sc-if value="{{showNext}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{next}}" style="{{s.next}}">{{nextLabel}}</button></sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{isSummary}}" hint-placeholder-val="{{ false }}">
+      <section class="ci-step" aria-label="Journée validée" style="{{s.step}}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center">
+          <span class="ci-flame" aria-hidden="true" style="font-size: 64px; line-height: 1">🔥</span>
+          <h1 style="{{s.q}}">{{sumTitle}}</h1>
+          <p style="{{s.qs}}">{{sumSub}}</p>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <sc-for list="{{sumStats}}" as="ss" hint-placeholder-count="4"><div style="{{s.mini}}"><span style="{{s.flbl}}">{{ss.l}}</span><b style="font-size: 17px">{{ss.v}}</b></div></sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="{{s.flbl}}">Tes niveaux business</span>
+          <sc-for list="{{levels}}" as="lv" hint-placeholder-count="4">
+            <div style="{{lv.style}}">
+              <span aria-hidden="true" style="{{lv.badge}}">{{lv.ico}}</span>
+              <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+                <b style="font-size: 14px">{{lv.title}}</b>
+                <span style="font-size: 12px; font-weight: 600; opacity: .75">{{lv.sub}}</span>
+                <sc-if value="{{lv.cur}}" hint-placeholder-val="{{ false }}"><span style="{{s.lvTrack}}"><i style="{{lv.fill}}"></i></span></sc-if>
+              </span>
+              <b style="font-size: 13px; white-space: nowrap">{{lv.right}}</b>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+          <a href="Main.dc.html" style="{{s.next}} text-decoration: none; display: inline-flex; align-items: center; justify-content: center">Retour à l'accueil</a>
+          <button type="button" onClick="{{redo}}" style="{{s.ghostBtn}}">Modifier mon check-in</button>
+        </div>
+      </section>
+    </sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":480,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      theme: null, checkins: {}, habits: [], revenus: [], cfLog: {}, cfRep: 0, cfRdv: 0, cfCli: 0, paliers: [], revueWeek: '',
+      day: '', mode: 'flow', step: 0, d: null, mute: false,
+      ciDrag: false, ciFrac: 0, ciSw: 0, ciFly: 0, ciHold: 0, ciFx: null, ciBump: 0, ciMic: '', ciRankUp: ''
+    };
+    this._acc = 0;
+  }
+  componentDidMount() {
+    this._onKey = (e) => {
+      const el = e.target, tag = el && el.tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || (el && el.getAttribute && el.getAttribute('role') === 'slider')) return;
+      const K = this._keys; if (!K) return;
+      if (K.step === 'energy' || K.step === 'week') { const n = Number(e.key); if (n >= 1 && n <= 5) { e.preventDefault(); K.emo(n); return; } }
+      if (K.step === 'habits' && K.card) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); K.yes(); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); K.no(); return; }
+      }
+      if (K.step === 'validate') return;
+      if (e.key === 'Enter' || e.key === 'ArrowRight') { if (el && el.tagName === 'BUTTON' && e.key === 'Enter') return; e.preventDefault(); K.next && K.next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'Backspace') { e.preventDefault(); K.back && K.back(); }
+    };
+    document.addEventListener('keydown', this._onKey);
+  }
+  componentWillUnmount() {
+    document.removeEventListener('keydown', this._onKey);
+    cancelAnimationFrame(this._raf); clearTimeout(this._holdT); clearTimeout(this._fxT); clearTimeout(this._advT); clearTimeout(this._flyT);
+    try { if (this._rec) this._rec.abort(); } catch (e) {}
+  }
+
+  /* ---------- outils ---------- */
+  iso(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  weekKey(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return this.iso(x); }
+  lo() {
+    return window.LifeOS || { settings: { currency: '€', name: '' }, toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, peek: () => ({}), poke: () => {}, ci: null };
+  }
+  ciApi() {
+    const LO = this.lo();
+    if (LO.ci) return LO.ci;
+    const RANKS = [[0, 'Recrue'], [100, 'Apprenti'], [300, 'Débrouillard'], [700, 'Hustler'], [1500, 'Entrepreneur'], [3000, 'Fondateur'], [6000, 'Boss'], [12000, 'Légende']];
+    return {
+      total: (C) => Object.keys(C || {}).reduce((a, k) => a + (Number((C[k] || {}).xp) || 0), 0),
+      rank: (xp) => { let i = 0; while (i + 1 < RANKS.length && xp >= RANKS[i + 1][0]) i++; const nx = RANKS[i + 1]; return { i: i, name: RANKS[i][1], min: RANKS[i][0], next: nx ? nx[0] : null, nextName: nx ? nx[1] : '', left: nx ? nx[0] - xp : 0, pct: nx ? Math.round((xp - RANKS[i][0]) / (nx[0] - RANKS[i][0]) * 100) : 100 }; },
+      streak: (C, tdy) => { if (window.LifeOS && window.LifeOS.ci && window.LifeOS.ci.streak) return window.LifeOS.ci.streak(C, tdy); const d = new Date(tdy + 'T12:00:00'); if (!(C || {})[tdy]) d.setDate(d.getDate() - 1); let n = 0; while ((C || {})[this.iso(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
+    };
+  }
+  fmt(n, dec) { return Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: dec || 0, minimumFractionDigits: dec || 0 }); }
+  cur() { return (this.lo().settings || {}).currency === 'Rs' ? 'Rs' : '€'; }
+  money(v) { return this.fmt(v) + ' ' + this.cur(); }
+  lastRec(C, tdy) { const ks = Object.keys(C || {}).filter((k) => k < tdy).sort(); return ks.length ? C[ks[ks.length - 1]] : null; }
+  visP(p, tdy) { return (p.day || tdy) === tdy || !p.done; }
+
+  makeDraft(st) {
+    const tdy = this.iso(new Date()), C = st.checkins || {}, prev = C[tdy], LO = this.lo();
+    if (prev && prev.d) return Object.assign({}, prev.d, { money: LO.toDisp(prev.moneyEur || 0), hab: Object.assign({}, prev.d.hab || {}), prios: Object.assign({}, prev.d.prios || {}), newsLog: [] });
+    const last = this.lastRec(C, tdy), L = last && last.d ? last.d : {};
+    const M = LO.peek('Main') || {}, SP = LO.peek('Sport') || {};
+    const pr = {}; (M.prios || []).filter((p) => this.visP(p, tdy)).forEach((p) => { pr[p.id] = !!p.done; });
+    return { energy: Number(L.energy) || 0, pros: Number((st.cfLog || {})[tdy]) || 0, rep: 0, rdv: 0, cli: 0, newsLog: [], money: 0, src: L.src || 'Mon projet', hab: {}, prios: pr, win: L.win || '', note: '', bw: Number(SP.bw) || Number(L.bw) || 70, week: Number(L.week) || 0 };
+  }
+  draft(st) { const tdy = this.iso(new Date()); return st.day === tdy && st.d ? st.d : this.makeDraft(st); }
+  upd(fn, extra) {
+    const tdy = this.iso(new Date());
+    this.setState((p) => {
+      const D0 = this.draft(p), same = p.day === tdy;
+      return Object.assign({ day: tdy, mode: same ? p.mode : 'flow', step: same ? p.step : 0, d: Object.assign({}, D0, fn(D0)) }, extra || {});
+    });
+  }
+
+  /* ---------- sons et vibrations ---------- */
+  snd(kind) {
+    if (this.state.mute) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const ac = this._ac || (this._ac = new AC());
+      if (ac.state === 'suspended') ac.resume();
+      const tone = (f, t0, dur, g, type) => {
+        const o = ac.createOscillator(), v = ac.createGain(), at = ac.currentTime + t0;
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f, at);
+        v.gain.setValueAtTime(g, at); v.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+        o.connect(v); v.connect(ac.destination); o.start(at); o.stop(at + dur + 0.03);
+      };
+      if (kind === 'tick') { const n = performance.now(); if (n - (this._lt || 0) < 28) return; this._lt = n; tone(1500, 0, 0.025, 0.025, 'square'); }
+      else if (kind === 'tap') tone(700, 0, 0.09, 0.07);
+      else if (kind === 'yes') { tone(660, 0, 0.09, 0.07); tone(990, 0.07, 0.14, 0.07); }
+      else if (kind === 'no') tone(260, 0, 0.14, 0.06, 'triangle');
+      else if (kind === 'next') tone(880, 0, 0.06, 0.04);
+      else if (kind === 'win') [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.08, 0.3, 0.07));
+    } catch (e) {}
+  }
+  buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  /* ---------- XP ---------- */
+  ctx(st, D) {
+    const tdy = this.iso(new Date()), C = st.checkins || {}, prev = C[tdy];
+    const H = st.habits || [];
+    const fromUs = (id) => !!(prev && prev.d && prev.d.hab && prev.d.hab[id] !== undefined);
+    const auto = [], cards = [];
+    H.forEach((h) => {
+      if ((h.log || {})[tdy] === 1 && !fromUs(h.id)) { auto.push({ h: h, v: 1, why: 'deja' }); return; }
+      cards.push(h);
+    });
+    const M = this.lo().peek('Main') || {};
+    const prios = (M.prios || []).filter((p) => this.visP(p, tdy));
+    const now = new Date(), sunday = now.getDay() === 0;
+    const steps = ['energy', 'money'];
+    if (H.length) steps.push('habits');
+    if (prios.length) steps.push('prios');
+    steps.push('win');
+    if (sunday) { steps.push('weight'); steps.push('week'); }
+    steps.push('validate');
+    const streakBefore = (window.LifeOS && window.LifeOS.ci && window.LifeOS.ci.streakBefore) ? window.LifeOS.ci.streakBefore(C, tdy) : (() => { const d = new Date(tdy + 'T12:00:00'); d.setDate(d.getDate() - 1); let n = 0; while (C[this.iso(d)]) { n++; d.setDate(d.getDate() - 1); } return n; })();
+    return { tdy: tdy, C: C, prev: prev, auto: auto, cards: cards, prios: prios, steps: steps, sunday: sunday, streakBefore: streakBefore };
+  }
+  stepXP(k, D, X) {
+    const LO = this.lo();
+    switch (k) {
+      case 'energy': return D.energy ? 5 : 0;
+      case 'pros': return 5 + 2 * Math.min(Number(D.pros) || 0, 15);
+      case 'news': return 3 + 5 * D.rep + 15 * D.rdv + 50 * D.cli;
+      case 'money': return 5 + Math.min(50, Math.round(LO.fromDisp(D.money)));
+      case 'habits': return X.auto.reduce((a, x) => a + (x.v === 1 ? 10 : 0), 0) + X.cards.reduce((a, h) => a + (D.hab[h.id] === 1 ? 10 : D.hab[h.id] === 0 ? 2 : 0), 0);
+      case 'prios': return X.prios.reduce((a, p) => a + (D.prios[p.id] ? 10 : 0), 0);
+      case 'win': return (D.win ? 5 : 0) + ((D.note || '').trim() ? 5 : 0);
+      case 'weight': return 5;
+      case 'week': return D.week ? 10 : 0;
+      case 'validate': return 20 + Math.min(20, 2 * X.streakBefore);
+      default: return 0;
+    }
+  }
+  xpUpTo(D, X, upto, withValidate) {
+    let s = 0;
+    X.steps.forEach((k, i) => { if (i <= upto && (k !== 'validate' || withValidate)) s += this.stepXP(k, D, X); });
+    return s;
+  }
+
+  /* ---------- navigation ---------- */
+  go(delta) {
+    const X = this.ctx(this.state, this.draft(this.state));
+    const tdy = this.iso(new Date());
+    this.setState((p) => {
+      const same = p.day === tdy, cur = same ? p.step : 0;
+      const nx = Math.max(0, Math.min(X.steps.length - 1, cur + delta));
+      return { day: tdy, mode: 'flow', d: this.draft(p), step: nx, ciSw: 0, ciFly: 0 };
+    });
+    if (delta > 0) this.snd('next');
+    clearTimeout(this._advT);
+  }
+  autoNext(ms) { clearTimeout(this._advT); const at = this.state.step; this._advT = setTimeout(() => { if (this.state.step === at && this.state.mode === 'flow') this.go(1); }, ms); }
+
+  /* ---------- roulette (molette) ---------- */
+  wheel(field, unit, min, max, dec) {
+    const self = this;
+    const setV = (n) => {
+      self.upd((D) => { const v = Math.max(min, Math.min(max, Math.round(((Number(D[field]) || 0) + n * unit) / unit) * unit)); return { [field]: Number(v.toFixed(dec)) }; }, { ciBump: (self.state.ciBump || 0) + 1 });
+      self.snd('tick'); self.buzz(4);
+    };
+    const spin = (px, speed) => {
+      self._acc += px;
+      const GAP = 16; let ticks = 0;
+      while (self._acc >= GAP) { self._acc -= GAP; ticks++; }
+      while (self._acc <= -GAP) { self._acc += GAP; ticks--; }
+      const mult = speed > 2.6 ? 10 : speed > 1.5 ? 5 : 1;
+      if (ticks) setV(ticks * mult);
+      const cv = Number(self.draft(self.state)[field]) || 0;
+      if ((cv <= min && self._acc < 0) || (cv >= max && self._acc > 0)) self._acc = 0;
+      self.setState({ ciFrac: self._acc });
+    };
+    const stopInertia = () => { cancelAnimationFrame(self._raf); self._raf = 0; };
+    return {
+      down: (e) => { stopInertia(); try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} self._w = { x: e.clientX, t: performance.now(), v: 0 }; self.setState({ ciDrag: true }); },
+      move: (e) => {
+        const w = self._w; if (!w) return;
+        const now = performance.now(), dx = w.x - e.clientX, dt = Math.max(1, now - w.t);
+        w.x = e.clientX; w.t = now; w.v = (dx / dt) * 0.6 + w.v * 0.4;
+        spin(dx, Math.abs(w.v));
+      },
+      up: () => {
+        const w = self._w; self._w = null;
+        let v = w && performance.now() - w.t < 80 ? w.v : 0;
+        if (Math.abs(v) > 0.3) {
+          const loop = () => { v *= 0.9; spin(v * 16, Math.abs(v)); const cv = Number(self.draft(self.state)[field]) || 0; if ((cv <= min && v < 0) || (cv >= max && v > 0)) v = 0; if (Math.abs(v) > 0.06) self._raf = requestAnimationFrame(loop); else { self._acc = 0; self.setState({ ciDrag: false, ciFrac: 0 }); } };
+          self._raf = requestAnimationFrame(loop);
+        } else { self._acc = 0; self.setState({ ciDrag: false, ciFrac: 0 }); }
+      },
+      wheel: (e) => {
+        const now = performance.now(), ww = self._ww || { t: 0, n: 0 };
+        ww.n = now - ww.t < 90 ? ww.n + 1 : 0; ww.t = now; self._ww = ww;
+        const dir = (e.deltaY || e.deltaX) < 0 ? 1 : -1;
+        setV(dir * (ww.n > 24 ? 10 : ww.n > 10 ? 5 : 1));
+      },
+      key: (e) => {
+        const map = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
+        if (map[e.key]) { e.preventDefault(); setV(map[e.key]); }
+        else if (e.key === 'Enter') { e.preventDefault(); self.go(1); }
+      },
+      plus: () => setV(1), minus: () => setV(-1), set: (v) => { self.upd(() => ({ [field]: v }), { ciBump: (self.state.ciBump || 0) + 1 }); self.snd('tap'); }
+    };
+  }
+
+  /* ---------- cartes à swiper ---------- */
+  decide(h, v) {
+    if (!h || this.state.ciFly) return;
+    this.snd(v ? 'yes' : 'no'); this.buzz(v ? 12 : [6, 30, 6]);
+    this.setState({ ciFly: v ? 1 : -1 });
+    clearTimeout(this._flyT);
+    this._flyT = setTimeout(() => {
+      const D = this.draft(this.state), X = this.ctx(this.state, D), hab2 = Object.assign({}, D.hab, { [h.id]: v });
+      this.upd(() => ({ hab: hab2 }), { ciFly: 0, ciSw: 0 });
+      if (X.cards.every((c) => hab2[c.id] !== undefined)) this.autoNext(650);
+    }, 230);
+  }
+
+  /* ---------- validation finale ---------- */
+  finish() {
+    const st = this.state, D = this.draft(st), X = this.ctx(st, D), LO = this.lo(), CI = this.ciApi();
+    const tdy = X.tdy, prev = X.prev;
+    const A0 = (prev && prev.applied) || { rep: 0, rdv: 0, cli: 0, rev: null };
+    const xp = this.xpUpTo(D, X, X.steps.length - 1, true);
+    const eur = LO.fromDisp(D.money);
+    const before = CI.rank(CI.total(st.checkins));
+    const others = Object.assign({}, st.checkins || {}); delete others[tdy];
+    const after = CI.rank(CI.total(others) + xp);
+    const XS = LO.xp ? LO.xp.summary() : null, lvBefore = XS ? XS.level : 0, lvAfter = XS ? (prev ? XS.level : LO.xp.levelOf(XS.total + Math.round(300 * XS.mult)).level) : 0;
+    const WIN = { projet: 'Mon projet', travail: 'Travail', ecole: 'Cours / études', sport: 'Sport', apprendre: 'Apprendre', repos: 'Repos', famille: 'Famille, amis' };
+    // autres écrans (non affichés en ce moment)
+    try {
+      const M = LO.peek('Main') || {};
+      if (X.prios.length) LO.poke('Main', { prios: (M.prios || []).map((p) => (p.id in D.prios ? Object.assign({}, p, { done: !!D.prios[p.id], day: tdy }) : p)) });
+      if (X.sunday) LO.poke('Sport', { bw: Math.round(D.bw * 10) / 10 });
+      const DV = LO.peek('Developpement') || {};
+      const hist = (DV.history || []).filter((x) => x.date !== tdy);
+      LO.poke('Developpement', { history: [{ date: tdy, energy: D.energy || 3, bien: WIN[D.win] || '—', appris: (D.note || '').trim() || '—' }].concat(hist).slice(0, 120) });
+    } catch (e) {}
+    const fx = [];
+    const COLS = ['#ff6b2c', '#ffb020', '#2fbf71', '#3b82f6', '#a855f7', '#f43f5e', '#ffffff'];
+    for (let i = 0; i < 80; i++) {
+      const w = 6 + Math.random() * 7, hgt = w * (0.4 + Math.random() * 0.8);
+      fx.push({ style: 'position: absolute; top: -14px; left: ' + (Math.random() * 100).toFixed(1) + '%; width: ' + w.toFixed(1) + 'px; height: ' + hgt.toFixed(1) + 'px; background: ' + COLS[i % COLS.length] + '; border-radius: ' + (i % 3 === 0 ? '50%' : '2px') + '; --dx: ' + Math.round(Math.random() * 240 - 120) + 'px; --rot: ' + Math.round(Math.random() * 900 - 450) + 'deg; animation: ci-fall ' + (1.5 + Math.random() * 1.2).toFixed(2) + 's cubic-bezier(.25,.6,.45,1) ' + (Math.random() * 0.35).toFixed(2) + 's forwards;' });
+    }
+    this.setState((p) => {
+      let revenus = (p.revenus || []).filter((r) => !(A0.rev && r.ci === A0.rev));
+      let rev = null;
+      if (eur > 0) { rev = 'ci-' + tdy; revenus = revenus.concat([{ m: eur, src: D.src || 'Revenu', d: tdy, ci: rev }]); }
+      const habits = (p.habits || []).map((h) => {
+        const a = X.auto.filter((x) => x.h.id === h.id)[0];
+        const v = a ? (a.why === 'pros' ? a.v : null) : (D.hab[h.id] !== undefined ? D.hab[h.id] : null);
+        if (v === null) return h;
+        return Object.assign({}, h, { log: Object.assign({}, h.log || {}, { [tdy]: v }) });
+      });
+      const rec = { d: Object.assign({}, D, { newsLog: [] }), xp: xp, moneyEur: eur, at: Date.now(), applied: { rep: D.rep, rdv: D.rdv, cli: D.cli, rev: rev } };
+      return {
+        day: tdy, mode: 'summary', d: null, step: 0,
+        checkins: Object.assign({}, p.checkins || {}, { [tdy]: rec }),
+        revenus: revenus, habits: habits,
+        cfLog: Object.assign({}, p.cfLog || {}, { [tdy]: Number(D.pros) || 0 }),
+        cfRep: Math.max(0, (Number(p.cfRep) || 0) - A0.rep + D.rep),
+        cfRdv: Math.max(0, (Number(p.cfRdv) || 0) - A0.rdv + D.rdv),
+        cfCli: Math.max(0, (Number(p.cfCli) || 0) - A0.cli + D.cli),
+        revueWeek: X.sunday && D.week ? this.weekKey(new Date()) : p.revueWeek,
+        ciHold: 0, ciFx: fx, ciRankUp: lvAfter > lvBefore ? 'Niveau ' + lvAfter : ''
+      };
+    });
+    this.snd('win'); this.buzz([30, 40, 70]);
+    clearTimeout(this._fxT); this._fxT = setTimeout(() => this.setState({ ciFx: null }), 3200);
+  }
+
+  renderVals() {
+    const mode0 = this.state.theme || this.props.theme || 'clair';
+    const dark = mode0 === 'sombre';
+    const st = this.state, LO = this.lo(), CI = this.ciApi();
+    const D = this.draft(st), X = this.ctx(st, D), tdy = X.tdy;
+    const sameDay = st.day === tdy;
+    const mode = sameDay ? st.mode : (X.prev ? 'summary' : 'flow');
+    const step = Math.min(sameDay ? st.step : 0, X.steps.length - 1);
+    const k = X.steps[step];
+    const A = '#ff6b2c', A2 = '#ff9a3c', G = '#2fbf71', RED = '#ef4444';
+    const t = dark
+      ? { bg: '#0b0b0c', panel: '#151517', line: 'rgba(255,255,255,.09)', ink: '#f2f2f3', mut: '#8e9096', faint: '#4a4c51', track: 'rgba(255,255,255,.10)', soft: 'rgba(255,107,44,.16)', ruler: '#0f0f11' }
+      : { bg: '#eceef1', panel: '#ffffff', line: 'rgba(13,14,16,.10)', ink: '#0d0e10', mut: '#5c6067', faint: '#c3c6cb', track: 'rgba(13,14,16,.08)', soft: 'rgba(255,107,44,.12)', ruler: '#f6f7f9' };
+    const grad = 'linear-gradient(135deg, ' + A2 + ', ' + A + ')';
+    const s = {};
+    s.root = 'min-height: 100vh; box-sizing: border-box; background: ' + t.bg + '; color: ' + t.ink + '; font-family: \'Manrope\', system-ui, sans-serif; display: flex; justify-content: center; padding: 14px 16px 18px; position: relative; overflow-x: hidden; -webkit-tap-highlight-color: transparent;';
+    s.col = 'width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 12px; min-height: calc(100vh - 32px); box-sizing: border-box;';
+    s.iconBtn = 'flex: none; width: 42px; height: 42px; border-radius: 50%; border: 1px solid ' + t.line + '; background: ' + t.panel + '; color: ' + t.ink + '; display: grid; place-items: center; cursor: pointer; font-size: 17px; text-decoration: none; padding: 0;';
+    s.prog = 'flex: 1; height: 12px; border-radius: 99px; background: ' + t.track + '; overflow: hidden;';
+    const nS = X.steps.length, done = mode === 'summary';
+    s.progFill = 'display: block; height: 100%; width: ' + (done ? 100 : Math.round(step / nS * 100)) + '%; background: ' + grad + '; border-radius: inherit; transition: width .45s cubic-bezier(.2,.7,.2,1);';
+    s.streak = 'flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 16px; color: ' + A + ';';
+    s.xpCard = 'position: relative; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 20px; background: ' + t.panel + '; border: 1px solid ' + t.line + ';';
+    s.mono = 'font-family: \'JetBrains Mono\', ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 600; color: ' + t.mut + ';';
+    s.xpTrack = 'height: 10px; border-radius: 99px; background: ' + t.track + '; overflow: hidden;';
+    s.pop = 'position: absolute; right: 96px; top: 34px; pointer-events: none; font-weight: 800; font-size: 17px; color: ' + A + '; text-shadow: 0 2px 10px rgba(255,107,44,.35);';
+    s.stage = 'flex: 1; display: flex; flex-direction: column;';
+    s.step = 'flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 22px 18px; border-radius: 28px; background: ' + t.panel + '; border: 1px solid ' + t.line + '; box-shadow: ' + (dark ? 'none' : '0 14px 40px rgba(20,22,26,.07)') + '; box-sizing: border-box; min-height: 430px;';
+    s.kicker = 'font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: ' + A + ';';
+    s.q = 'margin: 0; font-family: \'Urbanist\', \'Manrope\', system-ui, sans-serif; font-weight: 700; font-size: 28px; line-height: 1.12; letter-spacing: -0.02em;';
+    s.qs = 'margin: 0; font-size: 14px; font-weight: 600; color: ' + t.mut + '; line-height: 1.45;';
+    s.big = 'display: inline-block; min-width: 110px; text-align: center; font-family: \'Urbanist\', \'Manrope\', system-ui, sans-serif; font-weight: 700; font-size: 72px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;';
+    s.roundMain = 'width: 84px; height: 84px; border-radius: 50%; border: 0; background: ' + grad + '; color: #fff; font: inherit; font-size: 42px; font-weight: 700; cursor: pointer; box-shadow: 0 12px 26px rgba(255,90,31,.35); touch-action: manipulation;';
+    s.roundGhost = 'width: 64px; height: 64px; border-radius: 50%; border: 2px solid ' + t.line + '; background: transparent; color: ' + t.ink + '; font: inherit; font-size: 32px; font-weight: 700; cursor: pointer; touch-action: manipulation;';
+    s.smallRound = 'width: 48px; height: 48px; border-radius: 50%; border: 2px solid ' + t.line + '; background: transparent; color: ' + t.ink + '; font: inherit; font-size: 24px; font-weight: 700; cursor: pointer;';
+    s.msg = 'margin: 0; text-align: center; font-size: 14.5px; font-weight: 800;';
+    s.note = 'font-size: 12.5px; font-weight: 600; color: ' + t.mut + ';';
+    s.chip = 'border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 13.5px; font-weight: 800; background: ' + t.soft + '; color: ' + A + '; cursor: pointer; min-height: 42px;';
+    s.chipGhost = 'border: 1px solid ' + t.line + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 700; background: transparent; color: ' + t.ink + '; cursor: pointer; min-height: 40px;';
+    s.flbl = 'font-size: 12px; font-weight: 800; color: ' + t.mut + ';';
+    s.area = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + t.ruler + '; border-radius: 14px; padding: 10px 12px; font: inherit; font-size: 14px; color: ' + t.ink + '; resize: none;';
+    s.footer = 'display: flex; gap: 10px; align-items: center; position: sticky; bottom: 10px; z-index: 5;';
+    s.backBtn = 'flex: none; width: 58px; height: 58px; border-radius: 50%; border: 1px solid ' + t.line + '; background: ' + t.panel + '; color: ' + t.ink + '; font: inherit; font-size: 22px; font-weight: 800; cursor: pointer;';
+    s.next = 'flex: 1; min-height: 58px; border-radius: 999px; border: 0; padding: 0 24px; background: ' + grad + '; color: #fff; font: inherit; font-size: 16.5px; font-weight: 800; cursor: pointer; box-shadow: 0 12px 26px rgba(255,90,31,.32);';
+    s.ghostBtn = 'flex: 1; min-height: 58px; border-radius: 999px; border: 1px solid ' + t.line + '; padding: 0 20px; background: transparent; color: ' + t.ink + '; font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;';
+    s.mini = 'display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 16px; border: 1px solid ' + t.line + '; text-align: left;';
+    // roulette
+    s.ruler = 'position: relative; height: 86px; border-radius: 22px; background: ' + t.ruler + '; border: 1px solid ' + t.line + '; overflow: hidden; touch-action: none; cursor: ' + (st.ciDrag ? 'grabbing' : 'grab') + '; user-select: none; outline-offset: 3px;';
+    s.rulerInner = 'position: absolute; left: 50%; top: 0; bottom: 0; display: flex; align-items: center; transform: translateX(calc(-50% - ' + (st.ciFrac || 0).toFixed(1) + 'px)); transition: ' + (st.ciDrag ? 'none' : 'transform .25s ease') + ';';
+    s.needle = 'position: absolute; left: 50%; top: 10px; bottom: 10px; width: 4px; margin-left: -2px; border-radius: 4px; background: ' + A + '; box-shadow: 0 0 12px rgba(255,107,44,.6);';
+    s.fadeL = 'position: absolute; left: 0; top: 0; bottom: 0; width: 80px; background: linear-gradient(to right, ' + t.ruler + ', transparent); pointer-events: none;';
+    s.fadeR = 'position: absolute; right: 0; top: 0; bottom: 0; width: 80px; background: linear-gradient(to left, ' + t.ruler + ', transparent); pointer-events: none;';
+    const tickList = (val, unit, lo, hi) => {
+      const base = Math.round(val / unit), out = [];
+      for (let i = -20; i <= 20; i++) {
+        const n = base + i, major = n % 10 === 0, mid = n % 5 === 0, tv = n * unit;
+        const hh = major ? 50 : mid ? 34 : 20, col = major ? t.ink : t.faint, off = tv < lo - 1e-9 || tv > hi + 1e-9;
+        out.push({ style: 'flex: none; width: 12px; height: ' + hh + 'px; background: ' + (off ? 'transparent' : 'linear-gradient(to right, transparent 5px, ' + col + ' 5px, ' + col + ' 7px, transparent 7px)') + '; border-radius: 2px;' });
+      }
+      return out;
+    };
+    // cartes
+    s.deck = 'position: relative; flex: 1; min-height: 230px; display: grid; place-items: center;';
+    const dx = st.ciFly ? st.ciFly * 560 : (st.ciSw || 0);
+    const rot = st.ciFly ? st.ciFly * 26 : (st.ciSw || 0) / 16;
+    const pYes = Math.max(0, Math.min(1, dx / 100)), pNo = Math.max(0, Math.min(1, -dx / 100));
+    s.card1 = 'position: absolute; inset: 6px 4px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px; text-align: center; padding: 22px; border-radius: 26px; box-sizing: border-box; background: ' + (dark ? '#1c1c20' : '#ffffff') + '; border: 2px solid ' + (pYes > 0.05 ? 'rgba(47,191,113,' + (0.3 + pYes * 0.7) + ')' : pNo > 0.05 ? 'rgba(239,68,68,' + (0.3 + pNo * 0.7) + ')' : t.line) + '; box-shadow: 0 18px 40px rgba(0,0,0,' + (dark ? '.45' : '.12') + '); touch-action: none; user-select: none; cursor: grab; transform: translateX(' + dx.toFixed(0) + 'px) rotate(' + rot.toFixed(1) + 'deg); opacity: ' + (st.ciFly ? 0 : 1) + '; transition: ' + (st.ciSw && !st.ciFly ? 'none' : 'transform .26s cubic-bezier(.3,.7,.3,1), opacity .26s ease, border-color .2s ease') + '; z-index: 2;';
+    s.card2 = 'position: absolute; inset: 6px 4px; display: grid; place-items: center; text-align: center; padding: 22px; border-radius: 26px; box-sizing: border-box; background: ' + (dark ? '#18181b' : '#f8f9fa') + '; border: 1px solid ' + t.line + '; transform: scale(.93) translateY(14px); opacity: .7; color: ' + t.mut + ';';
+    s.stampYes = 'position: absolute; top: 18px; left: 18px; padding: 6px 10px; border-radius: 10px; border: 3px solid ' + G + '; color: ' + G + '; font-weight: 900; font-size: 15px; transform: rotate(-12deg); opacity: ' + pYes.toFixed(2) + ';';
+    s.stampNo = 'position: absolute; top: 18px; right: 18px; padding: 6px 10px; border-radius: 10px; border: 3px solid ' + RED + '; color: ' + RED + '; font-weight: 900; font-size: 15px; transform: rotate(12deg); opacity: ' + pNo.toFixed(2) + ';';
+    s.areaChip = 'font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: ' + t.mut + ';';
+    s.cardTitle = 'font-family: \'Urbanist\', \'Manrope\', system-ui, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.15;';
+    s.cardSub = 'font-size: 13.5px; font-weight: 700; color: ' + t.mut + ';';
+    s.cardHint = 'margin-top: 6px; font-size: 12px; font-weight: 700; color: ' + t.faint + ';';
+    s.noBtn = 'width: 68px; height: 68px; border-radius: 50%; border: 2px solid rgba(239,68,68,.45); background: transparent; color: ' + RED + '; font: inherit; font-size: 28px; font-weight: 900; cursor: pointer;';
+    s.yesBtn = 'width: 68px; height: 68px; border-radius: 50%; border: 0; background: ' + G + '; color: #fff; font: inherit; font-size: 30px; font-weight: 900; cursor: pointer; box-shadow: 0 10px 24px rgba(47,191,113,.35);';
+    // appui long
+    const RC = 2 * Math.PI * 88;
+    s.hold = 'position: relative; width: 200px; height: 200px; border-radius: 50%; border: 0; background: ' + (st.ciHold ? t.soft : 'transparent') + '; color: ' + t.ink + '; font: inherit; cursor: pointer; display: grid; place-items: center; margin: 8px auto; touch-action: none; user-select: none; -webkit-user-select: none; transform: scale(' + (st.ciHold ? 0.95 : 1) + ');';
+    s.ring = 'stroke-dasharray: ' + RC.toFixed(1) + '; stroke-dashoffset: ' + (st.ciHold ? 0 : RC).toFixed(1) + '; transform: rotate(-90deg); transform-origin: 100px 100px; transition: stroke-dashoffset ' + (st.ciHold ? '1.1s linear' : '.35s ease') + ';';
+    s.lvTrack = 'display: block; height: 7px; border-radius: 99px; background: ' + t.track + '; overflow: hidden; margin-top: 3px;';
+
+    // XP en direct
+    const prevOthers = Object.assign({}, X.C); delete prevOthers[tdy];
+    const baseXP = CI.total(prevOthers);
+    const liveXP = done ? (X.prev ? Number(X.prev.xp) || 0 : 0) : (X.prev ? this.xpUpTo(D, X, X.steps.length - 1, true) : this.xpUpTo(D, X, step, false));
+    const totalXP = baseXP + liveXP;
+    const XSUM = LO.xp ? LO.xp.summary() : { level: 0, into: 0, need: 1000, pct: 0, mult: 1 };
+    const LVS = Object.assign({ fmt: (n) => Math.round(Number(n) || 0).toLocaleString('fr-FR') }, XSUM), CIXP = Math.round(300 * (XSUM.mult || 1));
+    const R = CI.rank(totalXP);
+    s.xpFill = 'display: block; height: 100%; width: ' + LVS.pct + '%; background: ' + grad + '; border-radius: inherit; transition: width .5s cubic-bezier(.2,.7,.2,1);';
+    if (this._lastXP === undefined || this._lastMode !== mode) { this._lastXP = liveXP; this._popK = this._popK || 0; }
+    else if (liveXP > this._lastXP) { this._popN = liveXP - this._lastXP; this._popK = (this._popK || 0) + 1; this._lastXP = liveXP; }
+    else this._lastXP = liveXP;
+    this._lastMode = mode;
+    const showPop = !!this._popN && this._popK > 0;
+    const streakNow = CI.streak(X.C, tdy);
+
+    // ---------- valeurs de chaque écran ----------
+    const EMO = [[1, '😫', 'Épuisé'], [2, '😐', 'Bof'], [3, '🙂', 'Correct'], [4, '😄', 'En forme'], [5, '🔥', 'À fond']];
+    const emoBtn = (on) => 'flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 2px 10px; border-radius: 20px; border: 2px solid ' + (on ? A : t.line) + '; background: ' + (on ? t.soft : 'transparent') + '; color: ' + (on ? A : t.mut) + '; font: inherit; cursor: pointer; transform: ' + (on ? 'translateY(-4px)' : 'none') + ';';
+    const emoIco = (on, any) => 'font-size: ' + (on ? 40 : 32) + 'px; line-height: 1; transition: font-size .2s ease; filter: ' + (any && !on ? 'grayscale(.6) opacity(.7)' : 'none') + ';';
+    const emoList = (field, after) => EMO.map((e) => ({
+      emoji: e[1], label: e[2], pressed: String(D[field] === e[0]), style: emoBtn(D[field] === e[0]), ico: emoIco(D[field] === e[0], !!D[field]),
+      pick: () => { this.upd(() => ({ [field]: e[0] })); this.snd('tap'); this.buzz(8); if (after) this.autoNext(420); }
+    }));
+    const yRec = this.lastRec(X.C, tdy), yD = yRec && yRec.d ? yRec.d : null;
+
+    const pros = Number(D.pros) || 0;
+    const crm = Number((st.cfLog || {})[tdy]) || 0;
+    const dots = Array.from({ length: 7 }, (_, i) => ({ style: 'flex: 1; height: 12px; border-radius: 99px; background: ' + (i < pros ? grad : t.track) + '; transition: background .25s ease;' }));
+    const prosMsg = pros >= 7 ? (pros > 7 ? 'Objectif explosé : +' + (pros - 7) + ' en bonus 🔥' : 'Objectif atteint, habitude validée 🔥') : pros === 0 ? 'Zéro aujourd\'hui ? Sois honnête, ça compte quand même.' : 'Encore ' + (7 - pros) + ' pour valider ton habitude';
+
+    const NEWS = [['rep', '💬', 'Réponse', 5], ['rdv', '📅', 'Rendez-vous', 15], ['cli', '🤝', 'Client', 50]];
+    const news = NEWS.map((n) => {
+      const c = Number(D[n[0]]) || 0, on = c > 0;
+      return {
+        emoji: n[1], label: n[2], cnt: on ? '+' + c : '0', xp: '+' + n[3] + ' XP', aria: n[2] + ' : ' + c + '. Ajouter un',
+        cntStyle: 'font-family: \'Urbanist\', system-ui, sans-serif; font-size: 26px; font-weight: 700; line-height: 1; color: ' + (on ? A : t.faint) + ';',
+        style: 'display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 4px; border-radius: 22px; border: 2px solid ' + (on ? A : t.line) + '; background: ' + (on ? t.soft : 'transparent') + '; color: ' + t.ink + '; font: inherit; cursor: pointer; min-height: 150px; justify-content: center;',
+        plus: () => { this.upd((D0) => ({ [n[0]]: (Number(D0[n[0]]) || 0) + 1, newsLog: (D0.newsLog || []).concat([n[0]]) })); this.snd(n[0] === 'cli' ? 'win' : 'yes'); this.buzz(12); }
+      };
+    });
+    const newsAny = D.rep + D.rdv + D.cli > 0;
+
+    const curr = this.cur(), unitM = curr === 'Rs' ? 10 : 1;
+    const mw = this.wheel('money', unitM, 0, curr === 'Rs' ? 5000000 : 100000, 0);
+    const yMoney = yRec ? LO.toDisp(yRec.moneyEur || 0) : 0;
+    const quick = (curr === 'Rs' ? [0, 500, 1000] : [0, 10, 50]).map((v) => ({ label: v === 0 ? '0' : this.money(v), go: () => mw.set(v) }));
+    const SRC = ['Mon projet', 'Job / missions', 'Vente', 'Autre'];
+    const srcBtn = (on) => 'border: 2px solid ' + (on ? A : t.line) + '; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; font-weight: 800; background: ' + (on ? t.soft : 'transparent') + '; color: ' + (on ? A : t.ink) + '; cursor: pointer; min-height: 44px;';
+    const srcs = SRC.map((x) => ({ label: x, pressed: String(D.src === x), style: srcBtn(D.src === x), pick: () => { this.upd(() => ({ src: x })); this.snd('tap'); } }));
+
+    const bww = this.wheel('bw', 0.1, 25, 250, 1);
+
+    // habitudes
+    const serie = (h) => { const d = new Date(tdy + 'T12:00:00'); d.setDate(d.getDate() - 1); let n = 0; while ((h.log || {})[this.iso(d)] === 1) { n++; d.setDate(d.getDate() - 1); } return n; };
+    const yIso = (() => { const d = new Date(tdy + 'T12:00:00'); d.setDate(d.getDate() - 1); return this.iso(d); })();
+    const pending = X.cards.filter((h) => D.hab[h.id] === undefined);
+    const card = pending[0] || null, card2 = pending[1] || null;
+    const cardIdx = card ? X.cards.indexOf(card) : -1;
+    const okStyle = (v) => 'flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: ' + (v === 1 ? 'rgba(47,191,113,.15)' : 'rgba(239,68,68,.12)') + '; color: ' + (v === 1 ? G : RED) + ';';
+    const rowStyle = 'display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 1px solid ' + t.line + '; font-size: 14px; font-weight: 700; background: transparent; color: ' + t.ink + '; font-family: inherit; width: 100%; box-sizing: border-box;';
+    const autoH = X.auto.map((a) => ({ n: a.h.n, style: rowStyle, badge: a.why === 'pros' ? (a.v ? 'Auto ✓' : pros + ' / 7') : 'Déjà fait ✓', badgeStyle: okStyle(a.v) }));
+    const sw = {
+      down: (e) => { if (st.ciFly) return; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} this._s = { x: e.clientX }; },
+      move: (e) => { if (!this._s) return; this.setState({ ciSw: e.clientX - this._s.x }); },
+      up: () => { if (!this._s) return; this._s = null; const v = this.state.ciSw || 0; if (v > 90) this.decide(card, 1); else if (v < -90) this.decide(card, 0); else this.setState({ ciSw: 0 }); }
+    };
+    const recap = X.cards.map((h) => {
+      const v = D.hab[h.id];
+      return { n: h.n, badge: v === 1 ? 'Fait ✓' : 'Pas fait', badgeStyle: okStyle(v), style: rowStyle + ' cursor: pointer;', aria: h.n + ' : ' + (v === 1 ? 'fait' : 'pas fait') + '. Changer',
+        flip: () => { this.upd((D0) => ({ hab: Object.assign({}, D0.hab, { [h.id]: D0.hab[h.id] === 1 ? 0 : 1 }) })); this.snd('tap'); } };
+    });
+
+    // priorités
+    const pr = X.prios.map((p) => {
+      const on = !!D.prios[p.id];
+      return {
+        t: p.t, pressed: String(on), mark: on ? '✓' : '',
+        style: 'display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; border: 2px solid ' + (on ? G : t.line) + '; background: ' + (on ? 'rgba(47,191,113,.10)' : 'transparent') + '; color: ' + t.ink + '; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; min-height: 60px;',
+        box: 'flex: none; width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-weight: 900; color: #fff; background: ' + (on ? G : 'transparent') + '; border: 2px solid ' + (on ? G : t.faint) + ';',
+        toggle: () => { this.upd((D0) => ({ prios: Object.assign({}, D0.prios, { [p.id]: !D0.prios[p.id] }) })); this.snd(on ? 'no' : 'yes'); this.buzz(10); }
+      };
+    });
+
+    // ce qui a compté
+    const WINS = [['projet', '🚀', 'Mon projet'], ['travail', '💼', 'Travail'], ['ecole', '📚', 'Cours / études'], ['sport', '💪', 'Sport'], ['apprendre', '🧠', 'Apprendre'], ['repos', '😴', 'Repos'], ['famille', '❤️', 'Famille, amis']];
+    const wins = WINS.map((w) => {
+      const on = D.win === w[0];
+      return { emoji: w[1], label: w[2], pressed: String(on), style: 'display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; border: 2px solid ' + (on ? A : t.line) + '; background: ' + (on ? t.soft : 'transparent') + '; color: ' + (on ? A : t.ink) + '; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; min-height: 52px; text-align: left;',
+        pick: () => { this.upd(() => ({ win: w[0] })); this.snd('tap'); this.buzz(8); } };
+    });
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    // validation
+    const xpDay = this.xpUpTo(D, X, X.steps.length - 1, true);
+    const nHabDone = X.auto.filter((a) => a.v === 1).length + X.cards.filter((h) => D.hab[h.id] === 1).length;
+    const nHab = X.auto.length + X.cards.length;
+    const emoOf = (v) => (EMO.filter((e) => e[0] === v)[0] || [0, '—'])[1];
+    const recapAll = [
+      { l: 'Énergie', v: emoOf(D.energy) },
+      { l: 'Argent gagné', v: this.money(D.money) },
+      { l: 'Habitudes', v: nHabDone + ' / ' + nHab }
+    ];
+
+    // résumé
+    const rec = X.prev;
+    const RD = rec && rec.d ? rec.d : D;
+    const rhab = (st.habits || []).filter((h) => (h.log || {})[tdy] === 1).length;
+    const sumStats = [
+      { l: 'XP gagnés', v: '+' + LVS.fmt(CIXP) + ' XP' },
+      { l: 'Série de jours', v: streakNow + (streakNow > 1 ? ' jours' : ' jour') + ' 🔥' },
+      { l: 'Énergie', v: emoOf(Number(RD.energy) || 0) },
+      { l: 'Habitudes', v: rhab + ' / ' + (st.habits || []).length }
+    ];
+    const monthRev = (st.revenus || []).filter((r) => (r.d || tdy).slice(0, 7) === tdy.slice(0, 7)).reduce((a, r) => a + (Number(r.m) || 0), 0);
+    const totalRev = (st.revenus || []).reduce((a, r) => a + (Number(r.m) || 0), 0);
+    const amtOf = (txt) => { const m = String(txt || '').replace(/[\s  ]/g, '').match(/\d+(?:[.,]\d+)?/); return m ? Number(m[0].replace(',', '.')) : 0; };
+    const PAL = (st.paliers || []).map((p, i) => { const mo = /mois/i.test(String(p.amount || '')), target = amtOf(p.amount), val = mo ? monthRev : totalRev; return { i: i, amount: p.amount, desc: p.desc, target: target, mo: mo, val: val, reached: target > 0 && val >= target }; });
+    const curL = PAL.filter((p) => !p.reached)[0];
+    const levels = PAL.slice(0, 4).map((p) => {
+      const isCur = p === curL, pc = p.target ? Math.min(100, Math.round(p.val / p.target * 100)) : 0;
+      return {
+        title: 'Niveau ' + (p.i + 1) + ' · ' + p.amount, sub: p.desc || '', cur: isCur,
+        ico: p.reached ? '✓' : isCur ? '▶' : '🔒', right: p.reached ? 'Débloqué' : isCur ? pc + ' %' : 'Verrouillé',
+        fill: 'display: block; height: 100%; width: ' + pc + '%; background: ' + grad + '; border-radius: inherit;',
+        style: 'display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: ' + (isCur ? '2px solid ' + A : '1px solid ' + t.line) + '; background: ' + (isCur ? t.soft : 'transparent') + '; opacity: ' + (p.reached || isCur ? 1 : 0.55) + ';',
+        badge: 'flex: none; width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; font-size: 15px; color: ' + (p.reached ? '#fff' : isCur ? '#fff' : t.mut) + '; background: ' + (p.reached ? G : isCur ? grad : t.track) + ';'
+      };
+    });
+
+    const isLast = k === 'validate';
+    const nextLabel = k === 'news' && !newsAny ? 'Rien de neuf →' : k === 'money' && !D.money ? 'Rien aujourd\'hui →' : k === 'win' && !D.win ? 'Passer →' : 'Suivant →';
+    const showNext = !isLast && !(k === 'habits' && card);
+    const back = () => { if (step > 0) { this.go(-1); this.snd('tap'); } };
+    const next = () => this.go(1);
+    const holding = !!st.ciHold;
+    this._keys = { step: k, card: !!card, next: showNext ? next : null, back: back, yes: () => this.decide(card, 1), no: () => this.decide(card, 0), emo: (n) => { const f = k === 'week' ? 'week' : 'energy'; this.upd(() => ({ [f]: n })); this.snd('tap'); this.autoNext(420); } };
+
+    const ENH = D.energy && yD && yD.energy === D.energy ? 'Pré-rempli avec hier. Tape un autre emoji si ça a changé.' : 'Un tap. Pas de bonne ou de mauvaise réponse.';
+    const sumTitle = st.ciRankUp ? st.ciRankUp + '\u00a0atteint !' : 'Journée validée !';
+    const sumSub = LVS.level >= 100 ? 'Niveau maximum. Respect.' : 'Niveau ' + LVS.level + ' · plus que ' + LVS.fmt(LVS.need - LVS.into) + ' XP pour le niveau ' + (LVS.level + 1) + '.';
+
+    return {
+      t: t, s: s, d: D,
+      fxOn: !!(st.ciFx && st.ciFx.length), fx: st.ciFx || [],
+      nSteps: nS, stepNo: done ? nS : step,
+      streakN: streakNow, muteIco: st.mute ? '🔇' : '🔊', muteLabel: st.mute ? 'Activer le son' : 'Couper le son',
+      toggleMute: () => this.setState((p) => ({ mute: !p.mute })),
+      rankLine: 'Niveau ' + LVS.level, xpTxt: LVS.fmt(LVS.into) + ' / ' + LVS.fmt(LVS.need) + ' XP', xpPct: LVS.pct,
+      nextTxt: LVS.level >= 100 ? 'Niveau maximum' : (done ? 'Check-in validé · ' : 'Ce check-in rapporte +' + LVS.fmt(CIXP) + ' XP · ') + 'niveau ' + (LVS.level + 1) + ' dans ' + LVS.fmt(LVS.need - LVS.into) + ' XP',
+      popA: false, popB: false, popTxt: '',
+      isFlow: mode === 'flow', isSummary: mode === 'summary',
+      at: { energy: k === 'energy', pros: k === 'pros', news: k === 'news', money: k === 'money', habits: k === 'habits', prios: k === 'prios', win: k === 'win', weight: k === 'weight', week: k === 'week', validate: k === 'validate' },
+      kicker: 'Question ' + (step + 1) + ' sur ' + nS + (X.prev ? ' · modification' : ''),
+      bumpA: (st.ciBump || 0) % 2 === 0, bumpB: (st.ciBump || 0) % 2 === 1,
+      emo: emoList('energy', true), energyHint: ENH,
+      prosTxt: String(pros), dots: dots, prosMsg: prosMsg,
+      prosMinus: () => { if (pros > 0) { this.upd(() => ({ pros: pros - 1 }), { ciBump: (st.ciBump || 0) + 1 }); this.snd('no'); } },
+      prosPlus: () => { this.upd(() => ({ pros: pros + 1 }), { ciBump: (st.ciBump || 0) + 1 }); this.snd(pros + 1 === 7 ? 'win' : 'tap'); this.buzz(pros + 1 === 7 ? [20, 30, 40] : 8); },
+      showProsY: !!(yD && Number(yD.pros) > 0 && Number(yD.pros) !== pros), prosYTxt: 'Comme hier (' + (yD ? Number(yD.pros) || 0 : 0) + ')',
+      prosLikeY: () => { this.upd(() => ({ pros: Number(yD.pros) || 0 }), { ciBump: (st.ciBump || 0) + 1 }); this.snd('tap'); },
+      prosFromCrm: crm > 0 && !X.prev, prosCrmTxt: crm + ' déjà comptés depuis ta page Prospects',
+      news: news, newsAny: newsAny,
+      newsUndo: () => { this.upd((D0) => { const L = (D0.newsLog || []).slice(); const last = L.pop(); if (!last) return {}; return { [last]: Math.max(0, (Number(D0[last]) || 0) - 1), newsLog: L }; }); this.snd('no'); },
+      ...(() => {
+        const XB = LO.xp; if (!XB || k !== 'money') return { hasBossHit: false };
+        const base = (st.revenus || []).filter((r) => r.ci !== 'ci-' + tdy);
+        const eur = LO.fromDisp ? LO.fromDisp(D.money) : D.money;
+        const B0 = XB.bosses(base), B1 = XB.bosses(eur > 0 ? base.concat([{ m: eur, d: tdy, src: 'check-in' }]) : base);
+        if (!B0.boss) return { hasBossHit: false };
+        const LN0 = XB.launch ? XB.launch(base) : { on: false };
+        if (LN0.on) {
+          const left = 5 - LN0.nDone, win = eur > 0;
+          s.bossBox = 'display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: ' + t.ruler + '; border: 1px solid ' + t.line + ';';
+          s.bhBefore = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + Math.round(left / 5 * 100) + '%; background: rgba(255,107,44,.45); border-radius: 999px;';
+          s.bhAfter = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + (win ? 0 : Math.round(left / 5 * 100)) + '%; background: ' + t.ink + '; border-radius: 999px;';
+          return { hasBossHit: true, bhKicker: win ? 'BOSS 0 VAINCU 🚀' : 'TON BOSS 0', bhName: 'Le Démarrage', bhDmg: win ? 'K.O.' : '',
+            bhTxt: win ? 'Ton premier euro ! +5 000 XP. Le Gardien des 100 € t\'attend.' : 'Il lui reste ' + left + ' étape(s). Ta première vente le met K.O.' };
+        }
+        const T = B0.boss.target, h0 = B0.hp, killed = B1.cur !== B0.cur, h1 = killed ? 0 : B1.hp;
+        s.bossBox = 'display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; background: ' + t.ruler + '; border: 1px solid ' + t.line + ';';
+        s.bhBefore = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + Math.round(h0 / T * 100) + '%; background: rgba(255,107,44,.45); border-radius: 999px;';
+        s.bhAfter = 'position: absolute; left: 0; top: 0; bottom: 0; width: ' + Math.round(h1 / T * 100) + '%; background: ' + t.ink + '; border-radius: 999px;';
+        return { hasBossHit: true, bhKicker: killed ? 'BOSS VAINCU 💥' : (eur > 0 ? 'TU FRAPPES' : 'TON BOSS'), bhName: B0.boss.name,
+          bhDmg: eur > 0 ? '−' + this.money(Math.min(D.money, LO.toDisp ? LO.toDisp(h0) : h0)) : '',
+          bhTxt: killed ? '+' + Math.round(B0.boss.xp).toLocaleString('fr-FR') + ' XP. Le Boss suivant t\'attend.' : (eur > 0 ? 'Il lui reste ' + this.money(LO.toDisp ? LO.toDisp(h1) : h1) + ' de points de vie.' : 'Il a ' + this.money(LO.toDisp ? LO.toDisp(h0) : h0) + ' de points de vie. Chaque euro gagné le frappe.') };
+      })(),
+      moneyTxt: this.money(D.money), mw: mw, ticks: k === 'weight' ? tickList(D.bw, 0.1, 25, 250) : tickList(D.money, unitM, 0, curr === 'Rs' ? 5000000 : 100000), moneyQuick: quick, showMoneyY: yMoney > 0 && yMoney !== Number(D.money), moneyYTxt: 'Comme hier (' + this.money(yMoney) + ')', moneyLikeY: () => mw.set(yMoney), moneyPos: Number(D.money) > 0, moneyZeroMsg: !(Number(D.money) > 0), srcs: srcs,
+      habHint: card ? 'Swipe à droite si c\'est fait, à gauche sinon. Ou utilise les boutons.' : 'Tout est noté.',
+      autoH: autoH, hasCard: !!card, hasCard2: !!card2, card2: card2 ? { n: card2.n } : { n: '' },
+      cardA: !!card && cardIdx % 2 === 0, cardB: !!card && cardIdx % 2 === 1,
+      card: card ? { n: card.n, area: card.area || 'Perso', sub: (serie(card) ? '🔥 ' + serie(card) + (serie(card) > 1 ? ' jours de suite' : ' jour') : 'Lance ta série aujourd\'hui') + ' · hier : ' + ((card.log || {})[yIso] === 1 ? 'fait' : 'pas fait'), aria: card.n + '. Glisse à droite si c\'est fait, à gauche sinon.' } : { n: '', area: '', sub: '', aria: '' },
+      sw: sw, swYes: () => this.decide(card, 1), swNo: () => this.decide(card, 0),
+      cardsDone: !card && X.cards.length > 0, recap: recap,
+      pr: pr,
+      wins: wins, onNote: (e) => { const v = e.target.value; this.upd(() => ({ note: v })); },
+      hasMic: !!SR, micLabel: st.ciMic === 'on' ? '⏹ Arrêter la dictée' : '🎤 Dicter',
+      micMsg: !!st.ciMic && st.ciMic !== 'on', micTxt: st.ciMic === 'err' ? 'Dictée indisponible ici. Clique dans la case et fais Windows + H.' : '',
+      mic: () => {
+        if (st.ciMic === 'on') { try { this._rec && this._rec.stop(); } catch (e) {} this.setState({ ciMic: '' }); return; }
+        try {
+          const r = new SR(); this._rec = r; r.lang = 'fr-FR'; r.interimResults = false;
+          r.onresult = (ev) => { const txt = Array.prototype.map.call(ev.results, (x) => x[0].transcript).join(' ').trim(); if (txt) this.upd((D0) => ({ note: ((D0.note || '') + ' ' + txt).trim() })); };
+          r.onerror = () => this.setState({ ciMic: 'err' });
+          r.onend = () => { if (this.state.ciMic === 'on') this.setState({ ciMic: '' }); };
+          r.start(); this.setState({ ciMic: 'on' });
+        } catch (e) { this.setState({ ciMic: 'err' }); }
+      },
+      bwTxt: this.fmt(D.bw, 1) + ' kg', bww: bww,
+      wemo: emoList('week', true), weekHint: 'Une note pour toute la semaine. Elle compte comme ta revue du dimanche.',
+      holdStart: (e) => {
+        if (this.state.ciHold) return;
+        if (e && e.currentTarget && e.pointerId !== undefined) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} }
+        this.setState({ ciHold: Date.now() }); this.snd('tap'); this.buzz(10);
+        clearTimeout(this._holdT); this._holdT = setTimeout(() => { if (this.state.ciHold) this.finish(); }, 1150);
+      },
+      holdEnd: () => { if (!this.state.ciHold) return; clearTimeout(this._holdT); this.setState({ ciHold: 0 }); },
+      holdKey: (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (!this.state.ciHold) { this.setState({ ciHold: Date.now() }); clearTimeout(this._holdT); this._holdT = setTimeout(() => { if (this.state.ciHold) this.finish(); }, 1150); } } },
+      noMenu: (e) => e.preventDefault(),
+      holdIco: holding ? '🔥' : '👆', holdTxt: holding ? 'Tiens bon…' : 'Maintiens', holdXp: '+' + LVS.fmt(CIXP) + ' XP',
+      recapAll: recapAll,
+      canBack: step > 0 && !holding, showNext: showNext, nextLabel: nextLabel, next: next, back: back,
+      sumTitle: sumTitle, sumSub: sumSub, sumStats: sumStats, levels: levels,
+      redo: () => { this.setState({ day: tdy, mode: 'flow', step: 0, d: this.makeDraft(this.state), ciRankUp: '' }); this.snd('tap'); }
+    };
+  }
+}
+</script>
+</body>
+</html>

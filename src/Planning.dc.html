@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Planning</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700;800&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="{{s.root}}">
+  <div style="{{s.col}}">
+    <a href="Main.dc.html" class="lifeos-desk-only" style="{{s.back}}">← Accueil</a>
+    <header style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600; color: {{t.mut}}">{{dateTxt}}</span><h1 style="{{s.h1}}">Planning</h1></div>
+      <button type="button" onClick="{{flipAB}}" title="Semaine A ou B. Touche si ce n'est pas la bonne." style="{{s.abChip}}">{{abTxt}}</button>
+    </header>
+
+    <nav aria-label="Jours" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="{{d.style}}"><span style="font-size: 11px; font-weight: 700; opacity: .7">{{d.l}}</span><span style="font-family: 'Urbanist', sans-serif; font-size: 18px; font-weight: 800">{{d.n}}</span><i style="{{d.dot}}"></i></button>
+      </sc-for>
+    </nav>
+
+    <sc-if value="{{hasNow}}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Maintenant" style="{{s.hero}}">
+        <div style="display: flex; justify-content: space-between; align-items: center"><span style="{{s.chipInv}}">{{nowTag}}</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: {{t.invMut}}">{{nowTime}}</span></div>
+        <b style="font-family: 'Urbanist', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05">{{nowLabel}}</b>
+        <sc-if value="{{nowLive}}" hint-placeholder-val="{{ true }}"><span style="display: block; height: 8px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden"><i style="{{s.nowFill}}"></i></span></sc-if>
+        <span style="font-size: 13px; font-weight: 700; color: {{t.invMut}}">{{nowSub}}</span>
+      </section>
+    </sc-if>
+
+    <section aria-label="Journée" style="{{s.card}}">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 6px"><h2 style="margin: 0; font-size: 16px; font-weight: 800">{{dayTitle}}</h2><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{dayCount}}</span></div>
+      <sc-if value="{{dayEmpty}}" hint-placeholder-val="{{ false }}"><span style="padding: 8px 4px 12px; font-size: 13.5px; font-weight: 600; color: {{t.mut}}">Rien de prévu ce jour-là. Ajoute un créneau ci-dessous.</span></sc-if>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+        <div style="display: flex; gap: 10px; align-items: stretch">
+          <span style="width: 44px; flex: none; padding-top: 13px; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 600; color: {{t.mut}}; text-align: right">{{r.t}}</span>
+          <span aria-hidden="true" style="width: 14px; flex: none; position: relative; display: flex; justify-content: center"><i style="{{s.rail}}"></i><i style="{{r.node}}"></i></span>
+          <button type="button" onClick="{{r.edit}}" style="{{r.box}}">
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left"><b style="font-size: 14.5px; font-weight: 800">{{r.l}}</b><span style="{{r.subStyle}}">{{r.sub}}</span></span>
+            <span style="{{r.tagStyle}}">{{r.tag}}</span>
+          </button>
+        </div>
+      </sc-for>
+      <button type="button" onClick="{{addSlot}}" style="{{s.addBtn}}">+ Ajouter un créneau</button>
+    </section>
+
+    <section aria-label="Semaine" style="{{s.card}} gap: 10px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-size: 16px; font-weight: 800">Ta semaine</h2><span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">{{weekTot}}</span></div>
+      <sc-for list="{{week}}" as="w" hint-placeholder-count="7">
+        <button type="button" onClick="{{w.pick}}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 0; font: inherit; color: inherit; cursor: pointer">
+          <span style="{{w.lblStyle}}">{{w.l}}</span>
+          <span style="{{s.track}}"><sc-for list="{{w.bars}}" as="b" hint-placeholder-count="3"><i style="{{b}}"></i></sc-for></span>
+        </button>
+      </sc-for>
+    </section>
+  </div>
+
+  <sc-if value="{{hasSheet}}" hint-placeholder-val="{{ false }}">
+    <div role="dialog" aria-modal="true" aria-label="Créneau" style="position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center">
+      <div style="{{s.sheet}}">
+        <div style="display: flex; justify-content: space-between; align-items: center"><b style="font-family: 'Urbanist', sans-serif; font-size: 22px; font-weight: 800">{{shTitle}}</b><button type="button" onClick="{{closeSheet}}" aria-label="Fermer" style="{{s.x}}">✕</button></div>
+        <input type="text" value="{{shL}}" onChange="{{onShL}}" placeholder="Ex. Révisions, Salle, Projet…" aria-label="Nom du créneau" maxlength="40" style="{{s.inp}}">
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="6"><button type="button" onClick="{{k.pick}}" aria-pressed="{{k.on}}" style="{{k.style}}">{{k.l}}</button></sc-for></div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: {{t.mut}}">Début<input type="time" value="{{shS}}" onChange="{{onShS}}" style="{{s.inp}}"></label>
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 800; color: {{t.mut}}">Fin<input type="time" value="{{shE}}" onChange="{{onShE}}" style="{{s.inp}}"></label>
+        </div>
+        <span style="font-size: 12px; font-weight: 800; color: {{t.mut}}">Jours</span>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px"><sc-for list="{{shDays}}" as="d" hint-placeholder-count="7"><button type="button" onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="{{d.style}}">{{d.l}}</button></sc-for></div>
+        <div style="display: flex; gap: 6px"><sc-for list="{{shWeeks}}" as="w" hint-placeholder-count="3"><button type="button" onClick="{{w.pick}}" aria-pressed="{{w.on}}" style="{{w.style}}">{{w.l}}</button></sc-for></div>
+        <sc-if value="{{shErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="font-size: 12.5px; font-weight: 700; color: #d14343">{{shErrTxt}}</span></sc-if>
+        <div style="display: flex; gap: 8px">
+          <sc-if value="{{shCanDel}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{delSlot}}" style="{{s.del}}">Supprimer</button></sc-if>
+          <button type="button" onClick="{{saveSlot}}" style="{{s.save}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":420,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { theme: null, plSel: 0, plSheet: null, plTick: 0 }; }
+  componentDidMount() { this._iv = setInterval(() => this.setState((p) => ({ plTick: (p.plTick || 0) + 1 })), 30000); }
+  componentWillUnmount() { clearInterval(this._iv); }
+  lo() { return window.LifeOS || {}; }
+  main() { return (this.lo().peek ? this.lo().peek('Main') : {}) || {}; }
+  setMain(patch) { if (this.lo().poke) this.lo().poke('Main', patch); this.setState((p) => ({ plTick: (p.plTick || 0) + 1 })); }
+  renderVals() {
+    const dark = (this.state.theme || this.props.theme || 'clair') === 'sombre';
+    const st = this.state, M = this.main(), week = M.week || [];
+    const t = dark
+      ? { bg: '#0b0b0c', card: '#151517', ink: '#f2f2f3', mut: '#8e9096', line: 'rgba(255,255,255,.09)', soft: 'rgba(255,255,255,.06)', inv: '#f2f2f3', invInk: '#0b0b0c', invMut: '#5c6067', strong: '#f2f2f3', strongInk: '#0b0b0c', faint: '#3a3b40' }
+      : { bg: '#edeef0', card: '#ffffff', ink: '#0d0e10', mut: '#5c6067', line: 'rgba(13,14,16,.08)', soft: '#f3f4f6', inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', strong: '#0d0e10', strongInk: '#ffffff', faint: '#c3c6cb' };
+    const now = new Date(), dow = now.getDay() === 0 ? 7 : now.getDay(), nowMin = now.getHours() * 60 + now.getMinutes();
+    const mon0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); mon0.setDate(mon0.getDate() - ((mon0.getDay() + 6) % 7));
+    const wkN = Math.round((mon0 - new Date(2026, 10, 16)) / 604800000);
+    const curAB = ((((wkN % 2) + 2) % 2 === 0) !== !!M.abFlip) ? 'B' : 'A';
+    const hasAB = week.some((b) => b.w);
+    const toMin = (x) => { const p = String(x || '0:0').split(':'); return Number(p[0]) * 60 + Number(p[1]); };
+    const fmtH = (x) => String(x).replace(':', 'h').replace(/h00$/, 'h');
+    const sel = st.plSel || dow;
+    const blocks = (d) => week.map((b, i) => Object.assign({ idx: i }, b)).filter((b) => (b.d || []).indexOf(d) >= 0 && (!b.w || b.w === curAB)).sort((a, b) => toMin(a.s) - toMin(b.s));
+    const KIND = { copyfy: 'Projet', stage: 'École', sport: 'Sport', apprendre: 'Révisions', perso: 'Perso', revue: 'Revue' };
+    const JL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], JN = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    const s = {
+      root: 'min-height: 100vh; box-sizing: border-box; background: ' + t.bg + '; color: ' + t.ink + "; font-family: 'Manrope', system-ui, sans-serif; display: flex; justify-content: center; padding: 18px 16px 120px;",
+      col: 'width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 14px;',
+      back: 'align-self: flex-start; font-size: 13px; font-weight: 800; color: ' + t.mut + '; text-decoration: none; padding: 6px 4px;',
+      h1: "margin: 0; font-family: 'Urbanist', sans-serif; font-weight: 700; font-size: 34px; letter-spacing: -0.03em; line-height: 1.02;",
+      abChip: 'border: 0; border-radius: 999px; padding: 9px 14px; background: ' + t.card + '; color: ' + t.ink + '; font: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; margin-right: 52px;' + (hasAB ? '' : ' visibility: hidden;'),
+      hero: 'display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 28px; background: ' + t.inv + '; color: ' + t.invInk + '; box-shadow: 0 18px 40px rgba(13,14,16,.22);',
+      chipInv: 'font-size: 12px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: ' + (dark ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.1)') + ';',
+      card: 'display: flex; flex-direction: column; padding: 16px 12px 12px; border-radius: 26px; background: ' + t.card + ';',
+      rail: 'position: absolute; top: 0; bottom: 0; width: 2px; background: ' + t.soft + ';',
+      addBtn: 'margin-top: 8px; border: 1.5px dashed ' + t.faint + '; background: transparent; color: ' + t.ink + '; border-radius: 16px; padding: 12px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer;',
+      track: 'position: relative; flex: 1; height: 16px; border-radius: 999px; background: ' + t.soft + ';',
+      sheet: 'width: 100%; max-width: 520px; box-sizing: border-box; background: ' + t.card + '; color: ' + t.ink + '; border-radius: 28px 28px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; max-height: 92vh; overflow: auto;',
+      x: 'border: 0; background: ' + t.soft + '; color: ' + t.ink + '; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;',
+      inp: 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + t.soft + '; color: ' + t.ink + '; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 16px; min-height: 48px;',
+      save: 'flex: 1; border: 0; border-radius: 999px; min-height: 52px; font: inherit; font-size: 15px; font-weight: 800; background: ' + t.strong + '; color: ' + t.strongInk + '; cursor: pointer;',
+      del: 'border: 1px solid ' + t.line + '; border-radius: 999px; min-height: 52px; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 800; background: transparent; color: #d14343; cursor: pointer;'
+    };
+    const days = JL.map((l, i) => {
+      const d = i + 1, dt = new Date(mon0); dt.setDate(mon0.getDate() + i);
+      const on = d === sel, isT = d === dow;
+      return { l: l, n: String(dt.getDate()), on: String(on), pick: () => this.setState({ plSel: d }),
+        style: 'border: 0; border-radius: 18px; padding: 9px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font: inherit; cursor: pointer; background: ' + (on ? t.strong : t.card) + '; color: ' + (on ? t.strongInk : t.ink) + ';' + (isT && !on ? ' box-shadow: inset 0 0 0 2px ' + t.strong + ';' : ''),
+        dot: 'width: 5px; height: 5px; border-radius: 50%; margin-top: 2px; background: ' + (blocks(d).length ? (on ? t.strongInk : t.strong) : 'transparent') + ';' };
+    });
+    const B = blocks(sel), isToday = sel === dow;
+    const live = isToday ? B.filter((b) => toMin(b.s) <= nowMin && nowMin < toMin(b.e))[0] : null;
+    const next = isToday ? B.filter((b) => toMin(b.s) > nowMin)[0] : null;
+    const focusB = live || next;
+    const rows = B.map((b) => {
+      const isLive = live === b, past = isToday && toMin(b.e) <= nowMin, k = b.k;
+      let bg = t.soft, ink = t.ink, border = '0', sub = t.mut;
+      if (k === 'copyfy') { bg = t.strong; ink = t.strongInk; sub = dark ? '#5c6067' : '#a2a5aa'; }
+      if (k === 'sport' || k === 'apprendre') { bg = t.card; border = '1.5px solid ' + t.strong; }
+      if (k === 'revue') { bg = t.card; border = '1.5px dashed ' + t.mut; }
+      if (isLive) { bg = t.strong; ink = t.strongInk; border = '0'; sub = dark ? '#5c6067' : '#a2a5aa'; }
+      const dur = toMin(b.e) - toMin(b.s);
+      return { t: fmtH(b.s), l: b.l, sub: fmtH(b.s) + ' – ' + fmtH(b.e) + ' · ' + (dur >= 60 ? Math.floor(dur / 60) + ' h' + (dur % 60 ? ' ' + (dur % 60) : '') : dur + ' min') + ' · ' + (KIND[k] || 'Perso') + (b.w ? ' · sem. ' + b.w : ''),
+        tag: isLive ? 'En cours' : past ? '✓' : '',
+        node: 'position: relative; margin-top: 16px; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; background: ' + (isLive ? t.strong : past ? t.faint : t.card) + '; border: 2px solid ' + (past ? t.faint : t.strong) + ';',
+        box: 'flex: 1; min-width: 0; margin: 4px 0; padding: 11px 12px; border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; font: inherit; cursor: pointer; background: ' + bg + '; color: ' + ink + '; border: ' + border + ';' + (past ? ' opacity: .45;' : ''),
+        subStyle: 'font-size: 12px; font-weight: 600; color: ' + sub + ';',
+        tagStyle: 'flex: none; font-size: 11px; font-weight: 800;' + (isLive ? ' padding: 5px 9px; border-radius: 999px; background: rgba(127,127,127,.2);' : ''),
+        edit: () => this.setState({ plSheet: { idx: b.idx, l: b.l, k: b.k || 'perso', s: b.s, e: b.e, d: (b.d || []).slice(), w: b.w || '' } }) };
+    });
+    const H0 = 6, H1 = 23, pos = (m) => Math.max(0, Math.min(100, (m - H0 * 60) / ((H1 - H0) * 60) * 100));
+    const barStyle = (b) => { const l = pos(toMin(b.s)), w = Math.max(1.5, pos(toMin(b.e)) - l); return 'position: absolute; top: 2px; bottom: 2px; left: ' + l.toFixed(1) + '%; width: ' + w.toFixed(1) + '%; border-radius: 999px; box-sizing: border-box; ' + (b.k === 'copyfy' ? 'background: ' + t.strong + ';' : b.k === 'stage' ? 'background: ' + t.faint + ';' : 'background: ' + t.card + '; box-shadow: inset 0 0 0 1.5px ' + t.strong + ';'); };
+    let minsP = 0, minsR = 0, nS = 0;
+    for (let d = 1; d <= 7; d++) blocks(d).forEach((b) => { const m = toMin(b.e) - toMin(b.s); if (b.k === 'copyfy') minsP += m; if (b.k === 'apprendre') minsR += m; if (b.k === 'sport') nS++; });
+    const hTxt = (m) => (m ? (Math.round(m / 6) / 10).toLocaleString('fr-FR') + ' h' : '0 h');
+    const sh = st.plSheet;
+    const pillBtn = (on) => 'border: 0; border-radius: 999px; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; background: ' + (on ? t.strong : t.soft) + '; color: ' + (on ? t.strongInk : t.ink) + ';';
+    const upd = (patch) => this.setState((p) => ({ plSheet: Object.assign({}, p.plSheet, patch, { err: '' }) }));
+    const mDate = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    return {
+      t: t, s: Object.assign(s, { nowFill: 'display: block; height: 100%; width: ' + (live ? Math.round((nowMin - toMin(live.s)) / Math.max(1, toMin(live.e) - toMin(live.s)) * 100) : 0) + '%; border-radius: inherit; background: ' + t.invInk + ';' }),
+      dateTxt: mDate.charAt(0).toUpperCase() + mDate.slice(1),
+      abTxt: 'Semaine ' + curAB, flipAB: () => this.setMain({ abFlip: !M.abFlip }),
+      days: days, hasNow: !!focusB,
+      nowTag: live ? 'Maintenant' : 'Prochain', nowLive: !!live, nowTime: focusB ? fmtH(focusB.s) + ' – ' + fmtH(focusB.e) : '', nowLabel: focusB ? focusB.l : '',
+      nowSub: live ? 'Encore ' + (toMin(live.e) - nowMin) + ' min' + (next ? ' · ensuite ' + next.l + ' à ' + fmtH(next.s) : '') : (next ? 'Dans ' + (toMin(next.s) - nowMin >= 60 ? Math.floor((toMin(next.s) - nowMin) / 60) + ' h ' + ((toMin(next.s) - nowMin) % 60) + ' min' : (toMin(next.s) - nowMin) + ' min') : ''),
+      dayTitle: isToday ? 'Ta journée' : JN[sel - 1], dayCount: B.length ? B.length + ' créneau' + (B.length > 1 ? 'x' : '') : '', dayEmpty: !B.length, rows: rows,
+      addSlot: () => this.setState({ plSheet: { idx: -1, l: '', k: 'copyfy', s: '18:00', e: '19:00', d: [sel], w: '' } }),
+      weekTot: 'Projet ' + hTxt(minsP) + ' · Rév. ' + hTxt(minsR) + ' · Sport ' + nS,
+      week: JL.map((l, i) => ({ l: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'][i], pick: () => this.setState({ plSel: i + 1 }), lblStyle: 'width: 30px; flex: none; text-align: left; font-size: 12px; font-weight: ' + (i + 1 === sel ? 800 : 700) + '; color: ' + (i + 1 === sel ? t.ink : t.mut) + ';', bars: blocks(i + 1).map(barStyle) })),
+      hasSheet: !!sh, shTitle: sh && sh.idx >= 0 ? 'Modifier le créneau' : 'Nouveau créneau',
+      shL: sh ? sh.l : '', shS: sh ? sh.s : '', shE: sh ? sh.e : '',
+      onShL: (e) => upd({ l: e.target.value }), onShS: (e) => upd({ s: e.target.value }), onShE: (e) => upd({ e: e.target.value }),
+      kinds: Object.keys(KIND).map((k) => ({ l: KIND[k], on: String(!!sh && sh.k === k), style: pillBtn(!!sh && sh.k === k), pick: () => upd({ k: k }) })),
+      shDays: JL.map((l, i) => { const on = !!sh && sh.d.indexOf(i + 1) >= 0; return { l: l, on: String(on), style: pillBtn(on) + ' padding: 10px 0;', pick: () => upd({ d: on ? sh.d.filter((x) => x !== i + 1) : sh.d.concat([i + 1]).sort() }) }; }),
+      shWeeks: [['', 'Toutes les semaines'], ['A', 'Sem. A'], ['B', 'Sem. B']].map((w) => ({ l: w[1], on: String(!!sh && sh.w === w[0]), style: pillBtn(!!sh && sh.w === w[0]), pick: () => upd({ w: w[0] }) })),
+      shErr: !!(sh && sh.err), shErrTxt: sh ? sh.err : '', shCanDel: !!(sh && sh.idx >= 0),
+      closeSheet: () => this.setState({ plSheet: null }),
+      delSlot: () => { const w = week.filter((x, i) => i !== sh.idx); this.setMain({ week: w }); this.setState({ plSheet: null }); },
+      saveSlot: () => {
+        const l = String(sh.l || '').trim();
+        if (!l) { upd({}); this.setState((p) => ({ plSheet: Object.assign({}, p.plSheet, { err: 'Donne un nom au créneau.' }) })); return; }
+        if (!sh.d.length) { this.setState((p) => ({ plSheet: Object.assign({}, p.plSheet, { err: 'Choisis au moins un jour.' }) })); return; }
+        if (!(sh.s < sh.e)) { this.setState((p) => ({ plSheet: Object.assign({}, p.plSheet, { err: 'La fin doit être après le début.' }) })); return; }
+        const row = Object.assign({ l: l, k: sh.k, s: sh.s, e: sh.e, d: sh.d.slice().sort() }, sh.w ? { w: sh.w } : {});
+        const w = week.slice(); if (sh.idx >= 0) w[sh.idx] = row; else w.push(row);
+        this.setMain({ week: w }); this.setState({ plSheet: null });
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

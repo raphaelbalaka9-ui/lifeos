@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>LifeOS · Paramètres</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+[data-switching="1"],[data-switching="1"] *{transition:background-color 2s ease-in-out,color 2s ease-in-out,border-color 2s ease-in-out,fill 2s ease-in-out,stroke 2s ease-in-out,box-shadow 2s ease-in-out,opacity 2s ease-in-out!important}
+</style>
+</helmet>
+<div data-switching="{{switching}}" style="{{s.root}}">
+  <div aria-hidden="true" style="{{s.orbWrap}}">
+    <div aria-hidden="true" style="position: absolute; width: 500px; height: 500px; left: 40%; top: -260px; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+    <div aria-hidden="true" style="position: absolute; width: 200px; height: 200px; right: -50px; bottom: 10%; border-radius: 50%; background: {{t.orb}}; filter: blur(1px)"></div>
+  </div>
+  <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
+
+    <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS</div>
+      <nav style="display: flex; flex-direction: column; gap: 4px">
+        <a href="{{L.accueil}}" style="{{N.accueil}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
+        <a href="CheckIn.dc.html" style="{{N.checkin}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
+        <a href="{{L.productivity}}" style="{{N.productivity}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg>Focus et tâches</a>
+        <a href="{{L.goals}}" style="{{N.goals}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>Objectifs</a>
+        <a href="{{L.habits}}" style="{{N.habits}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.6 2.2c.4 2.6 1.8 4.2 3.3 5.9 1.4 1.6 2.6 3.3 2.6 5.9A6.5 6.5 0 0 1 12 20.5 6.5 6.5 0 0 1 5.5 14c0-2.4 1.1-4.1 2.6-5.3-.1 1.6.4 2.9 1.6 3.6-.2-3.7 1.2-7.3 2.9-10.1z"></path></svg>Habitudes</a>
+        <a href="Sport.dc.html" style="{{N.sport}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"></path></svg>Sport</a>
+        <a href="{{L.dev}}" style="{{N.dev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"></path><path d="M8 12h8M8 16h5"></path></svg>Bilan</a>
+        <a href="Parametres.dc.html" style="{{N.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Paramètres</a>
+      </nav>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 4px 2px">
+        <div>
+          <h1 style="margin: 0; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1">Paramètres</h1>
+          <div style="color: {{t.mut}}; font-weight: 600; font-size: 13px; margin-top: 2px">Langue, apparence, profil, paliers et sauvegarde</div>
+        </div>
+        <button type="button" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="{{s.round}}">
+          <sc-if value="{{dark}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+          <sc-if value="{{light}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if>
+        </button>
+      </header>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-label="Compte" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Compte et sauvegarde</h2>
+          <x-account></x-account>
+          <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">Version : LifeOS XP V3.6 · bêta</span>
+          <sc-if value="{{hasPlan}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; font-weight: 800">{{planTxt}}</span></sc-if>
+          <sc-if value="{{canTrial}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">Tu es en version gratuite (Boss 0 et check-in).</span><button type="button" onClick="{{openPaywall}}" style="{{s.btn}} align-self: flex-start">⭐ Essayer Premium 7 jours gratuits</button></div></sc-if>
+        </section>
+
+        <section aria-label="Premium" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">⭐ Premium</h2>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{payTxt}}</span>
+          <sc-if value="{{payCan}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button type="button" onClick="{{payMonth}}" style="{{s.btn}}">S'abonner · 5 €/mois</button>
+              <button type="button" onClick="{{payYear}}" style="{{s.btnGhost}}">49 €/an</button>
+              <button type="button" onClick="{{payCheck}}" style="{{s.btnGhost}}">J'ai payé : vérifier</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{payPortal}}" hint-placeholder-val="{{ false }}"><a href="{{portalUrl}}" target="_blank" rel="noopener" style="{{s.btnGhost}} align-self: flex-start; text-decoration: none">Gérer mon abonnement</a></sc-if>
+          <sc-if value="{{hasPayMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 800; line-height: 1.45">{{payMsg}}</span></sc-if>
+        </section>
+
+        <section aria-label="J'ai un code" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">🎟️ J'ai un code</h2>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Un code d'un pote, d'un créateur ou d'une promo ? Il peut t'offrir du Premium ou une réduction.</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <input id="code-input" type="text" value="{{codeIn}}" onChange="{{onCode}}" placeholder="Ex. POTES30" maxlength="40" autocapitalize="characters" autocomplete="off" aria-label="Ton code" style="{{s.inpBox}} flex: 1; min-width: 150px; width: auto; text-transform: uppercase; letter-spacing: .04em">
+            <button type="button" onClick="{{redeem}}" style="{{s.btn}}">{{codeBtn}}</button>
+          </div>
+          <sc-if value="{{hasCodeMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 800; line-height: 1.45; color: {{codeColor}}">{{codeMsg}}</span></sc-if>
+        </section>
+
+        <section aria-label="Flamme et pause" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Ta flamme 🔥</h2>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">🛡️ Chaque semaine, tu as 1 joker : rater un soir ne casse pas ta série. Partiels, vacances, rush ? Mets ta flamme en pause : les jours en pause ne la cassent pas.</span>
+          <span style="font-size: 13px; font-weight: 800">{{flameTxt}}</span>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <sc-if value="{{flameCanPause}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{pause7}}" style="{{s.btnGhost}}">⏸️ Pause 7 jours</button><button type="button" onClick="{{pause14}}" style="{{s.btnGhost}}">⏸️ Pause 14 jours</button></sc-if>
+            <sc-if value="{{flamePaused}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{resumeFlame}}" style="{{s.btn}}">▶️ Reprendre maintenant</button></sc-if>
+          </div>
+        </section>
+
+        <section aria-label="Rappel du soir" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Rappel du soir</h2>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Heure de ton check-in</span>
+            <div role="group" aria-label="Heure du rappel" style="{{s.seg}}">
+              <sc-for list="{{remHours}}" as="o" hint-placeholder-count="6"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid {{t.line}}">
+            <span style="font-size: 13.5px; font-weight: 800">🔔 Notifications</span>
+            <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{pushTxt}}</span>
+            <sc-if value="{{pushCanOn}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{pushOn}}" style="{{s.btn}} align-self: flex-start">{{pushOnLbl}}</button></sc-if>
+            <sc-if value="{{pushCanOff}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" onClick="{{pushTest}}" style="{{s.btnGhost}}">📨 M'envoyer un test</button><button type="button" onClick="{{pushOff}}" style="{{s.btnGhost}}">Désactiver</button></div></sc-if>
+          </div>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{remTxt}}</span>
+          <button type="button" onClick="{{addReminder}}" style="{{s.btn}} align-self: flex-start">{{remBtn}}</button>
+        </section>
+
+        <section aria-label="Langue et apparence" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Langue et apparence</h2>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Langue</span>
+              <div role="group" aria-label="Langue" style="{{s.seg}}">
+                <sc-for list="{{langs}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+              </div>
+          </div>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Thème</span>
+              <div role="group" aria-label="Thème" style="{{s.seg}}">
+                <sc-for list="{{themes}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+              </div>
+          </div>
+        </section>
+
+        <section aria-label="Profil" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Profil</h2>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Ton prénom</span><input type="text" value="{{name}}" onChange="{{onName}}" maxlength="30" placeholder="ex. Alex" aria-label="Ton prénom" style="{{s.inpBox}} max-width: 320px"></div>
+          <div style="{{s.fld}}"><span style="{{s.flbl}}">Devise</span>
+              <div role="group" aria-label="Devise" style="{{s.seg}}">
+                <sc-for list="{{currencies}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+              </div>
+            <span style="font-size: 12.5px; color: {{t.mut}}">{{rateTxt}}</span>
+          </div>
+        </section>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+        <section aria-label="Paliers d'argent" style="{{s.inv}} flex: 2 1 520px">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 style="{{s.h2}}">Paliers d'argent</h2>
+            <button type="button" onClick="{{openPal}}" aria-label="Modifier les paliers" title="Modifier les paliers" style="{{s.cornerInv}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="M14 6l4 4"></path></svg>Modifier</button>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: {{t.invMut}}">Un seul endroit pour tes paliers : l'Accueil et la page Objectifs utilisent ceux-ci.</p>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <sc-for list="{{paliers}}" as="pl" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid {{t.invLine}}; border-radius: 14px; padding: 12px 14px">
+                <span style="{{s.chipInv}}">{{pl.num}}</span>
+                <span style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 600; font-size: 20px; letter-spacing: -0.01em">{{pl.amount}}</span>
+                <span style="flex: 1 1 160px; min-width: 0; font-size: 13px; color: {{t.invMut}}">{{pl.desc}}</span>
+                <span style="font-size: 12px; font-weight: 700; color: {{t.invMut}}">{{pl.kind}}</span>
+              </div>
+            </sc-for>
+            <sc-if value="{{noPaliers}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.invMut}}">Aucun palier. Ajoute-en un avec « Modifier ».</p></sc-if>
+          </div>
+        </section>
+
+        <section aria-label="Sauvegarde des données" style="{{s.card}} flex: 1 1 320px">
+          <h2 style="{{s.h2}}">Sauvegarde des données</h2>
+          <p style="margin: 0; font-size: 13px; color: {{t.mut}}">Tes données sont enregistrées sur ce PC. Exporte-les de temps en temps pour ne rien perdre.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap">
+            <button type="button" onClick="{{doExport}}" style="{{s.btn}}">Exporter mes données</button>
+            <label style="{{s.btnGhost}} display: inline-flex; align-items: center; min-height: 40px; box-sizing: border-box">Importer une sauvegarde<input type="file" accept=".json,application/json" onChange="{{doImport}}" aria-label="Importer une sauvegarde" style="display: none"></label>
+          </div>
+          <sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; font-weight: 700">{{msg}}</p></sc-if>
+          <div style="border-top: 1px solid {{t.line}}; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
+            <span style="{{s.flbl}}">Zone sensible</span>
+            <sc-if value="{{resetIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{askReset}}" style="{{s.dangerGhost}} align-self: flex-start">Tout remettre à zéro</button></sc-if>
+            <sc-if value="{{resetAsk}}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 0; font-size: 13px; font-weight: 700">{{resetTxt}}</p>
+              <sc-if value="{{resetBusy}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; font-weight: 800">Effacement en cours…</p></sc-if>
+              <sc-if value="{{resetReady}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" onClick="{{doReset}}" style="{{s.dangerGhost}}">Oui, tout effacer</button><button type="button" onClick="{{cancelReset}}" style="{{s.btnGhost}}">Annuler</button></div></sc-if>
+            </sc-if>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <sc-if value="{{hasEdit}}" hint-placeholder-val="{{ false }}">
+    <div style="{{s.overlay}}">
+      <div role="dialog" aria-modal="true" aria-label="{{em.title}}" style="{{s.modal}}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
+          <h2 style="{{s.h2}}">{{em.title}}</h2>
+          <button type="button" onClick="{{closeEdit}}" aria-label="Fermer" style="{{s.closeBtn}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        </div>
+        <sc-if value="{{em.single}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{em.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{em.list}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{em.rows}}" as="r" hint-placeholder-count="2">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; border: 1px solid {{t.line}}; border-radius: 14px; padding: 10px">
+                <sc-for list="{{r.fields}}" as="f" hint-placeholder-count="3">
+<div style="{{f.wrap}}"><span style="{{s.flbl}}">{{f.label}}</span>
+  <sc-if value="{{f.isText}}" hint-placeholder-val="{{ true }}"><input type="text" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isNum}}" hint-placeholder-val="{{ false }}"><input type="number" min="0" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isDate}}" hint-placeholder-val="{{ false }}"><input type="date" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isTime}}" hint-placeholder-val="{{ false }}"><input type="time" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"></sc-if>
+  <sc-if value="{{f.isSelect}}" hint-placeholder-val="{{ false }}"><select value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}}"><sc-for list="{{f.options}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></sc-if>
+  <sc-if value="{{f.isRange}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 10px"><input type="range" min="0" max="100" step="5" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="flex: 1"><b style="font-size: 13px; min-width: 44px">{{f.value}} %</b></span></sc-if>
+  <sc-if value="{{f.isArea}}" hint-placeholder-val="{{ false }}"><textarea rows="4" value="{{f.value}}" onChange="{{f.on}}" aria-label="{{f.label}}" style="{{s.inpBox}} resize: vertical"></textarea></sc-if>
+  <sc-if value="{{f.isDays}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{f.days}}" as="dd" hint-placeholder-count="7"><button type="button" onClick="{{dd.toggle}}" aria-pressed="{{dd.pressed}}" style="{{dd.style}}">{{dd.label}}</button></sc-for></span></sc-if>
+</div>
+                </sc-for>
+                <sc-if value="{{em.canDelRow}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{r.del}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+              </div>
+            </sc-for>
+            <sc-if value="{{em.empty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 13.5px; color: {{t.mut}}">Rien pour l'instant.</p></sc-if>
+            <sc-if value="{{em.canAdd}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{em.add}}" style="{{s.btnGhost}} align-self: flex-start">{{em.addLabel}}</button></sc-if>
+          </div>
+        </sc-if>
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px">
+          <sc-if value="{{em.canDelete}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{deleteEdit}}" style="{{s.dangerGhost}}">Supprimer</button></sc-if>
+          <span style="flex: 1"></span>
+          <button type="button" onClick="{{closeEdit}}" style="{{s.btnGhost}}">Annuler</button>
+          <button type="button" onClick="{{saveEdit}}" style="{{s.btn}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+  <div style="display: none">
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["clair","sombre"],"default":"clair","section":"Apparence"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  componentDidMount() { const LO = window.LifeOS; if (LO && LO.billing) LO.billing.refresh().then(() => this.setState({ payTick: Date.now() })); }
+  constructor(props) {
+    super(props);
+    this.state = { theme: null, edit: null, paliers: [], msg: '', confirmReset: false };
+  }
+
+  tok(dark) {
+    if (dark) {
+      return {
+        bg: '#0b0b0c', panel: '#151517', panelB: 'rgba(255,255,255,.06)', sh: 'none',
+        ink: '#f2f2f3', mut: '#8e9096', faint: '#5d5f65', line: 'rgba(255,255,255,.08)', hover: 'rgba(255,255,255,.04)',
+        strong: '#ececee', strongInk: '#0b0b0c', navOnBg: 'rgba(255,255,255,.08)', navOnInk: '#f2f2f3',
+        inv: '#1b1b1e', invInk: '#f2f2f3', invMut: '#8e9096', invLine: 'rgba(255,255,255,.07)', invFill: '#ececee', invFillInk: '#0b0b0c',
+        good: '#5fae7b', orb: 'radial-gradient(circle at 32% 26%, #8a8c91 0 5%, #45474c 18%, #1d1e21 50%, #0b0b0c 72%, #2b2c30 100%)', r: '18px', rp: '999px', h2Font: "'Manrope', system-ui, sans-serif", h2Size: '15.5px', orbs: false
+      };
+    }
+    return {
+      bg: '#e6e7e9', panel: 'rgba(255,255,255,.55)', panelB: 'rgba(255,255,255,.8)', sh: '0 12px 40px rgba(20,22,26,.08)',
+      ink: '#0d0e10', mut: '#5c6067', faint: '#9a9da3', line: 'rgba(13,14,16,.10)', hover: 'rgba(13,14,16,.05)',
+      strong: '#0d0e10', strongInk: '#ffffff', navOnBg: '#0d0e10', navOnInk: '#ffffff',
+      inv: '#0d0e10', invInk: '#f4f4f5', invMut: '#a2a5aa', invLine: 'rgba(255,255,255,.16)', invFill: '#ffffff', invFillInk: '#0d0e10',
+      good: '#1f8a4c',
+      orb: 'radial-gradient(circle at 32% 26%, #ffffff 0 6%, #e6e7ea 15%, #aeb1b7 36%, #3a3d43 58%, #1b1d21 66%, #8e9197 80%, #eef0f2 100%)',
+      r: '26px', rp: '999px', h2Font: "'Urbanist', 'Manrope', system-ui, sans-serif", h2Size: '18px', orbs: true
+    };
+  }
+
+  base(t, dark, active) {
+    const UI = "'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif";
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; border-radius: ' + t.rp + '; padding: 3px 10px; font-family: ' + UI + '; font-size: 12px; font-weight: 700; white-space: nowrap;';
+    const s = {
+      root: 'position: relative; min-height: 100%; overflow: hidden; box-sizing: border-box; font-family: ' + UI + '; font-size: 14.5px; line-height: 1.45; color: ' + t.ink + '; background-color: ' + t.bg + ';',
+      card: 'position: relative; box-sizing: border-box; background: ' + t.panel + '; backdrop-filter: blur(22px) saturate(1.3); -webkit-backdrop-filter: blur(22px) saturate(1.3); border: 1px solid ' + t.panelB + '; border-radius: ' + t.r + '; box-shadow: ' + t.sh + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.ink + ';',
+      inv: 'position: relative; box-sizing: border-box; background: ' + t.inv + '; border: 1px solid ' + t.invLine + '; border-radius: ' + t.r + '; padding: 20px; min-width: 0; display: flex; flex-direction: column; gap: 14px; color: ' + t.invInk + ';',
+      h2: 'margin: 0; font-family: ' + t.h2Font + '; font-size: ' + t.h2Size + '; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 10px;',
+      chip: chip + ' border: 1px solid ' + t.line + '; color: ' + t.mut + ';',
+      chipInv: chip + ' border: 1px solid ' + t.invLine + '; color: ' + t.invMut + ';',
+      ico: 'width: 34px; height: 34px; border-radius: 50%; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; flex: none;',
+      mark: 'width: 30px; height: 30px; border-radius: 9px; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; font-size: 15px;',
+      round: 'width: 44px; height: 44px; border-radius: 50%; border: 0; background: ' + t.strong + '; color: ' + t.strongInk + '; display: grid; place-items: center; cursor: pointer; padding: 0;',
+      btnGhost: 'border: 1px solid ' + t.line + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer; min-height: 40px;',
+      btnLink: 'display: inline-flex; align-items: center; border: 0; background: ' + t.strong + '; border-radius: ' + t.rp + '; padding: 9px 16px; font-weight: 700; font-size: 13px; color: ' + t.strongInk + '; text-decoration: none; min-height: 40px; box-sizing: border-box;',
+      btnInv: 'border: 0; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; background: ' + t.invFill + '; color: ' + t.invFillInk + '; cursor: pointer; min-height: 40px;',
+      btnGhostInv: 'border: 1px solid ' + t.invLine + '; background: transparent; border-radius: ' + t.rp + '; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.invInk + '; cursor: pointer; min-height: 40px;',
+      btnInvLink: 'display: inline-flex; align-items: center; border: 0; border-radius: ' + t.rp + '; padding: 9px 14px; font-weight: 700; font-size: 13px; background: ' + t.invFill + '; color: ' + t.invFillInk + '; text-decoration: none; min-height: 40px; box-sizing: border-box;'
+    };
+    const nav = 'display: flex; align-items: center; gap: 11px; border-radius: ' + t.rp + '; padding: 10px 14px; font-weight: 700; font-size: 14px; text-decoration: none;';
+    const suf = dark ? 'Sombre' : '';
+    const L = { accueil: dark ? 'Ecran.dc.html' : 'Main.dc.html', productivity: 'Productivity' + suf + '.dc.html', goals: 'Objectifs' + suf + '.dc.html', habits: 'Habitudes' + suf + '.dc.html', dev: 'Developpement' + suf + '.dc.html', agents: 'Agents' + suf + '.dc.html' };
+    const N = {};
+    ['accueil', 'productivity', 'goals', 'habits', 'dev', 'agents', 'settings', 'prospects', 'sport', 'checkin'].forEach((k) => {
+      N[k] = nav + (k === active ? ' background: ' + t.navOnBg + '; color: ' + t.navOnInk + ';' : ' color: ' + t.mut + ';');
+    });
+    return { s: s, L: L, N: N };
+  }
+
+  emEngine(t, s) {
+    const st = this.state, e = st.edit;
+    const close = () => this.setState({ edit: null });
+    if (!e) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const spec = (this.editSpecs() || {})[e.kind];
+    if (!spec) return { hasEdit: false, em: { fields: [], rows: [] }, closeEdit: close, saveEdit: close, deleteEdit: close };
+    const DL = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const fieldOf = (f, val, on, togDay, inList) => {
+      const v = val == null ? '' : val;
+      return {
+        label: f.label, value: f.type === 'days' ? '' : String(v), on: on,
+        isText: f.type === 'text', isNum: f.type === 'number', isDate: f.type === 'date', isTime: f.type === 'time',
+        isSelect: f.type === 'select', isRange: f.type === 'range', isArea: f.type === 'area', isDays: f.type === 'days',
+        options: (f.options || []).map((o) => ({ v: o[0], l: o[1] })),
+        wrap: 'display: flex; flex-direction: column; gap: 6px; min-width: 0;' + (inList ? ' flex: ' + (f.flex || '1 1 120px') + ';' : (f.wide ? ' grid-column: 1 / -1;' : '')),
+        days: f.type === 'days' ? [1, 2, 3, 4, 5, 6, 7].map((d) => {
+          const onD = (v || []).indexOf(d) >= 0;
+          return { label: DL[d - 1], pressed: String(onD), toggle: togDay(d), style: 'width: 34px; height: 34px; border-radius: 50%; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; border: 1px solid ' + (onD ? t.strong : t.line) + '; background: ' + (onD ? t.strong : 'transparent') + '; color: ' + (onD ? t.strongInk : t.mut) + ';' };
+        }) : []
+      };
+    };
+    const upd = (fn) => this.setState((p) => ({ edit: fn(p.edit) }));
+    const flip = (cur, d) => ((cur || []).indexOf(d) >= 0 ? cur.filter((y) => y !== d) : (cur || []).concat([d]).sort());
+    const setV = (k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: v }) })); };
+    const togV = (k) => (d) => () => upd((x) => Object.assign({}, x, { values: Object.assign({}, x.values, { [k]: flip(x.values[k], d) }) }));
+    const setR = (i, k) => (ev) => { const v = ev.target.value; upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: v }) : r)) })); };
+    const togR = (i, k) => (d) => () => upd((x) => Object.assign({}, x, { rows: x.rows.map((r, j) => (j === i ? Object.assign({}, r, { [k]: flip(r[k], d) }) : r)) }));
+    const list = !!spec.list;
+    const rows = e.rows || [];
+    return {
+      hasEdit: true,
+      em: {
+        title: spec.title, single: !list, list: list, canDelete: !!spec.del, canAdd: list && !spec.noAdd, canDelRow: list && !spec.noDelRow,
+        addLabel: spec.addLabel || '+ Ajouter',
+        fields: list ? [] : spec.fields.map((f) => fieldOf(f, (e.values || {})[f.k], setV(f.k), togV(f.k), false)),
+        rows: list ? rows.map((r, i) => ({
+          fields: spec.fields.map((f) => fieldOf(Object.assign({}, f, { label: f.rowLabel ? r[f.rowLabel] : f.label }), r[f.k], setR(i, f.k), togR(i, f.k), true)),
+          del: () => upd((x) => Object.assign({}, x, { rows: x.rows.filter((y, j) => j !== i) }))
+        })) : [],
+        empty: list && rows.length === 0,
+        add: () => upd((x) => Object.assign({}, x, { rows: (x.rows || []).concat([typeof spec.newRow === 'function' ? spec.newRow() : Object.assign({}, spec.newRow || {})]) }))
+      },
+      closeEdit: close,
+      saveEdit: () => { const x = this.state.edit; if (!x) return; const patch = spec.save(x, this.state); if (patch) this.setState(Object.assign({ edit: null }, patch)); },
+      deleteEdit: () => { const x = this.state.edit; if (!x || !spec.del) return; this.setState(Object.assign({ edit: null }, spec.del(x, this.state))); }
+    };
+  }
+
+  open(kind, init) {
+    return () => this.setState((p) => ({ edit: Object.assign({ kind: kind }, typeof init === 'function' ? init(p) : init) }));
+  }
+
+  uid() { return Date.now() + Math.floor(Math.random() * 1000); }
+
+  isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+
+  editSpecs() {
+    return {
+      pal: { title: 'Modifier les paliers', list: true, addLabel: '+ Ajouter un palier', newRow: { amount: '', desc: '', state: 'Ensuite' },
+        fields: [ { k: 'amount', label: 'Palier (ex. 1 000 €/mois)', type: 'text', flex: '1 1 160px' }, { k: 'desc', label: 'Description', type: 'text', flex: '2 1 220px' } ],
+        save: (x) => ({ paliers: x.rows.filter((r) => (r.amount || '').trim()).map((r) => ({ amount: (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).amountToEur(r.amount.trim()), desc: (r.desc || '').trim(), state: (r.state || '').trim() || 'Ensuite' })) }) }
+    };
+  }
+
+  renderVals() {
+    const mode = this.state.theme || this.props.theme || 'clair';
+    const dark = mode === 'sombre';
+    const t = this.tok(dark);
+    const b = this.base(t, dark, 'settings');
+    const s = b.s;
+    const TR = ' transition: background-color .45s ease, color .45s ease, border-color .45s ease, box-shadow .45s ease;';
+    Object.keys(s).forEach((k) => { if (s[k]) s[k] = s[k] + TR; });
+    Object.keys(b.N).forEach((k) => { b.N[k] = b.N[k] + TR; });
+    s.corner = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.mut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.cornerInv = 'display: inline-flex; align-items: center; gap: 5px; flex: none; border: 0; background: transparent; color: ' + t.invMut + '; font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; white-space: nowrap;';
+    s.overlay = 'position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 20px; box-sizing: border-box;';
+    s.modal = 'box-sizing: border-box; width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: ' + (dark ? '#151517' : '#ffffff') + '; color: ' + t.ink + '; border: 1px solid ' + t.line + '; border-radius: ' + (dark ? '18px' : '22px') + '; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 24px 60px rgba(0,0,0,.35);';
+    s.closeBtn = 'border: 0; background: transparent; color: ' + t.mut + '; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;';
+    s.dangerGhost = 'border: 1px solid ' + (dark ? 'rgba(255,107,107,.45)' : 'rgba(192,38,45,.35)') + '; background: transparent; color: ' + (dark ? '#ff8a8a' : '#b42318') + '; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap;';
+    s.flbl = 'font-size: 12px; font-weight: 700; color: ' + t.mut + ';';
+    s.inpBox = 'box-sizing: border-box; width: 100%; border: 1px solid ' + t.line + '; background: ' + (dark ? '#0f0f11' : '#ffffff') + '; border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: ' + t.ink + '; min-height: 40px;';
+    s.btnGhost = 'border: 1px solid ' + t.line + '; background: transparent; border-radius: 999px; padding: 9px 14px; font: inherit; font-weight: 700; font-size: 13px; color: ' + t.ink + '; cursor: pointer;';
+    s.btn = 'border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 700; font-size: 13.5px; background: ' + t.strong + '; color: ' + t.strongInk + '; white-space: nowrap; cursor: pointer; min-height: 40px;';
+    s.orbWrap = 'position: absolute; inset: 0; pointer-events: none; overflow: hidden; transition: opacity 2s ease-in-out; opacity:' + (t.orbs ? '1' : '0') + ';';
+    const st = this.state;
+    const LO = window.LifeOS || { settings: { lang: 'fr', name: '', currency: '€' }, set: () => {}, themeMode: () => 'auto', setTheme: () => {} };
+    const S = LO.settings;
+    s.seg = 'display: inline-flex; align-self: flex-start; padding: 3px; border-radius: ' + t.rp + '; border: 1px solid ' + t.line + '; gap: 2px; flex-wrap: wrap;';
+    s.fld = 'display: flex; flex-direction: column; gap: 6px; min-width: 0;';
+    const segBtn = (on) => 'border: 0; border-radius: ' + t.rp + '; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; background: ' + (on ? t.strong : 'transparent') + '; color: ' + (on ? t.strongInk : t.mut) + ';';
+    const opt = (label, on, pick) => ({ label: label, pressed: String(on), pick: pick, style: segBtn(on) });
+    const tm = LO.themeMode();
+    const setTheme = (m) => () => { LO.setTheme(m); this.setState({ theme: null }); };
+    const pal = st.paliers || [];
+
+    const FLm = LO.flame ? LO.flame.now() : { n: 0, jokerUsed: false, paused: false };
+    const PL = LO.plan ? LO.plan() : { has: false };
+    const PS = LO.push ? LO.push.state() : 'unsupported';
+    const RM = LO.reminder ? LO.reminder.get() : null, prof = (function () { try { return JSON.parse(localStorage.getItem('lifeos:profile') || '{}'); } catch (e) { return {}; } })();
+    const remH = Number(this.state.remHour) || (RM && RM.hour) || prof.ciHour || 21;
+    return Object.assign(this.emEngine(t, s), {
+      flameTxt: FLm.paused ? '⏸️ En pause jusqu\'au ' + FLm.pause.to.split('-').reverse().join('/') + '. Ta série de ' + FLm.n + ' j est protégée.' : '🔥 Série actuelle : ' + FLm.n + ' j · ' + (FLm.jokerUsed ? 'joker de la semaine déjà utilisé' : '1 joker disponible cette semaine'),
+      flameCanPause: !FLm.paused, flamePaused: !!FLm.paused,
+      pause7: () => { if (LO.flame) LO.flame.pause(7); this.setState({ flameTick: Date.now() }); }, pause14: () => { if (LO.flame) LO.flame.pause(14); this.setState({ flameTick: Date.now() }); },
+      resumeFlame: () => { if (LO.flame) LO.flame.resume(); this.setState({ flameTick: Date.now() }); },
+      pushTxt: st.pushMsg || ({ on: 'Activées : un message chaque soir à ' + ((LO.push.get() || {}).hour || remH) + ' h. Change l\'heure ci-dessous puis touche « Mettre à jour ».', off: 'Désactivées. Un petit message chaque soir à l\'heure de ton check-in.', denied: 'Bloquées dans les réglages du téléphone : autorise les notifications pour LifeOS XP, puis réessaie.', 'ios-home': 'Sur iPhone : ajoute d\'abord l\'appli à ton écran d\'accueil (Partager → Sur l\'écran d\'accueil), puis ouvre-la depuis l\'icône.', unsupported: 'Ton navigateur ne gère pas les notifications : utilise le rappel agenda ci-dessous.' })[PS],
+      pushCanOn: PS === 'off' || PS === 'on', pushCanOff: PS === 'on', pushOnLbl: PS === 'on' ? 'Mettre à jour l\'heure (' + remH + ' h)' : '🔔 Activer les notifications',
+      pushOn: () => { this.setState({ pushMsg: 'Activation…' }); LO.push.enable(remH).then(() => this.setState({ pushMsg: '' }), (e) => this.setState({ pushMsg: (e && e.message) || 'Impossible d\'activer.' })); },
+      pushTest: () => { this.setState({ pushMsg: 'Envoi du test…' }); LO.push.test().then(() => this.setState({ pushMsg: '✅ Test envoyé : la notification arrive dans quelques secondes.' }), (e) => this.setState({ pushMsg: (e && e.message) || 'Échec du test.' })); },
+      pushOff: () => { LO.push.disable().then(() => this.setState({ pushMsg: '' })); this.setState({ pushMsg: 'Notifications désactivées.' }); },
+      canTrial: !PL.has && !PL.giftUntil && PL.choice === 'free', openPaywall: () => { if (LO.showPaywall) LO.showPaywall(); },
+      payTxt: PL.paid ? 'Tu es Premium' + (PL.paidUntil ? ' (prochain renouvellement le ' + PL.paidUntil.split('-').reverse().join('/') + ')' : '') + '. Merci de soutenir LifeOS XP !' : (LO.billing && LO.billing.ready()) ? 'Tout débloqué pour 5 €/mois ou 49 €/an. Paiement sécurisé par Polar. Utilise le même e-mail que ton compte LifeOS.' : 'Le paiement ouvrira après la bêta. En attendant : essai gratuit de 7 jours ou code.',
+      payCan: !PL.paid && !!(LO.billing && LO.billing.ready()), payPortal: !!(PL.paid && LO.billing && LO.billing.portal()), portalUrl: (LO.billing && LO.billing.portal()) || '#',
+      payMonth: () => { LO.billing.checkout(false).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
+      payYear: () => { LO.billing.checkout(true).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
+      payCheck: () => { this.setState({ payMsg: 'Vérification…' }); LO.billing.refresh().then((v) => this.setState({ payMsg: v && v.active ? '🎉 Premium activé !' : 'Paiement pas encore reçu. Attends 1 minute et réessaie (même e-mail que ton compte).' })); },
+      hasPayMsg: !!st.payMsg, payMsg: st.payMsg || '',
+      codeIn: st.codeIn || '', onCode: (e) => this.setState({ codeIn: String(e.target.value || '').toUpperCase(), codeMsg: '' }),
+      codeBtn: st.codeBusy ? 'Vérification…' : 'Valider',
+      redeem: () => { if (st.codeBusy || !LO.codes) return; this.setState({ codeBusy: true, codeMsg: '' }); LO.codes.redeem(st.codeIn).then((r) => this.setState({ codeBusy: false, codeOk: true, codeMsg: r.msg, codeIn: '' }), (e) => this.setState({ codeBusy: false, codeOk: false, codeMsg: '❌ ' + ((e && e.message) || 'Code refusé.') })); },
+      hasCodeMsg: !!st.codeMsg, codeMsg: st.codeMsg || '', codeColor: st.codeOk ? (dark ? '#5fae7b' : '#1f8a4c') : (dark ? '#ff8a8a' : '#b42318'),
+      hasPlan: !!(PL.has || PL.giftUntil || PL.discount), planTxt: PL.giftUntil ? '⭐ Premium offert jusqu\'au ' + PL.giftUntil.split('-').reverse().join('/') : PL.discount && !PL.has ? '🎟️ Réduction de ' + PL.discount.pct + ' % sur le Premium (code ' + PL.discount.code + ')' : PL.has ? (PL.ended ? '⭐ Essai Premium terminé · pendant la bêta, tout reste débloqué' : '⭐ Essai Premium : ' + PL.daysLeft + (PL.daysLeft > 1 ? ' jours restants' : ' jour restant')) : '',
+      remHours: [18, 19, 20, 21, 22, 23].map((x) => opt(x + ' h', remH === x, () => this.setState({ remHour: x }))),
+      remTxt: RM ? 'Rappel ajouté le ' + RM.at.split('-').reverse().join('/') + ' à ' + RM.hour + ' h. Tu peux le refaire si tu changes d\'heure (supprime l\'ancien dans ton agenda).' : 'Pas encore de rappel. Sans rappel, on oublie vite son check-in.',
+      remBtn: RM ? 'Ajouter à nouveau à mon agenda' : '📅 Ajouter le rappel à mon agenda',
+      addReminder: () => { if (LO.reminder) { LO.reminder.add(remH); this.setState({ remTick: Date.now() }); } },
+      openPal: this.open('pal', (p) => ({ rows: (p.paliers || []).map((x) => ({ amount: (window.LifeOS || { toDisp: (v) => Number(v || 0), fromDisp: (v) => Math.round((Number(v) || 0) * 100) / 100, amountToEur: (t) => t, amountToDisp: (t) => t }).amountToDisp(x.amount), desc: x.desc, state: x.state })) })),
+      t: t, s: s, L: b.L, N: b.N, dark: dark, light: !dark,
+      themeLabel: dark ? 'Passer en clair' : 'Passer en sombre',
+      switching: st.switching ? '1' : '0',
+      toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false, theme: null }), 2200); },
+      langs: [opt('Français', S.lang !== 'en', () => LO.set({ lang: 'fr' })), opt('English', S.lang === 'en', () => LO.set({ lang: 'en' }))],
+      themes: [opt('Clair', tm === 'clair', setTheme('clair')), opt('Sombre', tm === 'sombre', setTheme('sombre')), opt('Comme Windows', tm === 'auto', setTheme('auto'))],
+      currencies: [opt('Euro', S.currency !== 'Rs', () => LO.set({ currency: '€' })), opt('Roupie', S.currency === 'Rs', () => LO.set({ currency: 'Rs' }))],
+      rateTxt: 'Conversion automatique · 1 euro = ' + (Number(S.rate) || 52.44).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' roupies' + (S.rateDate ? ' (taux du ' + S.rateDate.split('-').reverse().join('/') + ')' : '') + '. Le taux se met à jour tout seul quand tu es connecté.',
+      name: S.name || '', onName: (e) => LO.set({ name: e.target.value }),
+      paliers: pal.map((p, i) => ({ num: 'Palier ' + (i + 1), amount: p.amount, desc: p.desc, kind: /mois/i.test(String(p.amount || '')) ? 'par mois' : 'au total' })),
+      noPaliers: pal.length === 0,
+      msg: st.msg, hasMsg: !!st.msg,
+      doExport: () => { const f = LO.exportData(); this.setState({ msg: 'Sauvegarde exportée : ' + f }); },
+      doImport: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; LO.importData(f, (ok) => this.setState({ msg: ok ? 'Sauvegarde importée. LifeOS redémarre…' : 'Ce fichier n\'est pas une sauvegarde LifeOS.' })); },
+      resetIdle: !st.confirmReset, resetAsk: !!st.confirmReset,
+      askReset: () => this.setState({ confirmReset: true }),
+      cancelReset: () => this.setState({ confirmReset: false }),
+      resetBusy: !!st.resetting, resetReady: !st.resetting,
+      resetTxt: 'Tout sera effacé : séances, check-ins, tâches, habitudes, argent, journal et planning.' + (LO.cloud && LO.cloud.user && LO.cloud.user() ? ' Ta sauvegarde en ligne aussi, donc sur tous tes appareils connectés.' : '') + ' Impossible d\'annuler.',
+      doReset: () => { this.setState({ resetting: true }); LO.resetAll(); }
+    });
+  }
+}
+</script>
+</body>
+</html>

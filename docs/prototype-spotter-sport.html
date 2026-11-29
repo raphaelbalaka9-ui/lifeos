@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotter – séance IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: coach de salle, direct, énergique, tutoiement
+   IDEA: un disque de fonte (bumper plate) — couleurs des disques olympiques
+   PICTURE: le disque rouge géant qui tourne pendant la génération, la séance comme une fiche de salle
+   COLOUR+TYPE: craie #f3f0ea / caoutchouc #121212, rouge disque #e0362c dominant, bleu #1f4fd1, jaune #ffc21a; Anton + Inter
+   LAYOUT: app mobile une colonne 480px max, gros boutons 56px, barre de progression en haut */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f0ea,#121212);--card:light-dark(#ffffff,#1d1d1d);--ink:light-dark(#141414,#f1eee8);--mut:light-dark(#6b665e,#9d978d);
+--line:light-dark(#e2ddd3,#2e2e2e);--red:#e0362c;--blue:#1f4fd1;--yel:#ffc21a;--soft:light-dark(#fbe3e0,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:16px 18px 40px;display:flex;flex-direction:column}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,9vw,46px)}h2{font-size:28px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:8px;font-family:Anton,sans-serif;font-size:22px}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 6px #b8251c,inset 0 0 0 8px var(--red)}
+.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync b{width:8px;height:8px;border-radius:50%;background:var(--mut)}.sync.on b{background:#2fa35a}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:26px}.bar span{display:block;height:100%;background:var(--red);transition:width .3s}
+.sub{color:var(--mut);margin:10px 0 22px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:600 16px Inter,sans-serif;text-align:left;cursor:pointer}
+.opt:hover{border-color:var(--mut)}.opt.sel{border-color:var(--red);background:var(--soft)}
+.opt .dot{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c,var(--red))}
+.opt small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;font:700 17px Inter,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.foot{margin-top:auto;padding-top:24px;display:grid;gap:10px}
+.back{background:none;border:0;color:var(--mut);font:600 15px Inter;cursor:pointer;padding:8px 0;min-height:44px}
+textarea,input[type=text]{width:100%;font:16px Inter,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{font-size:13px;padding:5px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.photo{display:flex;align-items:center;gap:12px;padding:14px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;margin-top:10px}
+.photo img{width:56px;height:56px;object-fit:cover;border-radius:10px}
+.photo .pic{width:56px;height:56px;border-radius:10px;background:var(--blue);display:grid;place-items:center;color:#fff;font-size:24px;flex:none}
+.hero{background:var(--red);color:#fff;border-radius:22px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(30px,8vw,40px);max-width:80%}.hero p{margin:8px 0 0;opacity:.9}
+.hero .plate{position:absolute;right:-40px;bottom:-40px;width:150px;height:150px;border-radius:50%;background:#c42a21;box-shadow:inset 0 0 0 22px #b8251c,inset 0 0 0 46px #c42a21,inset 0 0 0 52px #9e1f18}
+.ex{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--line)}.ex:first-of-type{border-top:0}
+.ex h3{margin:0;font-size:17px}.ex .meta{font-size:14px;color:var(--mut)}.ex .tip{grid-column:1/-1;font-size:14px;color:var(--mut)}
+.sets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.set{min-width:48px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Inter;cursor:pointer}
+.set.done{background:var(--red);border-color:var(--red);color:#fff}
+.spin{display:grid;place-items:center;padding:40px 0;text-align:center}
+.spin .plate{width:170px;height:170px;border-radius:50%;background:var(--red);box-shadow:inset 0 0 0 26px #c42a21,inset 0 0 0 54px var(--red),inset 0 0 0 62px #9e1f18;animation:rot 1.4s linear infinite;position:relative}
+.spin .plate::after{content:"";position:absolute;inset:0;margin:auto;width:28px;height:28px;border-radius:50%;background:var(--bg)}
+.spin .plate::before{content:"";position:absolute;top:14px;left:50%;width:8px;height:20px;margin-left:-4px;border-radius:4px;background:var(--yel)}
+@keyframes rot{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin .plate{animation:none}}
+.rest{position:fixed;inset:auto 0 0 0;background:var(--blue);color:#fff;padding:16px max(18px,calc(50vw - 222px));display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:5}
+.rest .big{font-size:42px}.rest button{background:#fff;color:var(--blue);border:0;border-radius:12px;min-height:44px;padding:0 16px;font:700 15px Inter;cursor:pointer}
+.hist{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.hist:first-child{border-top:0}
+.hist span{color:var(--mut);white-space:nowrap}
+.note{font-size:13px;color:var(--mut);text-align:center;margin-top:14px}
+.err{background:var(--soft);border-radius:12px;padding:12px;font-size:14px;margin-bottom:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter;cursor:pointer}.tabs button.on{border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const STEPS = [
+  {k:'goal', q:'C’est quoi ton objectif ?', s:'On construit tout autour de ça.', o:[['muscle','Prendre du muscle','Volume, hypertrophie','#e0362c'],['seche','Perdre du gras','Brûler plus, garder le muscle','#ffc21a'],['force','Devenir plus fort','Charges lourdes, peu de reps','#1f4fd1'],['forme','Être en forme','Cardio + renfo, tout le corps','#2fa35a']]},
+  {k:'level', q:'Ton niveau ?', s:'Sois honnête, c’est pour éviter les blessures.', o:[['debutant','Débutant','Moins de 6 mois'],['inter','Intermédiaire','6 mois à 2 ans'],['avance','Avancé','Plus de 2 ans']]},
+  {k:'freq', q:'Combien de séances par semaine ?', s:'Ce que tu peux tenir, pas ce que tu rêves de faire.', o:[['2','2 séances'],['3','3 séances'],['4','4 séances'],['5','5 ou plus']]},
+  {k:'duration', q:'Combien de temps par séance ?', s:'Échauffement compris.', o:[['20','20 min','Express'],['30','30 min'],['45','45 min'],['60','60 min','Séance complète']]},
+  {k:'place', q:'Tu t’entraînes où ?', s:'On adapte les exercices à ton matos.', o:[['salle','En salle','Machines, barres, haltères','#1f4fd1'],['maison','À la maison','Un peu de matériel','#ffc21a'],['zero','Zéro matériel','Poids du corps uniquement','#2fa35a']]},
+  {k:'injuries', q:'Une douleur ou une blessure ?', s:'On évitera les exercices qui tirent dessus.', o:[['aucune','Aucune'],['dos','Bas du dos'],['genou','Genoux'],['epaule','Épaules']]},
+];
+const LABEL = {}; STEPS.forEach(st => st.o.forEach(o => LABEL[st.k+':'+o[0]] = o[1]));
+
+let st = {view:'loading', step:0, profile:{}, equipment:'', photo:null, photoUrl:'', workout:null, done:{}, history:[], error:'', synced:false};
+let db=null, me=null, sample=null, restTimer=null, restLeft=0;
+
+/* ---------- stockage synchronisé ---------- */
+const ref = k => db && me ? db.collection('data/users/'+me).doc(k) : null;
+const val = s => s && typeof s.data === 'function' ? s.data() : s;
+async function load(k){ try{ const r=ref(k); if(r) return val(await r.get()) || null; }catch(e){} try{ return JSON.parse(localStorage.getItem('sp_'+k)); }catch(e){ return null; } }
+let saving = Promise.resolve();
+function save(k, v){ try{ localStorage.setItem('sp_'+k, JSON.stringify(v)); }catch(e){} const r=ref(k); if(r) saving = saving.then(()=>r.set(v)).catch(()=>{}); }
+
+/* ---------- rendu ---------- */
+function top(){ return `<div class="top"><div class="logo"><i></i>Spotter</div><div class="sync ${st.synced?'on':''}"><b></b>${st.synced?'Synchronisé':'Sur cet appareil'}</div></div>`; }
+function render(){
+  const v = st.view, a = $('#app');
+  if(v==='loading') a.innerHTML = top()+`<div class="spin"><div class="plate"></div></div>`;
+  else if(v==='onb') a.innerHTML = top()+onb();
+  else if(v==='home') a.innerHTML = top()+home();
+  else if(v==='gen') a.innerHTML = top()+`<div class="spin"><div class="plate"></div><h2 style="margin-top:28px">Ton coach prépare ta séance…</h2><p class="sub">${st.photo?'Il analyse ta photo et ':''}choisit les exercices pour toi.</p></div>`;
+  else if(v==='workout') a.innerHTML = top()+workout();
+  else if(v==='finish') a.innerHTML = top()+finish();
+  else if(v==='hist') a.innerHTML = top()+hist();
+}
+function onb(){
+  const s = STEPS[st.step], cur = st.profile[s.k];
+  return `<div class="bar"><span style="width:${(st.step+1)/(STEPS.length+1)*100}%"></span></div>
+  <h1>${s.q}</h1><p class="sub">${s.s}</p>
+  <div class="opts">${s.o.map(o=>`<button class="opt ${cur===o[0]?'sel':''}" data-pick="${o[0]}">${o[3]?`<span class="dot" style="--c:${o[3]}"></span>`:''}<span>${o[1]}${o[2]?`<small>${o[2]}</small>`:''}</span></button>`).join('')}</div>
+  <div class="foot">${st.step>0?`<button class="back" data-act="prev">← Retour</button>`:''}</div>`;
+}
+function summary(p){ return ['goal','level','freq','duration','place','injuries'].map(k=>{ let t=LABEL[k+':'+p[k]]||''; if(k==='freq') t+=' / sem'; if(k==='injuries' && p[k]!=='aucune') t='Attention : '+t.toLowerCase(); if(k==='injuries' && p[k]==='aucune') return ''; return t?`<span class="chip">${esc(t)}</span>`:''; }).join(''); }
+function home(){
+  const p = st.profile, n = st.history.length;
+  return `<div class="hero"><div class="plate"></div><h1>Prêt pour ta séance ?</h1><p>${n? n+' séance'+(n>1?'s':'')+' faite'+(n>1?'s':'')+'. Continue.':'Ta première séance t’attend.'}</p></div>
+  ${st.error?`<div class="err">${esc(st.error)}</div>`:''}
+  <div class="card"><strong>Ton matériel aujourd’hui</strong>
+    <textarea id="equip" rows="2" placeholder="${p.place==='zero'?'Rien, juste le poids du corps':'Ex : 2 haltères de 10 kg, un banc'}">${esc(st.equipment)}</textarea>
+    <label class="photo" for="pf">${st.photoUrl?`<img src="${st.photoUrl}" alt="">`:`<span class="pic">📷</span>`}<span><strong>${st.photoUrl?'Photo ajoutée':'Prends ta salle en photo'}</strong><br><span style="color:var(--mut);font-size:14px">${st.photoUrl?'Touche pour changer':'L’IA repère le matériel dispo'}</span></span></label>
+    <input id="pf" type="file" accept="image/*" capture="environment" hidden>
+  </div>
+  <button class="btn" data-act="gen">Générer ma séance</button>
+  <div class="card" style="margin-top:14px"><strong>Ton profil</strong><div class="chips">${summary(p)}</div>
+    <div class="tabs" style="margin:14px 0 0"><button data-act="redo">Modifier</button><button data-act="hist">Historique</button></div></div>
+  ${sample?'':`<p class="note">Mode démo : séance générée sans IA (IA indisponible sur cet affichage).</p>`}`;
+}
+function workout(){
+  const w = st.workout, total = w.exercices.reduce((a,e)=>a+e.series,0), done = Object.keys(st.done).length;
+  return `<div class="bar"><span style="width:${total?done/total*100:0}%"></span></div>
+  <h1>${esc(w.titre)}</h1><p class="sub">${esc(w.duree_min)} min · ${esc(w.focus)}${w.materiel_detecte?` · Matériel vu : ${esc(w.materiel_detecte)}`:''}</p>
+  <div class="card"><strong>Échauffement</strong><p style="margin:6px 0 0;color:var(--mut)">${esc(w.echauffement)}</p></div>
+  <div class="card">${w.exercices.map((e,i)=>`<div class="ex"><h3>${i+1}. ${esc(e.nom)}</h3><span class="meta">${e.series} × ${esc(e.reps)}</span>
+    <span class="tip">${esc(e.conseil)} · repos ${e.repos_s} s</span>
+    <div class="sets">${Array.from({length:e.series},(_,j)=>`<button class="set ${st.done[i+'-'+j]?'done':''}" data-set="${i}-${j}" data-rest="${e.repos_s}" aria-label="Série ${j+1}">${st.done[i+'-'+j]?'✓':j+1}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="card"><strong>Retour au calme</strong><p style="margin:6px 0 0;color:var(--mut)">${esc(w.retour_au_calme)}</p></div>
+  <div class="foot"><button class="btn" data-act="finish">Terminer la séance</button><button class="back" data-act="home">← Annuler</button></div>
+  ${restLeft>0?`<div class="rest"><div><div style="font-size:14px;opacity:.85">Repos</div><div class="big" id="rl">${restLeft} s</div></div><button data-act="skip">Passer</button></div>`:''}`;
+}
+function finish(){
+  const last = st.history[0];
+  return `<div class="hero" style="background:var(--blue)"><h1>Séance validée 💪</h1><p>${last?last.series+' séries faites sur '+last.total+'.':''} ${st.history.length} séance${st.history.length>1?'s':''} au total.</p></div>
+  <div class="foot"><button class="btn" data-act="home">Retour à l’accueil</button><button class="btn ghost" data-act="hist">Voir mon historique</button></div>`;
+}
+function hist(){
+  return `<h1>Historique</h1><p class="sub">${st.synced?'Le même sur ton PC et ton téléphone.':'Enregistré sur cet appareil.'}</p>
+  <div class="card">${st.history.length?st.history.map(h=>`<div class="hist"><div><strong>${esc(h.titre)}</strong><br><span>${h.series}/${h.total} séries · ${esc(h.duree)} min</span></div><span>${new Date(h.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span></div>`).join(''):'<p class="sub" style="margin:0">Aucune séance pour l’instant. La première, c’est maintenant.</p>'}</div>
+  <div class="foot"><button class="btn" data-act="home">Retour</button></div>`;
+}
+
+/* ---------- génération ---------- */
+function prompt(){
+  const p = st.profile, L = k => LABEL[k+':'+p[k]];
+  return `Tu es un coach de musculation expert. Crée UNE séance sûre et efficace, en français, pour ce profil :
+- Objectif : ${L('goal')}
+- Niveau : ${L('level')}
+- Fréquence : ${p.freq} séances/semaine
+- Durée de la séance : ${p.duration} minutes, échauffement compris
+- Lieu : ${L('place')}
+- Douleur/blessure : ${L('injuries')} (évite tout exercice qui la sollicite)
+- Matériel décrit : ${st.equipment || 'non précisé'}
+${st.photo?'- Une photo de la salle/du matériel est jointe : identifie le matériel visible et utilise-le.':''}
+Le volume doit tenir dans la durée. 4 à 7 exercices.
+Réponds UNIQUEMENT avec un objet JSON, sans texte autour :
+{"titre":"nom court et motivant","duree_min":nombre,"focus":"groupes musculaires","materiel_detecte":"matériel vu sur la photo ou chaîne vide","echauffement":"1 à 2 phrases","exercices":[{"nom":"...","series":nombre entier 2-5,"reps":"ex : 8-10 ou 30 s","repos_s":nombre,"conseil":"1 consigne technique courte"}],"retour_au_calme":"1 phrase"}`;
+}
+function clean(w){
+  if(!w || !Array.isArray(w.exercices) || !w.exercices.length) throw new Error('bad');
+  w.exercices = w.exercices.slice(0,8).map(e=>({nom:String(e.nom||'Exercice'), series:Math.max(1,Math.min(6,parseInt(e.series)||3)), reps:String(e.reps||'10'), repos_s:Math.max(15,Math.min(240,parseInt(e.repos_s)||60)), conseil:String(e.conseil||'')}));
+  w.titre=String(w.titre||'Ta séance'); w.focus=String(w.focus||''); w.duree_min=parseInt(w.duree_min)||st.profile.duration;
+  w.echauffement=String(w.echauffement||'5 min de cardio léger et mobilité.'); w.retour_au_calme=String(w.retour_au_calme||'Étirements doux, 3 min.'); w.materiel_detecte=String(w.materiel_detecte||'');
+  return w;
+}
+function demo(){
+  const p = st.profile, lib = {
+    salle:[['Développé couché','8-10'],['Tirage vertical','10-12'],['Presse à cuisses','10-12'],['Développé militaire haltères','8-10'],['Rowing barre','8-10'],['Gainage','40 s']],
+    maison:[['Squat goblet haltère','12'],['Rowing haltère un bras','10 / bras'],['Pompes','max propre'],['Fentes arrière','10 / jambe'],['Développé épaules haltères','10'],['Gainage','40 s']],
+    zero:[['Squats','15'],['Pompes','max propre'],['Fentes alternées','12 / jambe'],['Superman','12'],['Burpees','10'],['Gainage','45 s']]}[p.place]||[];
+  const n = p.duration<=20?4:p.duration<=30?5:6, s = p.goal==='force'?5:p.level==='debutant'?3:4;
+  return {titre:'Séance démo – corps complet', duree_min:+p.duration, focus:'Tout le corps', materiel_detecte:'', echauffement:'5 min de cardio léger puis mobilité épaules et hanches.',
+    exercices: lib.slice(0,n).map(e=>({nom:e[0],series:s,reps:p.goal==='force'&&!/s$/.test(e[1])?'5':e[1],repos_s:p.goal==='force'?120:p.goal==='seche'?45:75,conseil:'Mouvement contrôlé, dos neutre.'})), retour_au_calme:'Étirements doux et respiration, 3 min.'};
+}
+async function generate(){
+  const eq = $('#equip'); if(eq) st.equipment = eq.value.trim();
+  st.error=''; st.view='gen'; render();
+  let w = null;
+  if(sample){
+    try{
+      const opts = {modelTier:'default'};
+      if(st.photo){ try{ const lim = await sample.limits(); if(lim && lim.images) opts.images=[st.photo]; }catch(e){} }
+      const r = await sample.json(prompt(), opts);
+      w = clean(typeof r === 'string' ? JSON.parse(r) : r);
+    }catch(e){
+      if(e && e.code==='not_granted') sample=null;
+      st.error = e && e.code==='rate_limited' ? 'Trop de demandes, réessaie dans une minute.' : 'L’IA n’a pas répondu correctement. Réessaie.';
+      st.view='home'; render(); return;
+    }
+  } else w = demo();
+  st.workout = w; st.done = {}; st.view='workout'; render(); scrollTo(0,0);
+}
+
+/* ---------- repos ---------- */
+function startRest(s){ clearInterval(restTimer); restLeft=s; render(); restTimer=setInterval(()=>{ restLeft--; const el=$('#rl'); if(restLeft<=0){ clearInterval(restTimer); restLeft=0; render(); try{ navigator.vibrate && navigator.vibrate(300); }catch(e){} } else if(el) el.textContent=restLeft+' s'; },1000); }
+
+/* ---------- événements ---------- */
+document.addEventListener('click', e=>{
+  const pick = e.target.closest('[data-pick]'), act = e.target.closest('[data-act]'), set = e.target.closest('[data-set]');
+  if(pick){ const s=STEPS[st.step]; st.profile[s.k]=pick.dataset.pick;
+    if(st.step<STEPS.length-1){ st.step++; render(); } else { save('profile', st.profile); st.view='home'; render(); } return; }
+  if(set){ const k=set.dataset.set; if(st.done[k]) delete st.done[k]; else { st.done[k]=1; startRest(+set.dataset.rest); } render(); return; }
+  if(!act) return; const a = act.dataset.act;
+  if(a==='prev'){ st.step=Math.max(0,st.step-1); render(); }
+  else if(a==='gen') generate();
+  else if(a==='redo'){ st.step=0; st.view='onb'; render(); }
+  else if(a==='hist'){ st.view='hist'; render(); }
+  else if(a==='home'){ clearInterval(restTimer); restLeft=0; st.view='home'; render(); }
+  else if(a==='skip'){ clearInterval(restTimer); restLeft=0; render(); }
+  else if(a==='finish'){ clearInterval(restTimer); restLeft=0; const w=st.workout;
+    st.history.unshift({titre:w.titre, date:Date.now(), duree:w.duree_min, series:Object.keys(st.done).length, total:w.exercices.reduce((x,y)=>x+y.series,0)});
+    st.history = st.history.slice(0,60); save('history', {items:st.history}); st.view='finish'; render(); scrollTo(0,0); }
+});
+document.addEventListener('input', e=>{ if(e.target.id==='equip') st.equipment=e.target.value; });
+document.addEventListener('change', e=>{
+  if(e.target.id!=='pf' || !e.target.files[0]) return;
+  const f=e.target.files[0], img=new Image(), u=URL.createObjectURL(f);
+  img.onload=()=>{ const m=1024, r=Math.min(1,m/Math.max(img.width,img.height)), c=document.createElement('canvas'); c.width=img.width*r; c.height=img.height*r;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>{ st.photo=b; if(st.photoUrl) URL.revokeObjectURL(st.photoUrl); st.photoUrl=URL.createObjectURL(b); URL.revokeObjectURL(u); render(); },'image/jpeg',.82); };
+  img.src=u;
+});
+
+/* ---------- démarrage ---------- */
+async function boot(){
+  render();
+  const t = setTimeout(()=>{ if(st.view==='loading') start(); }, 10000);
+  try{
+    const [d,u,s] = await Promise.all([claude.use('db'), claude.use('user'), claude.use('sample')]);
+    sample = s || null;
+    if(d && u){ try{ me = await u.id(); db = me ? d : null; }catch(e){} }
+  }catch(e){}
+  clearTimeout(t); start();
+}
+let started=false;
+async function start(){
+  if(started) return; started=true;
+  st.synced = !!db;
+  const p = await load('profile'), h = await load('history');
+  if(h && Array.isArray(h.items)) st.history = h.items;
+  if(p && p.goal && p.injuries){ st.profile = p; st.view='home'; } else { st.view='onb'; st.step=0; }
+  render();
+}
+if(window.claude && claude.use) boot(); else start();
+}
+</script>
+</body>
+</html>
