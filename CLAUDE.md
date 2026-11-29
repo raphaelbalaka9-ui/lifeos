@@ -154,11 +154,16 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - Classement : tables `lifeos_profiles` et `lifeos_friends`, plus la fonction `lifeos_add_friend`. **Pas encore créées en production** : le SQL est dans `supabase/schema.sql`.
 - « Tout remettre à zéro » (Paramètres) vide aussi la sauvegarde en ligne (`Cloud.wipe`).
 
-## Mise en ligne actuelle (manuelle, à automatiser)
+## Mise en ligne (automatique depuis le 29/11/2026)
 
-- **Cloudflare Pages**, projet `lifeos-raphael` → https://lifeos-raphael.pages.dev (envoi manuel du dossier `app/`). Certains opérateurs mobiles à Maurice bloquent `*.pages.dev`.
-- **GitHub Pages** (adresse de secours), dépôt `raphaelbalaka9-ui/lifeos` → https://raphaelbalaka9-ui.github.io/lifeos/. Le dépôt contient aujourd'hui les fichiers compilés à la racine (plus un vieux `LifeOS-PWA.zip`).
-- Objectif : ce dossier devient le dépôt source. Une mise en ligne automatique (GitHub Actions ou intégration Git de Cloudflare) publie `app/` aux deux adresses.
+- **Ce dossier est le dépôt Git** `raphaelbalaka9-ui/lifeos` (branche `main`, envoi par `git push`). Il contient la source complète : `app/`, `src/`, `supabase/`, `tools/`, `docs/`.
+- **GitHub Pages** (adresse officielle) → https://raphaelbalaka9-ui.github.io/lifeos/. Réglage Pages : Source = **GitHub Actions** (ne pas remettre « Deploy from a branch » : le site afficherait le README).
+- `.github/workflows/deploy.yml` (« Mise en ligne ») : à chaque envoi sur `main`, relance `node tools/build.mjs`, s'arrête si `app/screens.js` n'est pas à jour, puis publie **uniquement `app/`**. Suivi : onglet Actions du dépôt.
+- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026).
+- Le serveur garde les pages en cache 10 min (`max-age=600`) : une mise en ligne peut mettre jusqu'à 10 min à apparaître chez quelqu'un qui avait déjà ouvert le site.
+- Ne plus déposer de fichiers à la main sur GitHub (« Add files via upload ») : la version en ligne et la source divergeraient.
+- **Cloudflare Pages** (`lifeos-raphael.pages.dev`) n'est pas branché sur cette mise en ligne : abandonné, resté sur une ancienne version. Certains opérateurs mobiles à Maurice bloquent `*.pages.dev`.
+- Le travail sur le paywall après le Boss 0 (fait sur le PC avant la v21) est gardé dans le commit `c62a4bb`, pas dans la version actuelle.
 
 ## Tests
 
@@ -167,7 +172,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 
 ## Feuille de route
 
-1. **Maintenant :** passer le projet sur Git, automatiser la mise en ligne, créer les tables du classement, acheter `lifeosxp.com` (c'est moi qui paie) et le brancher.
+1. **Maintenant :** ~~passer le projet sur Git, automatiser la mise en ligne~~ (fait le 29/11/2026), créer les tables du classement, acheter `lifeosxp.com` (c'est moi qui paie) et le brancher.
 2. **5 testeurs étudiants entrepreneurs** pendant 7 jours. Leur demander : combien de fois ils ont ouvert l'app, ce qui les a perdus, combien ils paieraient.
 3. ✅ Onboarding court fait en V3. Plus tard, version longue façon Cal AI (≈15 écrans, sans clavier) : valeur → questions (objectif, blocage, sport, 3 habitudes, heure du check-in) → pacte (appui long) → plan perso (« AHA ») → mini check-in → preuve sociale honnête (créé par un élève, pas de faux avis) → projection sur 30 jours → « 2 min par jour » → compte → écran « gratuit pendant la bêta ».
 4. Renommer en LifeOS XP partout. Retirer la migration `planV8` perso. Anglais complet.
