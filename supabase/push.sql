@@ -42,3 +42,16 @@ $$;
 
 revoke execute on function public.lifeos_push_public_key(), public.lifeos_push_subscribe(jsonb, int, text), public.lifeos_push_unsubscribe(text) from public;
 grant execute on function public.lifeos_push_public_key(), public.lifeos_push_subscribe(jsonb, int, text), public.lifeos_push_unsubscribe(text) to anon, authenticated;
+
+-- Ajout du 29/11/2026 · rappel de fin d'essai Premium (jour 5). Peut être relancé sans risque.
+alter table public.lifeos_push add column if not exists trial_start date;
+
+create or replace function public.lifeos_push_trial(endpoint_in text, start_in date) returns boolean
+language sql security definer set search_path = public as $$
+  update public.lifeos_push set trial_start = start_in
+  where endpoint = endpoint_in and start_in between current_date - 8 and current_date + 1
+  returning true;
+$$;
+
+revoke execute on function public.lifeos_push_trial(text, date) from public;
+grant execute on function public.lifeos_push_trial(text, date) to anon, authenticated;

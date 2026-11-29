@@ -10,6 +10,7 @@ const MESSAGES = [
   { title: "🔥 Garde ta flamme", body: "2 minutes pour faire le point et frapper ton Boss." },
   { title: "🎯 Ta kill list du jour", body: "Coche ce que tu as fait et note ce que tu as gagné." },
 ];
+const TRIAL_J5 = { title: "⏳ Ton essai Premium finit dans 2 jours", body: "Ensuite, tu gardes gratuitement tes niveaux, ta kill list et le check-in. Rien n'est prélevé." };
 
 function localParts(tz: string, now: Date) {
   try {
@@ -42,7 +43,9 @@ Deno.serve(async (req) => {
   for (const s of subs ?? []) {
     const lp = localParts(s.tz, now);
     if (test ? s.endpoint !== test : (lp.hour !== s.hour || s.last_sent === lp.day)) { skipped++; continue; }
-    const msg = MESSAGES[(now.getUTCDate() + sent) % MESSAGES.length];
+    // Jour 5 de l'essai Premium : ce rappel remplace le message du soir (toujours une seule notification par jour).
+    const trialDay = s.trial_start ? Math.round((Date.parse(lp.day) - Date.parse(s.trial_start)) / 864e5) + 1 : 0;
+    const msg = trialDay === 5 ? TRIAL_J5 : MESSAGES[(now.getUTCDate() + sent) % MESSAGES.length];
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...msg, url: "./?ci=1" }), { TTL: 3600 });
       sent++;

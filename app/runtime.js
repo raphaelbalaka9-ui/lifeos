@@ -962,7 +962,7 @@
       }
     },
     premiumLocked: function () { return PAYWALL_ACTIVE && !planInfo().premium; },
-    showPaywall: function () { try { window.dispatchEvent(new CustomEvent('lifeos-paywall')); } catch (e) {} },
+    showPaywall: function (why) { try { window.dispatchEvent(new CustomEvent('lifeos-paywall', { detail: { why: why || '' } })); } catch (e) {} },
     flame: {
       now: function (C) { return flameNow(C); }, at: function (C, d) { return flameAt(C, d); },
       pause: function (days) { var t = new Date(), e = new Date(); e.setDate(e.getDate() + Math.max(1, Math.min(21, Number(days) || 7)) - 1); var P = (store.get('pauses') || []).filter(function (p) { return p.to < isoDay(t); }); P.push({ from: isoDay(t), to: isoDay(e) }); store.set('pauses', P); },
@@ -994,7 +994,7 @@
           return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }); });
         }).then(function (sub) {
           var j = sub.toJSON();
-          return C.rpc('lifeos_push_subscribe', { sub: j, hour: hour, tz: tz() }).then(function () { store.set('push', { on: true, hour: hour, at: isoDay(new Date()), endpoint: j.endpoint }); return true; });
+          return C.rpc('lifeos_push_subscribe', { sub: j, hour: hour, tz: tz() }).then(function () { store.set('push', { on: true, hour: hour, at: isoDay(new Date()), endpoint: j.endpoint }); trial(); return true; });
         })]).catch(function (e) { var m = (e && e.message) || ''; throw new Error(/Ajoute|Notifications|téléphone|navigateur/.test(m) ? m : 'Connexion au serveur impossible pour le moment. Réessaie plus tard, ou utilise le rappel agenda.'); });
       }
       function disable() {
@@ -1007,7 +1007,13 @@
         var P = store.get('push') || {}; if (!P.endpoint) return Promise.reject(new Error('Active d\'abord les notifications.'));
         return fetch('https://huipwdtnpdntwulqzjhc.supabase.co/functions/v1/lifeos-push?test=' + encodeURIComponent(P.endpoint), { method: 'POST' }).then(function (r) { return r.json(); }).then(function (j) { if (!j || !j.sent) throw new Error('Aucune notification envoyée. Désactive puis réactive les notifications.'); return true; }).catch(function (e) { var m = (e && e.message) || ''; throw new Error(/Active|Aucune/.test(m) ? m : 'Serveur de notifications pas encore prêt.'); });
       }
-      return { supported: supported, state: state, enable: enable, disable: disable, test: test, get: function () { return store.get('push'); } };
+      /* Essai Premium : on donne au serveur le jour de début, il envoie au jour 5 « ton essai finit dans 2 jours » à la place du message du soir. */
+      function trial() {
+        var P = store.get('push') || {}, T = store.get('trial') || {};
+        if (!P.on || !P.endpoint || !T.start || !window.LifeOS.cloud) return Promise.resolve(false);
+        return window.LifeOS.cloud.rpc('lifeos_push_trial', { endpoint_in: P.endpoint, start_in: T.start }).then(function () { return true; }, function () { return false; });
+      }
+      return { supported: supported, state: state, enable: enable, disable: disable, test: test, trial: trial, get: function () { return store.get('push'); } };
     })(),
     /* Rappel du soir sans serveur : un événement d'agenda qui se répète chaque jour (iPhone/PC : fichier .ics ; Android : Google Agenda) */
     reminder: (function () {
@@ -1507,6 +1513,7 @@
       window.addEventListener('lifeos-share', on);
       return function () { window.removeEventListener('lifeos-share', on); };
     }, []);
+    window.__lifeosShareOpen = !!cur;
     if (!cur) return null;
     var dark = isDark(), name = 'lifeos-xp-' + (cur.kind || 'carte') + '.png';
     var close = function () { setCur(null); if (url) URL.revokeObjectURL(url); };
@@ -1581,7 +1588,7 @@
     var body, cta;
     if (step === 0) {
       body = [h('div', { key: 'l', 'aria-hidden': 'true', style: { width: 72, height: 72, borderRadius: 22, background: C.strong, color: C.strongInk, display: 'grid', placeItems: 'center', fontFamily: "'Urbanist', sans-serif", fontWeight: 800, fontSize: 36 } }, 'L')]
-        .concat(q('LifeOS XP', 'Transforme ton business en jeu.', 'Pour les étudiants qui lancent leur business sans sacrifier leurs études. Gratuit pendant la bêta, sans carte bancaire.'))
+        .concat(q('LifeOS XP', 'Transforme ton business en jeu.', 'Pour les étudiants qui lancent leur business sans sacrifier leurs études. Gratuit pour commencer, sans carte bancaire.'))
         .concat([h('div', { key: 'v', style: { display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 } }, [['⚔️', 'Bats des Boss en gagnant de l\'argent', 'Même avant ton premier euro : le Boss 0 t\'aide à te lancer, étape par étape.'], ['🎯', 'Ta kill list du jour', '3 actions qui font avancer ton business. Pas plus.'], ['⬆️', '100 niveaux', 'Chaque check-in, chaque euro, chaque tâche te fait monter.']].map(function (v, i) {
           return h('div', { key: i, style: { display: 'flex', gap: 14, alignItems: 'flex-start', padding: 14, borderRadius: 18, background: C.card, animation: 'lifeos-sheet .4s cubic-bezier(.23,1,.32,1) both', animationDelay: (0.06 * i + 0.05) + 's' } }, h('span', { 'aria-hidden': 'true', style: { fontSize: 24 } }, v[0]), h('span', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('b', { style: { fontSize: 15, fontWeight: 800 } }, out(v[1])), h('span', { style: { fontSize: 13, fontWeight: 600, color: C.mut } }, out(v[2]))));
         }))]);
@@ -1623,7 +1630,7 @@
           pushSt === 'ios-home' ? h('span', { style: { fontSize: 12, fontWeight: 600, color: C.mut, lineHeight: 1.4 } }, out('💡 Pour recevoir de vraies notifications sur iPhone : Partager → « Sur l\'écran d\'accueil », puis ouvre l\'appli depuis l\'icône et active-les dans Paramètres.')) : null),
         h('div', { key: 'r', style: { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700, color: C.mut } },
           h('span', null, '🎯 ' + (A.tasks.length ? A.tasks.length + ' ' + out('tâche(s) dans ta kill list') : out('Kill list à remplir sur l\'Accueil'))),
-          h('span', null, '🎁 ' + out('Gratuit pendant la bêta')),
+          h('span', null, '🎁 ' + out(A.rev === 0 || A.biz === 'Pas encore lancé' ? 'Tout est ouvert gratuitement jusqu\'à ton premier euro' : 'Tout est ouvert gratuitement pour commencer')),
           h('span', null, '💾 ' + out('Crée ton compte dans Paramètres pour sauvegarder')))]);
       cta = primary('C\'est parti', finish);
     }
@@ -1653,8 +1660,23 @@
   function planInfo() {
     var PU = store.get('premiumUntil'), tdy = isoDay(new Date()), gift = PU && PU >= tdy ? PU : null, DC = store.get('discount') || null;
     var PD = store.get('paid'), paid = !!(PD && PD.active && (!PD.until || PD.until >= tdy));
-    var base = planBase(); base.giftUntil = gift; base.paid = paid; base.paidUntil = paid ? PD.until : null; base.premium = paid || !!gift || (base.has && !base.ended); base.discount = DC; if (gift || paid) base.locked = false; return base;
+    var base = planBase(); base.giftUntil = gift; base.paid = paid; base.paidUntil = paid ? PD.until : null; base.discount = DC;
+    base.freeRide = freeRide(); base.premium = paid || !!gift || (base.has && !base.ended) || base.freeRide; if (gift || paid) base.locked = false; return base;
   }
+  /* « On joue avant de payer » : tant que l'écran Premium n'a jamais été montré, tout est ouvert comme en Premium.
+     - Parti de 0 € (Boss 0) : gratuit jusqu'à la victoire sur Le Démarrage (1er euro), Premium juste après la bannière.
+     - Gagne déjà de l'argent : gratuit jusqu'au 2e coup porté au Boss (2e revenu noté), Premium juste après. */
+  function bossHits() {
+    var since = (store.get('profile') || {}).at || '';
+    return (store.get('shared:revenus') || []).filter(function (r) { return Number(r && r.m) > 0 && String(r.d || '') >= since; }).length;
+  }
+  function paywallDue() {
+    if (store.get('paywallSeen')) return '';
+    if (store.get('launch')) return window.LifeOS.xp.launch().killed ? 'boss0' : '';
+    return bossHits() >= 2 ? 'hit2' : '';
+  }
+  /* Tout reste ouvert jusqu'à ce que l'écran Premium ait été montré (il arrive tout seul dès que paywallDue() le demande). */
+  function freeRide() { return PAYWALL_ACTIVE && !store.get('paywallSeen'); }
   function planBase() {
     var T = store.get('trial'); if (!T || !T.start) return { has: false, canTrial: true, choice: T && T.choice, active: PAYWALL_ACTIVE };
     var d0 = new Date(T.start + 'T12:00:00'), day = Math.floor((Date.now() - d0.getTime()) / 864e5) + 1;
@@ -1668,7 +1690,7 @@
     var D = "'Urbanist', 'Manrope', system-ui, sans-serif";
     function go(choice) {
       var T = store.get('trial') || {};
-      if (choice === 'trial' && !T.start) store.set('trial', { start: isoDay(new Date()), choice: 'trial' });
+      if (choice === 'trial' && !T.start) { store.set('trial', { start: isoDay(new Date()), choice: 'trial' }); window.LifeOS.push.trial(); }
       else if (!T.start) store.set('trial', { choice: choice === 'gift' ? 'gift' : 'free' });
       store.set('paywallSeen', true); p.onDone();
     }
@@ -1683,15 +1705,17 @@
     function redeem() { if (codeBusy) return; setCodeBusy(true); setCodeRes(null); window.LifeOS.codes.redeem(codeIn).then(function (r) { setCodeBusy(false); setCodeRes({ ok: true, msg: r.msg }); setCodeIn(''); }, function (e) { setCodeBusy(false); setCodeRes({ ok: false, msg: '❌ ' + ((e && e.message) || 'Code refusé.') }); }); }
     var seg = function (on, label, click) { return h('button', { type: 'button', className: 'lifeos-press', 'aria-pressed': on ? 'true' : 'false', onClick: click, style: { border: 0, borderRadius: 999, padding: '7px 14px', minHeight: 34, font: 'inherit', fontSize: 12.5, fontWeight: on ? 800 : 700, cursor: 'pointer', background: on ? C.invInk : 'transparent', color: on ? C.inv : C.invInk, opacity: on ? 1 : 0.7 } }, out(label)); };
     var feats = ['Les 9 Boss d\'argent', 'Joker et mode pause', 'Notifications du soir', 'Planning, Focus, Sport', 'Classement et trophées', 'Succès et coffres', 'Stats business', 'Boss en équipe'];
-    var steps = [['J1', 'Aujourd\'hui', 'Tout est débloqué', true], ['J5', 'Rappel', 'On te prévient avant la fin', false], ['J7', 'Tu choisis', 'Premium, ou gratuit : Boss 0 et check-in', false]];
+    var steps = [['J1', 'Aujourd\'hui', 'Tout reste débloqué', true], ['J5', 'Rappel', 'Une notification avant la fin', false], ['J7', 'Tu choisis', 'Premium, ou gratuit : niveaux, kill list et check-in', false]];
+    var kicker = p.why === 'boss0' ? '🏆 ' + out('Boss 0 vaincu') : p.why === 'hit2' ? '⚔️ ' + out('Ton Boss encaisse les coups') : out('Premium');
+    var lead = p.why === 'boss0' ? out('Ton premier euro est encaissé. Pour attaquer le Boss suivant, passe Premium.') : p.why === 'hit2' ? out('Tu as vu ce que ça fait. Pour continuer le combat, passe Premium.') : '';
     return h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', background: C.bg, color: C.ink, fontFamily: "'Manrope', system-ui, sans-serif", display: 'flex', justifyContent: 'center', padding: 'calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))' } },
       h('div', { style: { width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 16, minHeight: 'calc(100vh - 60px)', animation: 'lifeos-sheet .3s cubic-bezier(.23,1,.32,1)' } },
         h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
-          h('span', { style: { fontSize: 12, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: C.mut } }, out('Dernière étape')),
+          h('span', { style: { fontSize: 12, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: C.mut } }, kicker),
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, h('span', { style: { fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, background: C.card } }, out('Bêta · sans carte')), themeBtn(C, dark))),
         h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
           h('h1', { style: { margin: 0, fontFamily: D, fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.08 } }, out('Essaie Premium'), h('br'), out('7 jours gratuits')),
-          h('p', { style: { margin: 0, fontSize: 14, fontWeight: 600, color: C.mut, lineHeight: 1.45 } }, PLn.giftUntil ? out('🎉 Ton Premium est offert jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '.' : out('Tout est débloqué. Ensuite') + ' ' + euro(netPrice) + ' ' + (yearly ? out('par an') : out('par mois')) + ', ' + out('annulable quand tu veux.'))),
+          h('p', { style: { margin: 0, fontSize: 14, fontWeight: 600, color: C.mut, lineHeight: 1.45 } }, (lead ? lead + ' ' : '') + (PLn.giftUntil ? out('🎉 Ton Premium est offert jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '.' : used ? out('Premium :') + ' ' + euro(netPrice) + ' ' + (yearly ? out('par an') : out('par mois')) + ', ' + out('annulable quand tu veux.') : out('Sans carte bancaire. Ensuite') + ' ' + euro(netPrice) + ' ' + (yearly ? out('par an') : out('par mois')) + ', ' + out('annulable quand tu veux.')))),
         h('section', { 'aria-label': 'Premium', style: { borderRadius: 30, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, background: C.inv, color: C.invInk } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
             h('span', { style: { fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, background: 'rgba(127,127,127,.25)' } }, 'Premium'),
@@ -1726,8 +1750,24 @@
     var bState = R.useState(0);
     bump = function () { userDirty = true; trCache = {}; bState[1](function (n) { return n + 1; }); };
     var oState = R.useState(needsOnboarding());
-    var pwState = R.useState(false);
-    R.useEffect(function () { var on = function () { pwState[1](true); window.scrollTo(0, 0); }; window.addEventListener('lifeos-paywall', on); return function () { window.removeEventListener('lifeos-paywall', on); }; }, []);
+    var pwState = R.useState(false), whyState = R.useState('');
+    R.useEffect(function () { var on = function (e) { whyState[1]((e && e.detail && e.detail.why) || ''); pwState[1](true); window.scrollTo(0, 0); }; window.addEventListener('lifeos-paywall', on); return function () { window.removeEventListener('lifeos-paywall', on); }; }, []);
+    /* Premium arrive tout seul au bon moment (Boss 0 vaincu, ou 2e coup au Boss), jamais pendant l'onboarding, un partage ou une bannière ouverte. */
+    var dueRef = R.useRef({ w: '', t: 0 });
+    R.useEffect(function () {
+      var iv = setInterval(function () {
+        if (!PAYWALL_ACTIVE || oState[0] || pwState[0] || window.__lifeosShareOpen) return;
+        var w = paywallDue(), D = dueRef.current;
+        if (!w) { D.w = ''; return; }
+        if (D.w !== w) { D.w = w; D.t = Date.now(); return; }
+        var waited = Date.now() - D.t;
+        /* Boss 0 : on laisse savourer la bannière (fermée ou partagée), 20 s au plus. 2e coup : on laisse voir l'animation. */
+        if (w === 'boss0' && !window.LifeOS.peek('Main').seenLaunch && waited < 20000) return;
+        if (waited < (w === 'hit2' ? 1800 : 500)) return;
+        whyState[1](w); pwState[1](true); window.scrollTo(0, 0);
+      }, 500);
+      return function () { clearInterval(iv); };
+    }, [oState[0], pwState[0]]);
     var sState = R.useState(/[?&]ci=1/.test(location.search) && SCREENS.CheckIn ? 'CheckIn' : SCREENS[store.get('screen')] ? store.get('screen') : 'Main');
     var tState = R.useState(initialTheme);
     var screen = sState[0], setScreen = sState[1], theme = tState[0], setTheme = tState[1];
@@ -1785,8 +1825,8 @@
       return function () { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey); };
     }, []);
 
-    if (oState[0]) return h(Onboarding, { theme: theme, onDone: function () { store.set('screen', 'Main'); setScreen('Main'); oState[1](false); if (!store.get('paywallSeen')) pwState[1](true); window.scrollTo(0, 0); } });
-    if (pwState[0]) return h(Paywall, { theme: theme, onDone: function () { pwState[1](false); window.scrollTo(0, 0); } });
+    if (oState[0]) return h(Onboarding, { theme: theme, onDone: function () { store.set('screen', 'Main'); setScreen('Main'); oState[1](false); window.scrollTo(0, 0); } });
+    if (pwState[0]) return h(Paywall, { theme: theme, why: whyState[0], onDone: function () { pwState[1](false); whyState[1](''); window.scrollTo(0, 0); } });
     return h(R.Fragment, null, h('div', { key: screen, className: 'lifeos-page' }, h(Boundary, { theme: theme }, h(Screen, { name: screen, theme: theme, lang: SETTINGS.lang, rev: bState[0] }))), h(ShareSheet, null), h(FocusPill, { screen: screen, theme: theme }), h(TabBar, { screen: screen, theme: theme }), h(DeskNav, { screen: screen, theme: theme, rev: bState[0] }));
   }
 
