@@ -928,6 +928,7 @@
         if (!link) return Promise.reject(new Error('Le paiement n\'est pas encore ouvert. Pendant la bêta, profite de l\'essai gratuit.'));
         var C = window.LifeOS.cloud, u = C && C.user && C.user();
         if (!u || !u.email) return Promise.reject(new Error('Crée d\'abord ton compte (Paramètres → Compte et sauvegarde), avec l\'e-mail que tu utiliseras pour payer.'));
+        if (!window.confirm(out('Important : sur la page de paiement, utilise exactement cet e-mail :') + '\n\n' + u.email + '\n\n' + out('C\'est lui qui active ton Premium. Avec un autre e-mail, LifeOS ne retrouvera pas ton paiement.'))) return Promise.reject(new Error(out('Paiement annulé.')));
         var DC = store.get('discount'), url = link + (link.indexOf('?') < 0 ? '?' : '&') + 'customer_email=' + encodeURIComponent(u.email) + (DC && DC.code ? '&discount_code=' + encodeURIComponent(DC.code) : '');
         var w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url;
         return Promise.resolve(true);
@@ -960,6 +961,7 @@
         });
       }
     },
+    premiumLocked: function () { return PAYWALL_ACTIVE && !planInfo().premium; },
     showPaywall: function () { try { window.dispatchEvent(new CustomEvent('lifeos-paywall')); } catch (e) {} },
     flame: {
       now: function (C) { return flameNow(C); }, at: function (C, d) { return flameAt(C, d); },
@@ -1257,7 +1259,9 @@
     resetAll: function (cb) {
       frozen = true;
       /* on garde seulement les réglages d'affichage et les marqueurs de mise à jour (sinon d'anciennes données reviendraient) */
-      var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:planV8': 1, 'lifeos:cleanV9': 1, 'lifeos:sync': 1 };
+      var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:planV8': 1, 'lifeos:cleanV9': 1, 'lifeos:sync': 1,
+        /* statut Premium gardé : sinon « Supprimer tout » redonnerait un essai gratuit à l'infini */
+        'lifeos:trial': 1, 'lifeos:premiumUntil': 1, 'lifeos:paid': 1, 'lifeos:codesUsed': 1, 'lifeos:deviceId': 1, 'lifeos:discount': 1, 'lifeos:paywallSeen': 1 };
       store.keys().forEach(function (k) { if (!KEEP[k] && k !== 'lifeos:settings') localStorage.removeItem(k); });
       try { var S = JSON.parse(localStorage.getItem('lifeos:settings') || '{}') || {}; localStorage.setItem('lifeos:settings', JSON.stringify({ lang: S.lang || 'fr', currency: S.currency || '€', name: '' })); } catch (e) {}
       try { localStorage.setItem('lifeos:shared:habits', '[]'); } catch (e) {}
