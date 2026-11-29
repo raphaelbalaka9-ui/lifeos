@@ -1,0 +1,39 @@
+# Mise en ligne automatique : à chaque envoi sur main, le dossier app/ est publié sur GitHub Pages.
+# Réglage nécessaire une seule fois : Settings > Pages > Source = « GitHub Actions ».
+name: Mise en ligne
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier que les écrans sont à jour
+        run: |
+          node tools/build.mjs
+          git diff --exit-code app/screens.js || (echo "app/screens.js n'est pas à jour : lance node tools/build.mjs avant d'envoyer." && exit 1)
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+      - id: deployment
+        uses: actions/deploy-pages@v4

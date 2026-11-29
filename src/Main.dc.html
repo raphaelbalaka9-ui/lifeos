@@ -102,7 +102,7 @@ body{margin:0}
           </div>
         </sc-if>
 
-        <section aria-label="Boss actuel" class="{{bossCls}} acc-boss" style="{{m.hero}}">
+        <sc-if value="{{bossOpen}}" hint-placeholder-val="{{ true }}"><section aria-label="Boss actuel" class="{{bossCls}} acc-boss" style="{{m.hero}}">
           <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{m.heroChip}}">{{bossChip}}</span><span style="font-size: 12px; font-weight: 800">{{bossReward}}</span></span>
           <span style="display: flex; align-items: center; gap: 16px">
             <span aria-hidden="true" style="{{m.orb}}">{{bossEmoji}}</span>
@@ -138,7 +138,7 @@ body{margin:0}
             </span>
           </sc-if>
           <sc-if value="{{showDmg}}" hint-placeholder-val="{{ false }}"><span class="lifeos-dmg" aria-live="polite" style="{{m.dmg}}">{{dmgTxt}}</span></sc-if>
-        </section>
+        </section></sc-if><sc-if value="{{bossLocked}}" hint-placeholder-val="{{ false }}"><section aria-label="Boss Premium" class="acc-boss" style="{{m.hero}}"><span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><span style="{{m.heroChip}}">Boss Premium</span><span style="font-size: 12px; font-weight: 800">🔒</span></span><span style="display: flex; align-items: center; gap: 16px"><span aria-hidden="true" style="{{m.orb}}">🔒</span><span style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><b style="font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1">Les Boss d'argent</b><span style="font-size: 13px; font-weight: 600; opacity: .8; line-height: 1.45">Tes Boss à 100 €, 1 000 €, 5 000 €… sont Premium. Ta progression est gardée : passe Premium pour reprendre le combat.</span></span></span><button type="button" class="lifeos-press" onClick="{{bossUnlock}}" style="{{m.revBtn}}">Débloquer les Boss</button></section></sc-if>
 
         <sc-if value="{{hasTrophies}}" hint-placeholder-val="{{ false }}">
           <a href="Objectifs.dc.html" class="acc-tro" aria-label="{{trophyAria}}" style="{{m.trophy}}"><span style="font-size: 12px; font-weight: 800; color: {{t.mut}}">TROPHÉES</span><span style="flex: 1; min-width: 0; font-size: 20px; letter-spacing: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{trophyIcons}}</span><span style="font-size: 12.5px; font-weight: 800">{{trophyCount}} →</span></a>
@@ -272,7 +272,7 @@ body{margin:0}
           <span style="display: block; height: 12px; border-radius: 999px; background: rgba(127,127,127,.25); overflow: hidden"><i style="{{m.lvFill}}"></i></span>
           <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: {{t.invMut}}"><span>{{lvInto}}</span><span>{{lvNext}}</span></span>
         </a>
-        <section class="lifeos-hide" aria-label="Boss du palier 1" style="{{s.inv}} flex: 1 1 320px">
+        <sc-if value="{{bossOpen}}" hint-placeholder-val="{{ true }}"><section class="lifeos-hide" aria-label="Boss du palier 1" style="{{s.inv}} flex: 1 1 320px">
           <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px">
             <span style="{{s.chipInv}}">Boss · palier 1</span>
@@ -293,7 +293,7 @@ body{margin:0}
           <sc-for list="{{bossNext}}" as="bn" hint-placeholder-count="2">
             <div style="{{s.next}}"><span>{{bn.label}}</span><span>{{bn.right}}</span></div>
           </sc-for>
-        </section>
+        </section></sc-if>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 16px">
@@ -992,6 +992,7 @@ class Component extends DCLogic {
     const bossB = BX ? BX.boss : null, bossGoalTxt = (b) => (b.kind === 'total' ? money(b.target) + ' gagnés au total' : money(b.target) + ' en un seul mois');
     const hitRecent = st.hitAt && Date.now() - st.hitAt < 1000;
     const LN = LOx.xp && LOx.xp.launch ? LOx.xp.launch(st.revenus || []) : { on: false, has: false };
+    const BLOCK = !(LN && LN.on) && !!(LOx.premiumLocked && LOx.premiumLocked());
     const launchSteps = (LN.steps || []).map((x) => ({ name: x.name, pressed: x.done ? 'true' : 'false', aria: (x.done ? 'Fait : ' : 'À faire : ') + x.name,
       row: 'display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 4px; border: 0; background: transparent; color: ' + t.invInk + '; font: inherit; text-align: left; cursor: ' + (x.auto ? 'default' : 'pointer') + ';',
       chk: 'width: 22px; height: 22px; flex: none; border-radius: 7px; box-sizing: border-box; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: ' + t.inv + '; background: ' + (x.done ? t.invInk : 'transparent') + '; border: 2px solid ' + (x.done ? t.invInk : 'rgba(127,127,127,.55)') + ';',
@@ -1081,7 +1082,7 @@ class Component extends DCLogic {
       bnSub: bossBanner ? '+' + fmtN(lastKilled.xp) + ' XP · montre-le en story' : 'Montre ta progression en story',
       bnShare: () => { if (!LOx.share) return; if (bossBanner) LOx.share({ kind: 'boss', kicker: 'Boss vaincu', title: lastKilled.name, sub: bossGoalTxt(lastKilled), big: '+' + fmtN(lastKilled.xp) + ' XP', bigSub: 'Boss ' + (lastKilled.i + 1) + ' / ' + BX.list.length + ' de ma kill list', stats: shareStats, text: 'Boss vaincu sur LifeOS XP : ' + lastKilled.name + ' !' }); else LOx.share({ kind: 'niveau', kicker: 'Niveau atteint', title: 'Niveau ' + XPS.level, sub: 'sur 100 · LifeOS XP', big: String(XPS.level), bigSub: fmtN(XPS.total) + ' XP au total', bar: XPS.level / 100, stats: shareStats, text: 'Niveau ' + XPS.level + ' sur LifeOS XP !' }); this.setState({ seenLevel: XPS.level, seenBoss: BX ? (BX.cur < 0 ? BX.list.length : BX.cur) : 0 }); },
       bnClose: () => this.setState({ seenLevel: XPS.level, seenBoss: BX ? (BX.cur < 0 ? BX.list.length : BX.cur) : 0 }),
-      bossCls: hitRecent ? 'lifeos-shake' : '', showDmg: !!hitRecent, dmgTxt: '−' + money(st.hitAmt || 0),
+      bossLocked: BLOCK, bossOpen: !BLOCK, bossUnlock: () => { if (LOx.showPaywall) LOx.showPaywall(); }, bossCls: hitRecent ? 'lifeos-shake' : '', showDmg: !!hitRecent, dmgTxt: '−' + money(st.hitAmt || 0),
       bossChip: bossB ? 'Boss ' + (BX.cur + 1) + ' / ' + BX.list.length : 'Kill list terminée', bossReward: bossB ? 'Récompense +' + fmtN(bossB.xp) + ' XP' : '',
       bossKicker: bossB ? 'Ton adversaire' : 'Tous vaincus', bxName: bossB ? bossB.name : 'Légende de l\'argent', bossGoal: bossB ? bossGoalTxt(bossB) : 'Tu as battu les ' + (BX ? BX.list.length : 9) + ' Boss.',
       bossAlive: !!bossB, bossHp: bossB ? money(BX.hp) + ' / ' + money(bossB.target) : '',
