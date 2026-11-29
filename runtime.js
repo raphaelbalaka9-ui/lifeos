@@ -829,7 +829,28 @@
   }
 
   /* ---------- Filet de sécurité : jamais d'écran vide ---------- */
-  function Screen(p) { return h(screenComp(p.name), { theme: p.theme, lang: p.lang, rev: p.rev }); }
+  /* Version gratuite : Accueil (Boss 0 + kill list), Check-in et Paramètres. Tout le reste demande Premium (essai, paiement ou code). */
+  var FREE_SCREENS = { Main: 1, CheckIn: 1, Parametres: 1 };
+  function screenLocked(name) { return PAYWALL_ACTIVE && !FREE_SCREENS[name] && !planInfo().premium; }
+  function LockScreen(p) {
+    var r = R.useState(0), force = r[1];
+    R.useEffect(function () { var B = window.LifeOS && window.LifeOS.billing; if (B && B.refresh) B.refresh().then(function (v) { if (v && v.active) force(function (n) { return n + 1; }); }); }, []);
+    var dark = p.theme === 'sombre';
+    var ink = dark ? '#f2f2f3' : '#0d0e10', mut = dark ? '#8e9096' : '#5c6067', card = dark ? '#151517' : '#ffffff';
+    var btn = { border: 0, borderRadius: 999, padding: '12px 20px', font: 'inherit', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: ink, color: dark ? '#0b0b0c' : '#fff', textAlign: 'center', textDecoration: 'none' };
+    var ghost = Object.assign({}, btn, { background: 'transparent', color: ink, border: '1px solid ' + mut });
+    var T = store.get('trial') || {}, canTrial = !T.start;
+    if (!screenLocked(p.name)) return h(screenComp(p.name), { theme: p.theme, lang: p.lang, rev: p.rev });
+    return h('div', { style: { minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '24px 16px 120px', fontFamily: "'Manrope', system-ui, sans-serif", color: ink } },
+      h('div', { style: { maxWidth: 440, width: '100%', background: card, borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: dark ? 'none' : '0 1px 3px rgba(0,0,0,.08)' } },
+        h('div', { style: { fontSize: 34 } }, '🔒'),
+        h('div', { style: { fontSize: 22, fontWeight: 800, fontFamily: "'Urbanist', 'Manrope', sans-serif" } }, out('Cette partie est Premium')),
+        h('div', { style: { fontSize: 14, color: mut, lineHeight: 1.5 } }, out(canTrial ? 'Débloque tout LifeOS : les 9 Boss d\'argent, Planning, Focus, Sport, Habitudes, Classement et Stats business. Essaie 7 jours gratuits, sans carte.' : 'Ton essai est terminé. Passe Premium pour continuer. Ta progression est gardée, rien n\'est perdu.')),
+        h('button', { type: 'button', style: btn, onClick: function () { window.LifeOS.showPaywall(); } }, out(canTrial ? 'Commencer mes 7 jours gratuits' : 'Passer Premium · 4,99 €/mois')),
+        h('a', { href: 'Parametres.dc.html', style: ghost }, out('J\'ai un code ou j\'ai déjà payé')),
+        h('a', { href: 'Ecran.dc.html', style: { color: mut, fontSize: 13, fontWeight: 700, textAlign: 'center' } }, out('Retour à l\'accueil'))));
+  }
+  function Screen(p) { return h(LockScreen, { name: p.name, theme: p.theme, lang: p.lang, rev: p.rev }); }
   class Boundary extends R.Component {
     constructor(p) { super(p); this.state = { err: null }; }
     static getDerivedStateFromError(err) { return { err: err }; }
@@ -1636,7 +1657,7 @@
     return { has: true, canTrial: false, start: T.start, choice: T.choice, day: day, daysLeft: Math.max(0, 7 - day + 1), ended: day > 7, active: PAYWALL_ACTIVE, locked: PAYWALL_ACTIVE && day > 7 && T.plan !== 'premium' };
   }
   function Paywall(p) {
-    var y1 = R.useState(false), yearly = y1[0], setYearly = y1[1];
+    var y1 = R.useState(false), yearly = y1[0] && !!BILLING.year, setYearly = y1[1];
     var dark = p.theme === 'sombre';
     var C = dark ? { bg: '#0b0b0c', card: '#151517', ink: '#f2f2f3', mut: '#8e9096', soft: 'rgba(255,255,255,.07)', strong: '#f2f2f3', strongInk: '#0b0b0c', inv: '#f2f2f3', invInk: '#0b0b0c' }
                  : { bg: '#edeef0', card: '#ffffff', ink: '#0d0e10', mut: '#5c6067', soft: '#f3f4f6', strong: '#0d0e10', strongInk: '#ffffff', inv: '#0d0e10', invInk: '#f4f4f5' };
@@ -1653,7 +1674,7 @@
     var c3 = R.useState(null), codeRes = c3[0], setCodeRes = c3[1];
     var c4 = R.useState(false), codeBusy = c4[0], setCodeBusy = c4[1];
     var PLn = planInfo(), pct = PLn.discount ? Number(PLn.discount.pct) || 0 : 0;
-    var basePrice = yearly ? 49 : 5, netPrice = Math.round(basePrice * (100 - pct)) / 100;
+    var basePrice = yearly ? 49 : 4.99, netPrice = Math.round(basePrice * (100 - pct)) / 100;
     var euro = function (v) { return (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)) + ' €'; };
     function redeem() { if (codeBusy) return; setCodeBusy(true); setCodeRes(null); window.LifeOS.codes.redeem(codeIn).then(function (r) { setCodeBusy(false); setCodeRes({ ok: true, msg: r.msg }); setCodeIn(''); }, function (e) { setCodeBusy(false); setCodeRes({ ok: false, msg: '❌ ' + ((e && e.message) || 'Code refusé.') }); }); }
     var seg = function (on, label, click) { return h('button', { type: 'button', className: 'lifeos-press', 'aria-pressed': on ? 'true' : 'false', onClick: click, style: { border: 0, borderRadius: 999, padding: '7px 14px', minHeight: 34, font: 'inherit', fontSize: 12.5, fontWeight: on ? 800 : 700, cursor: 'pointer', background: on ? C.invInk : 'transparent', color: on ? C.inv : C.invInk, opacity: on ? 1 : 0.7 } }, out(label)); };
@@ -1670,12 +1691,12 @@
         h('section', { 'aria-label': 'Premium', style: { borderRadius: 30, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, background: C.inv, color: C.invInk } },
           h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
             h('span', { style: { fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, background: 'rgba(127,127,127,.25)' } }, 'Premium'),
-            h('div', { role: 'group', 'aria-label': out('Facturation'), style: { display: 'inline-flex', padding: 3, borderRadius: 999, background: 'rgba(127,127,127,.22)' } }, seg(!yearly, 'Mois', function () { setYearly(false); }), seg(yearly, 'Année', function () { setYearly(true); }))),
+            h('div', { role: 'group', 'aria-label': out('Facturation'), style: { display: BILLING.year ? 'inline-flex' : 'none', padding: 3, borderRadius: 999, background: 'rgba(127,127,127,.22)' } }, seg(!yearly, 'Mois', function () { setYearly(false); }), seg(yearly, 'Année', function () { setYearly(true); }))),
           h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 5 } },
             pct ? h('span', { style: { fontFamily: D, fontSize: 22, fontWeight: 600, opacity: 0.55, textDecoration: 'line-through', marginRight: 4 } }, euro(basePrice)) : null,
             h('span', { style: { fontFamily: D, fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 } }, euro(netPrice)),
             h('span', { style: { fontFamily: D, fontSize: 20, fontWeight: 600, opacity: 0.7 } }, yearly ? out('/an') : out('/mois'))),
-          h('span', { style: { fontSize: 12.5, fontWeight: 700, opacity: 0.7 } }, pct ? '🎟️ ' + out('Code') + ' ' + PLn.discount.code + ' : -' + pct + ' % ' + out('(appliqué au paiement)') : yearly ? out('Soit 4,08 € par mois · 2 mois offerts') : out('Passe à l\'année : 2 mois offerts')),
+          h('span', { style: { fontSize: 12.5, fontWeight: 700, opacity: 0.7 } }, pct ? '🎟️ ' + out('Code') + ' ' + PLn.discount.code + ' : -' + pct + ' % ' + out('(appliqué au paiement)') : yearly ? out('Soit 4,08 € par mois · 2 mois offerts') : BILLING.year ? out('Passe à l\'année : 2 mois offerts') : out('Sans engagement')),
           h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px 12px' } },
             feats.map(function (f) { return h('li', { key: f, style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 } }, h('span', { 'aria-hidden': 'true', style: { flex: 'none', width: 18, height: 18, borderRadius: 6, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 900, background: C.invInk, color: C.inv } }, '✓'), out(f)); }))),
         h('section', { 'aria-label': out('Comment marche l\'essai'), style: { borderRadius: 26, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, background: C.card } },
