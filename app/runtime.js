@@ -953,7 +953,8 @@
         if (!u || !u.email) return Promise.reject(new Error('Crée d\'abord ton compte (Paramètres → Compte et sauvegarde), avec l\'e-mail que tu utiliseras pour payer.'));
         if (!window.confirm(out('Important : sur la page de paiement, utilise exactement cet e-mail :') + '\n\n' + u.email + '\n\n' + out('C\'est lui qui active ton Premium. Avec un autre e-mail, LifeOS ne retrouvera pas ton paiement.'))) return Promise.reject(new Error(out('Paiement annulé.')));
         var DC = store.get('discount'), url = link + (link.indexOf('?') < 0 ? '?' : '&') + 'customer_email=' + encodeURIComponent(u.email) + (DC && DC.code ? '&discount_code=' + encodeURIComponent(DC.code) : '');
-        var w = window.open(url, '_blank', 'noopener'); if (!w) location.href = url;
+        /* Sans « noopener » : window.open renvoie alors bien l'onglet (avec noopener il renvoie toujours null, et l'app était remplacée en plus). */
+        var w = window.open(url, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = url;
         return Promise.resolve(true);
       },
       refresh: function () {
