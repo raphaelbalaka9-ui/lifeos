@@ -832,23 +832,46 @@
   /* Version gratuite : Accueil (Boss 0 + kill list), Check-in et Paramètres. Tout le reste demande Premium (essai, paiement ou code). */
   var FREE_SCREENS = { Main: 1, CheckIn: 1, Parametres: 1 };
   function screenLocked(name) { return PAYWALL_ACTIVE && !FREE_SCREENS[name] && !planInfo().premium; }
+  var LOCK_INFO = {
+    Planning: ['Planning', 'Le Planning cale tes sessions business entre tes cours.'],
+    Productivity: ['Focus', 'Le Focus lance des sessions de 25 min sans distraction, et chacune te rapporte de l\'XP.'],
+    Objectifs: ['Objectifs', 'Objectifs te montre la route des 9 Boss d\'argent et tes objectifs à long terme.'],
+    Sport: ['Sport', 'Sport suit tes séances, tes records et ton rang, de Bois à Olympien.'],
+    Habitudes: ['Habitudes', 'Habitudes coche tes routines du jour et fait grandir ta série.'],
+    Classement: ['Classement', 'Le Classement te compare à tes amis, semaine après semaine.'],
+    Developpement: ['Bilan', 'Le Bilan garde l\'historique de tes semaines et de ton business.']
+  };
   function LockScreen(p) {
     var r = R.useState(0), force = r[1];
+    var s1 = R.useState(null), status = s1[0], setStatus = s1[1];
     R.useEffect(function () { var B = window.LifeOS && window.LifeOS.billing; if (B && B.refresh) B.refresh().then(function (v) { if (v && v.active) force(function (n) { return n + 1; }); }); }, []);
-    var dark = p.theme === 'sombre';
-    var ink = dark ? '#f2f2f3' : '#0d0e10', mut = dark ? '#8e9096' : '#5c6067', card = dark ? '#151517' : '#ffffff';
-    var btn = { border: 0, borderRadius: 999, padding: '12px 20px', font: 'inherit', fontWeight: 800, fontSize: 14, cursor: 'pointer', background: ink, color: dark ? '#0b0b0c' : '#fff', textAlign: 'center', textDecoration: 'none' };
-    var ghost = Object.assign({}, btn, { background: 'transparent', color: ink, border: '1px solid ' + mut });
-    var T = store.get('trial') || {}, canTrial = !T.start;
     if (!screenLocked(p.name)) return h(screenComp(p.name), { theme: p.theme, lang: p.lang, rev: p.rev });
-    return h('div', { style: { minHeight: '70vh', display: 'grid', placeItems: 'center', padding: '24px 16px 120px', fontFamily: "'Manrope', system-ui, sans-serif", color: ink } },
-      h('div', { style: { maxWidth: 440, width: '100%', background: card, borderRadius: 24, padding: 24, display: 'flex', flexDirection: 'column', gap: 14, boxShadow: dark ? 'none' : '0 1px 3px rgba(0,0,0,.08)' } },
-        h('div', { style: { fontSize: 34 } }, '🔒'),
-        h('div', { style: { fontSize: 22, fontWeight: 800, fontFamily: "'Urbanist', 'Manrope', sans-serif" } }, out('Cette partie est Premium')),
-        h('div', { style: { fontSize: 14, color: mut, lineHeight: 1.5 } }, out(canTrial ? 'Débloque tout LifeOS : les 9 Boss d\'argent, Planning, Focus, Sport, Habitudes, Classement et Stats business. Essaie 7 jours gratuits, sans carte.' : 'Ton essai est terminé. Passe Premium pour continuer. Ta progression est gardée, rien n\'est perdu.')),
-        h('button', { type: 'button', style: btn, onClick: function () { window.LifeOS.showPaywall(); } }, out(canTrial ? 'Commencer mes 7 jours gratuits' : 'Passer Premium · 4,99 €/mois')),
-        h('a', { href: 'Parametres.dc.html', style: ghost }, out('J\'ai un code ou j\'ai déjà payé')),
-        h('a', { href: 'Ecran.dc.html', style: { color: mut, fontSize: 13, fontWeight: 700, textAlign: 'center' } }, out('Retour à l\'accueil'))));
+    pwStyle();
+    var dark = p.theme === 'sombre';
+    var T = store.get('trial') || {}, canTrial = !T.start, canPay = window.LifeOS.billing.ready();
+    var info = LOCK_INFO[p.name] || [p.name, 'Cette partie fait partie de Premium.'];
+    var price = pwEuro(4.99) + out('/mois');
+    function startTrial() { store.set('trial', { start: isoDay(new Date()), choice: 'trial' }); store.set('paywallSeen', true); try { window.LifeOS.push.trial(); } catch (e) {} force(function (n) { return n + 1; }); }
+    function pay() { if (!pwCheckout(false, setStatus)) { window.__lifeosPwStep = 'email'; window.LifeOS.showPaywall(''); } }
+    var payBtn = function (cls) { return h('button', { type: 'button', className: cls + ' pr', onClick: pay }, pwIco('card', 20), out('Payer maintenant') + ' · ' + price); };
+    return h('div', { className: 'pw-lock ' + (dark ? 'pw-dk' : 'pw-lt') },
+      h('div', { className: 'pw-top' }, h('p', null, out(info[0])), pwThemeBtn(dark)),
+      h('section', { className: 'pw-lkcard' },
+        h('div', { className: 'pw-ghost', 'aria-hidden': 'true' }, h('i'), h('i', { style: { width: '82%' } }), h('i', { style: { width: '64%' } })),
+        h('span', { className: 'pw-padlock', 'aria-hidden': 'true' }, pwIco('lock', 26, 2.2)),
+        h('h1', null, out('Cette partie est Premium')),
+        h('p', { style: { fontSize: 15, lineHeight: 1.45, color: 'var(--mut)' } }, out(info[1]) + ' ' + (canTrial ? out('Essaie-le 7 jours, avec tout le reste de Premium.') : out('Ton essai est terminé : passe Premium pour le retrouver. Ta progression est gardée.')))),
+      h('section', { 'aria-label': out('Débloquer'), className: 'pw-hero' },
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, padding: '0 4px 6px', flexWrap: 'wrap' } },
+          h('span', { className: 'pw-price', style: { fontSize: 32 } }, pwEuro(4.99)),
+          h('span', { className: 'pw-per', style: { fontSize: 14 } }, canTrial ? out('/mois après 7 jours gratuits') : out('/mois'))),
+        canTrial ? h('button', { type: 'button', className: 'pw-btn pr', onClick: startTrial }, out('Commencer mes 7 jours gratuits'))
+          : canPay ? payBtn('pw-btn') : h('button', { type: 'button', className: 'pw-btn', disabled: true }, out('Paiement bientôt disponible')),
+        canTrial && canPay ? payBtn('pw-btn2') : null,
+        h('p', { className: 'pw-reas', style: { paddingTop: 2 } }, canTrial ? out('Sans carte bancaire pour l\'essai · annulable quand tu veux') : out('Paiement via Polar · annulable quand tu veux')),
+        status ? h('p', { role: 'status', className: 'pw-stat rv ' + (status.ok ? 'ok' : 'err') }, status.msg) : null),
+      h('button', { type: 'button', className: 'pw-free pr', onClick: function () { window.LifeOS.showPaywall(''); } }, out('Voir tout ce que débloque Premium'), pwIco('right', 16, 2.2)),
+      h('a', { href: 'Parametres.dc.html', className: 'pw-lnk', style: { color: 'var(--mut)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' } }, out('J\'ai un code ou j\'ai déjà payé')));
   }
   function Screen(p) { return h(LockScreen, { name: p.name, theme: p.theme, lang: p.lang, rev: p.rev }); }
   class Boundary extends R.Component {
@@ -1682,12 +1705,134 @@
     var d0 = new Date(T.start + 'T12:00:00'), day = Math.floor((Date.now() - d0.getTime()) / 864e5) + 1;
     return { has: true, canTrial: false, start: T.start, choice: T.choice, day: day, daysLeft: Math.max(0, 7 - day + 1), ended: day > 7, active: PAYWALL_ACTIVE, locked: PAYWALL_ACTIVE && day > 7 && T.plan !== 'premium' };
   }
+  /* ---------- Écran Premium (paywall) : styles, icônes, compte + paiement ---------- */
+  var PW_CSS = [
+    '.pw-lt{--bg:#edeef0;--card:#fff;--ink:#0b0b0c;--mut:#5d5f66;--line:#dcdde1;--soft:#f3f4f5;--hero:#0b0b0c;--hi:#fff;--hm:#b9bbc1;--hl:rgba(255,255,255,.16);--scrim:#c9cace;--ok:#0f7a4f;--err:#c62828;--hok:#4ade80;--herr:#ff9b9b}',
+    '.pw-dk{--bg:#0b0b0c;--card:#17171a;--ink:#f4f4f5;--mut:#a3a5ab;--line:#2c2c31;--soft:#202024;--hero:#fff;--hi:#0b0b0c;--hm:#5d5f66;--hl:rgba(11,11,12,.07);--scrim:#000;--ok:#4ade80;--err:#ff8a8a;--hok:#0f7a4f;--herr:#c62828}',
+    '.pw{background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;min-height:100vh;box-sizing:border-box;display:flex;justify-content:center;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}',
+    '.pw *,.pw-lock *{box-sizing:border-box}.pw h1,.pw h2,.pw p,.pw-lock h1,.pw-lock p{margin:0}',
+    '.pw-dlg{width:100%;max-width:480px;display:flex;flex-direction:column;gap:14px;animation:lifeos-sheet .3s cubic-bezier(.23,1,.32,1)}',
+    '.pw-grab{width:40px;height:5px;border-radius:3px;background:var(--line);align-self:center}',
+    '.pw-top{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+    '.pw-ib{width:44px;height:44px;flex:none;border-radius:999px;border:0;padding:0;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}',
+    '.pw-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;background:var(--card);font-size:13px;font-weight:700;white-space:nowrap;min-width:0;overflow:hidden}',
+    '.pw-head{padding:8px 6px 4px;display:flex;flex-direction:column;gap:10px}',
+    '.pw-h1{font-family:Urbanist,Manrope,sans-serif;font-weight:800;font-size:36px;line-height:1.02;letter-spacing:-.02em}',
+    '.pw-hook{font-size:15px;line-height:1.45;color:var(--mut)}',
+    '.pw-cols,.pw-col{display:flex;flex-direction:column;gap:14px}',
+    '.pw-hero{background:var(--hero);color:var(--hi);border-radius:30px;padding:22px 18px 18px;display:flex;flex-direction:column;gap:16px}',
+    '.pw-seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:999px;background:var(--hl)}',
+    '.pw-seg button{height:40px;border-radius:999px;border:0;background:transparent;color:var(--hi);font:700 14px Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}',
+    '.pw-seg button[aria-pressed="true"]{background:var(--hi);color:var(--hero)}.pw-seg small{font-size:11px;font-weight:600;opacity:.75}',
+    '.pw-old{font-size:15px;color:var(--hm);text-decoration:line-through}',
+    '.pw-price{font-family:Urbanist,Manrope,sans-serif;font-weight:800;font-size:46px;letter-spacing:-.03em;line-height:1}',
+    '.pw-per{font-size:15px;font-weight:600;color:var(--hm)}.pw-note{font-size:14px;line-height:1.4;color:var(--hm)}',
+    '.pw-pill{align-self:flex-start;padding:5px 10px;border-radius:999px;background:var(--hl);font-size:12px;font-weight:700}',
+    '.pw-btn{width:100%;height:58px;padding:0 16px;border-radius:999px;border:0;background:var(--hi);color:var(--hero);font:800 17px Urbanist,Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}',
+    '.pw-btn2{width:100%;height:54px;padding:0 16px;border-radius:999px;border:1.5px solid var(--hi);background:transparent;color:var(--hi);font:700 16px Urbanist,Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}',
+    '.pw-btn[disabled],.pw-btn2[disabled]{opacity:.55;cursor:default}',
+    '.pw-lnk{height:44px;border:0;background:transparent;color:var(--hm);font:600 14px Manrope,sans-serif;padding:0 8px}',
+    '.pw-lnks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}',
+    '.pw-in{width:100%;height:52px;border-radius:16px;border:1.5px solid var(--hm);background:transparent;color:var(--hi);font:500 16px Manrope,sans-serif;padding:0 16px}',
+    '.pw-in.code{letter-spacing:.3em;font-weight:700;text-align:center}',
+    '.pw-lbl{font-size:13px;font-weight:600}.pw-small{font-size:13px;line-height:1.45;color:var(--hm)}.pw-b{font-size:15px;font-weight:700}',
+    '.pw-reas{font-size:12.5px;line-height:1.4;color:var(--hm);text-align:center}',
+    '.pw-stat{font-size:13px;line-height:1.4;font-weight:600;text-align:center;padding:10px 12px;border-radius:14px;background:var(--hl)}',
+    '.pw-stat.ok{color:var(--hok)}.pw-stat.err{color:var(--herr)}.pw-herr{font-size:13px;font-weight:600;color:var(--herr)}',
+    '.pw-code{background:var(--card);border-radius:26px;padding:4px}',
+    '.pw-code>button{width:100%;height:54px;border:0;background:transparent;color:var(--ink);display:flex;align-items:center;gap:10px;padding:0 16px;font:700 15px Manrope,sans-serif}',
+    '.pw-chev{margin-left:auto;transition:transform 200ms cubic-bezier(.23,1,.32,1)}.pw-chev.up{transform:rotate(180deg)}',
+    '.pw-codebox{display:flex;flex-direction:column;gap:8px;padding:2px 12px 14px}.pw-row{display:flex;gap:8px}',
+    '.pw-cin{flex:1;min-width:0;height:48px;border-radius:999px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font:600 16px Manrope,sans-serif;padding:0 16px;text-transform:uppercase}',
+    '.pw-val{height:48px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--card);font:700 15px Urbanist,Manrope,sans-serif}',
+    '.pw-cmsg{font-size:13px;font-weight:700;padding:0 6px}.pw-cmsg.ok{color:var(--ok)}.pw-cmsg.err{color:var(--err)}',
+    '.pw-card{background:var(--card);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:14px}',
+    '.pw-h2{font-family:Urbanist,Manrope,sans-serif;font-weight:800;font-size:21px}',
+    '.pw-perks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}',
+    '.pw-perks li{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.3;font-weight:600}',
+    '.pw-dot{flex:none;width:20px;height:20px;border-radius:999px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center}',
+    '.pw-tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.pw-tl li{display:flex;gap:14px}',
+    '.pw-rail{display:flex;flex-direction:column;align-items:center}',
+    '.pw-d{width:42px;height:42px;flex:none;border-radius:999px;background:var(--soft);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font:800 15px Urbanist,Manrope,sans-serif}',
+    '.pw-d.on{background:var(--ink);color:var(--card);border-color:var(--ink)}',
+    '.pw-ln{width:2px;flex:1;min-height:14px;background:var(--line)}.pw-tx{padding:8px 0 18px}.pw-tl li:last-child .pw-tx{padding-bottom:0}',
+    '.pw-tx b{display:block;font-weight:700;font-size:15px}.pw-tx span{display:block;font-size:13.5px;line-height:1.4;color:var(--mut)}',
+    '.pw-free{width:100%;height:52px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:700 15px Manrope,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}',
+    '.pw-free.pc{display:none}',
+    '.pr{transition:transform 160ms cubic-bezier(.23,1,.32,1);cursor:pointer;-webkit-tap-highlight-color:transparent}.pr:active{transform:scale(.97)}',
+    '@media (hover:hover) and (pointer:fine){.pr:hover{opacity:.9}}',
+    '.rv{animation:pw-rv 220ms cubic-bezier(.23,1,.32,1)}@keyframes pw-rv{from{opacity:0;transform:translateY(-6px)}}@keyframes pw-fd{from{opacity:0}}',
+    '@media (prefers-reduced-motion:reduce){.pr{transition:none}.pr:active{transform:none}.rv{animation:pw-fd 160ms ease}.pw-dlg{animation:pw-fd .2s ease}.pw-chev{transition:none}}',
+    '.pw input::placeholder,.pw-lock input::placeholder{color:inherit;opacity:.5}',
+    '.pw button:focus-visible,.pw input:focus-visible,.pw-lock button:focus-visible{outline:2px solid currentColor;outline-offset:2px}',
+    /* PC : fenêtre de dialogue de 1000 px, titre en haut, 2 colonnes */
+    '@media (min-width:761px){',
+    '.pw{background:var(--scrim);padding:32px}.pw-dlg{max-width:1000px;margin:auto;background:var(--bg);border-radius:32px;padding:32px 36px 36px;gap:22px;box-shadow:0 30px 80px rgba(0,0,0,.25)}',
+    '.pw-grab{display:none}.pw .pw-top{justify-content:flex-start}.pw-chip{order:0;margin-right:auto}.pw-top .pw-theme{order:1}.pw-top .pw-x{order:2}',
+    '.pw-head{padding:0;margin-top:-6px}.pw-h1{font-size:44px}.pw-hook{font-size:16px}',
+    '.pw-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.pw-col{gap:12px}',
+    '.pw-hero{padding:24px 22px 20px}.pw-price{font-size:48px}.pw-btn,.pw-btn2{height:56px;font-size:16px}.pw-h2{font-size:20px}.pw-card{padding:20px 22px}',
+    '.pw-free.mob{display:none}.pw-free.pc{display:flex}',
+    '.pw-tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pw-tl li{flex-direction:column;gap:8px}.pw-ln{display:none}.pw-tx,.pw-tl li:last-child .pw-tx{padding:0}.pw-d{width:40px;height:40px}.pw-tx b{font-size:14px}.pw-tx span{font-size:13px}',
+    '}',
+    /* Écran 🔒 */
+    '.pw-lock{color:var(--ink);font-family:Manrope,system-ui,sans-serif;max-width:440px;margin:0 auto;padding:16px 16px calc(120px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}',
+    '.pw-lock .pw-top p{font-family:Urbanist,Manrope,sans-serif;font-weight:800;font-size:26px}',
+    '.pw-lkcard{background:var(--card);border-radius:30px;padding:22px 20px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}',
+    '.pw-ghost{width:100%;display:flex;flex-direction:column;gap:8px;opacity:.55;filter:blur(2px)}.pw-ghost i{display:block;height:44px;border-radius:14px;background:var(--soft)}',
+    '.pw-padlock{margin-top:-96px;width:64px;height:64px;border-radius:999px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px var(--card);position:relative}',
+    '.pw-lock h1{font-family:Urbanist,Manrope,sans-serif;font-weight:800;font-size:28px;line-height:1.05;letter-spacing:-.02em;margin-top:10px}',
+    '.pw-lock .pw-hero{gap:10px;padding:20px 18px 16px}',
+    '@media (max-width:760px){.pw-lock .pw-top{padding-right:62px}}'
+  ].join('\n');
+  function pwStyle() {
+    if (document.getElementById('lifeos-pw-css')) return;
+    var s = document.createElement('style'); s.id = 'lifeos-pw-css'; s.textContent = PW_CSS; document.head.appendChild(s);
+  }
+  var PW_ICONS = {
+    card: [['rect', { x: 2, y: 5, width: 20, height: 14, rx: 3 }], ['path', { d: 'M2 10h20M6 15h4' }]],
+    trophy: [['path', { d: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3' }]],
+    swords: [['path', { d: 'M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2' }]],
+    spark: [['path', { d: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z' }]],
+    close: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
+    ticket: [['path', { d: 'M3 9V7h18v2a3 3 0 0 0 0 6v2H3v-2a3 3 0 0 0 0-6z' }], ['path', { d: 'M14 7v10', strokeDasharray: '2 2' }]],
+    chev: [['path', { d: 'm6 9 6 6 6-6' }]],
+    check: [['path', { d: 'm5 12 5 5 9-10' }]],
+    lock: [['rect', { x: 4, y: 11, width: 16, height: 10, rx: 3 }], ['path', { d: 'M8 11V7a4 4 0 0 1 8 0v4' }]],
+    right: [['path', { d: 'm9 6 6 6-6 6' }]]
+  };
+  function pwIco(name, size, sw, cls) {
+    return h.apply(null, ['svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: sw || 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true', className: cls || undefined }]
+      .concat(PW_ICONS[name].map(function (x, i) { return h(x[0], Object.assign({ key: i }, x[1])); })));
+  }
+  function pwThemeBtn(dark) {
+    return h('button', { type: 'button', className: 'pw-ib pw-theme pr', 'aria-label': dark ? out('Passer en clair') : out('Passer en sombre'), title: dark ? out('Passer en clair') : out('Passer en sombre'),
+      onClick: function () { if (window.__lifeosSetTheme) window.__lifeosSetTheme(dark ? 'clair' : 'sombre'); } },
+      dark ? h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': 'true' }, h('circle', { cx: 12, cy: 12, r: 4 }), h('path', { d: 'M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' }))
+        : h('svg', { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' }, h('path', { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z' })));
+  }
+  function pwEuro(v) { return (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)) + ' €'; }
+  function pwErr(e) {
+    var m = String((e && e.message) || e || '');
+    if (/rate|seconds|too many/i.test(m)) return out('Trop d\'essais d\'un coup. Attends une minute puis réessaie.');
+    if (/expired|invalid|token/i.test(m)) return out('Code incorrect ou expiré. Vérifie-le ou demande un nouveau code.');
+    if (/indisponible|fetch|network/i.test(m)) return out('Connexion impossible pour le moment. Vérifie ton internet.');
+    return m || out('Ça n\'a pas marché. Réessaie.');
+  }
+  /* Ouvre la page de paiement Polar. Sans compte connecté, renvoie false (il faut d'abord l'étape e-mail). */
+  function pwCheckout(yearly, setStatus) {
+    var C = window.LifeOS.cloud, u = C && C.user && C.user();
+    if (!u || !u.email) return false;
+    setStatus(null);
+    window.LifeOS.billing.checkout(yearly).then(function () { setStatus({ ok: true, msg: out('Page de paiement ouverte. Reviens ici après : ton Premium s\'active tout seul.') }); },
+      function (e) { setStatus({ ok: false, msg: (e && e.message) || out('Paiement impossible pour le moment.') }); });
+    return true;
+  }
+
   function Paywall(p) {
+    pwStyle();
     var y1 = R.useState(false), yearly = y1[0] && !!BILLING.year, setYearly = y1[1];
     var dark = p.theme === 'sombre';
-    var C = dark ? { bg: '#0b0b0c', card: '#151517', ink: '#f2f2f3', mut: '#8e9096', soft: 'rgba(255,255,255,.07)', strong: '#f2f2f3', strongInk: '#0b0b0c', inv: '#f2f2f3', invInk: '#0b0b0c' }
-                 : { bg: '#edeef0', card: '#ffffff', ink: '#0d0e10', mut: '#5c6067', soft: '#f3f4f6', strong: '#0d0e10', strongInk: '#ffffff', inv: '#0d0e10', invInk: '#f4f4f5' };
-    var D = "'Urbanist', 'Manrope', system-ui, sans-serif";
     function go(choice) {
       var T = store.get('trial') || {};
       if (choice === 'trial' && !T.start) { store.set('trial', { start: isoDay(new Date()), choice: 'trial' }); window.LifeOS.push.trial(); }
@@ -1699,49 +1844,141 @@
     var c2 = R.useState(''), codeIn = c2[0], setCodeIn = c2[1];
     var c3 = R.useState(null), codeRes = c3[0], setCodeRes = c3[1];
     var c4 = R.useState(false), codeBusy = c4[0], setCodeBusy = c4[1];
+    var s1 = R.useState(null), status = s1[0], setStatus = s1[1];
+    /* Étape compte dans la carte noire : null | 'email' | 'code' | 'choose' */
+    var a1 = R.useState(function () { var s = window.__lifeosPwStep || null; window.__lifeosPwStep = null; return s; }), acct = a1[0], setAcct = a1[1];
+    var a2 = R.useState(''), email = a2[0], setEmail = a2[1];
+    var a3 = R.useState(''), otp = a3[0], setOtp = a3[1];
+    var a4 = R.useState(''), acctErr = a4[0], setAcctErr = a4[1];
+    var a5 = R.useState(false), busy = a5[0], setBusy = a5[1];
+    var a6 = R.useState(''), acctInfo = a6[0], setAcctInfo = a6[1];
     var PLn = planInfo(), pct = PLn.discount ? Number(PLn.discount.pct) || 0 : 0;
+    var gift = !!PLn.giftUntil || PLn.paid, trial = !used && !gift;
+    var canPay = !gift && window.LifeOS.billing.ready();
     var basePrice = yearly ? 49 : 4.99, netPrice = Math.round(basePrice * (100 - pct)) / 100;
-    var euro = function (v) { return (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)) + ' €'; };
-    function redeem() { if (codeBusy) return; setCodeBusy(true); setCodeRes(null); window.LifeOS.codes.redeem(codeIn).then(function (r) { setCodeBusy(false); setCodeRes({ ok: true, msg: r.msg }); setCodeIn(''); }, function (e) { setCodeBusy(false); setCodeRes({ ok: false, msg: '❌ ' + ((e && e.message) || 'Code refusé.') }); }); }
-    var seg = function (on, label, click) { return h('button', { type: 'button', className: 'lifeos-press', 'aria-pressed': on ? 'true' : 'false', onClick: click, style: { border: 0, borderRadius: 999, padding: '7px 14px', minHeight: 34, font: 'inherit', fontSize: 12.5, fontWeight: on ? 800 : 700, cursor: 'pointer', background: on ? C.invInk : 'transparent', color: on ? C.inv : C.invInk, opacity: on ? 1 : 0.7 } }, out(label)); };
-    var feats = ['Les 9 Boss d\'argent', 'Joker et mode pause', 'Notifications du soir', 'Planning, Focus, Sport', 'Classement et trophées', 'Succès et coffres', 'Stats business', 'Boss en équipe'];
-    var steps = [['J1', 'Aujourd\'hui', 'Tout reste débloqué', true], ['J5', 'Rappel', 'Une notification avant la fin', false], ['J7', 'Tu choisis', 'Premium, ou gratuit : niveaux, kill list et check-in', false]];
-    var kicker = p.why === 'boss0' ? '🏆 ' + out('Boss 0 vaincu') : p.why === 'hit2' ? '⚔️ ' + out('Ton Boss encaisse les coups') : out('Premium');
-    var lead = p.why === 'boss0' ? out('Ton premier euro est encaissé. Pour attaquer le Boss suivant, passe Premium.') : p.why === 'hit2' ? out('Tu as vu ce que ça fait. Pour continuer le combat, passe Premium.') : '';
-    return h('div', { style: { minHeight: '100vh', boxSizing: 'border-box', background: C.bg, color: C.ink, fontFamily: "'Manrope', system-ui, sans-serif", display: 'flex', justifyContent: 'center', padding: 'calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom))' } },
-      h('div', { style: { width: '100%', maxWidth: 480, display: 'flex', flexDirection: 'column', gap: 16, minHeight: 'calc(100vh - 60px)', animation: 'lifeos-sheet .3s cubic-bezier(.23,1,.32,1)' } },
-        h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
-          h('span', { style: { fontSize: 12, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase', color: C.mut } }, kicker),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, h('span', { style: { fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, background: C.card } }, out('Bêta · sans carte')), themeBtn(C, dark))),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-          h('h1', { style: { margin: 0, fontFamily: D, fontSize: 34, fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.08 } }, out('Essaie Premium'), h('br'), out('7 jours gratuits')),
-          h('p', { style: { margin: 0, fontSize: 14, fontWeight: 600, color: C.mut, lineHeight: 1.45 } }, (lead ? lead + ' ' : '') + (PLn.giftUntil ? out('🎉 Ton Premium est offert jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '.' : used ? out('Premium :') + ' ' + euro(netPrice) + ' ' + (yearly ? out('par an') : out('par mois')) + ', ' + out('annulable quand tu veux.') : out('Sans carte bancaire. Ensuite') + ' ' + euro(netPrice) + ' ' + (yearly ? out('par an') : out('par mois')) + ', ' + out('annulable quand tu veux.')))),
-        h('section', { 'aria-label': 'Premium', style: { borderRadius: 30, padding: 20, display: 'flex', flexDirection: 'column', gap: 12, background: C.inv, color: C.invInk } },
-          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
-            h('span', { style: { fontSize: 12, fontWeight: 800, padding: '6px 12px', borderRadius: 999, background: 'rgba(127,127,127,.25)' } }, 'Premium'),
-            h('div', { role: 'group', 'aria-label': out('Facturation'), style: { display: BILLING.year ? 'inline-flex' : 'none', padding: 3, borderRadius: 999, background: 'rgba(127,127,127,.22)' } }, seg(!yearly, 'Mois', function () { setYearly(false); }), seg(yearly, 'Année', function () { setYearly(true); }))),
-          h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 5 } },
-            pct ? h('span', { style: { fontFamily: D, fontSize: 22, fontWeight: 600, opacity: 0.55, textDecoration: 'line-through', marginRight: 4 } }, euro(basePrice)) : null,
-            h('span', { style: { fontFamily: D, fontSize: 44, fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1 } }, euro(netPrice)),
-            h('span', { style: { fontFamily: D, fontSize: 20, fontWeight: 600, opacity: 0.7 } }, yearly ? out('/an') : out('/mois'))),
-          h('span', { style: { fontSize: 12.5, fontWeight: 700, opacity: 0.7 } }, pct ? '🎟️ ' + out('Code') + ' ' + PLn.discount.code + ' : -' + pct + ' % ' + out('(appliqué au paiement)') : yearly ? out('Soit 4,08 € par mois · 2 mois offerts') : BILLING.year ? out('Passe à l\'année : 2 mois offerts') : out('Sans engagement')),
-          h('ul', { style: { listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px 12px' } },
-            feats.map(function (f) { return h('li', { key: f, style: { display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: 12.5, fontWeight: 700, lineHeight: 1.35 } }, h('span', { 'aria-hidden': 'true', style: { flex: 'none', width: 18, height: 18, borderRadius: 6, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 900, background: C.invInk, color: C.inv } }, '✓'), out(f)); }))),
-        h('section', { 'aria-label': out('Comment marche l\'essai'), style: { borderRadius: 26, padding: 16, display: 'flex', flexDirection: 'column', gap: 12, background: C.card } },
-          steps.map(function (s) { return h('div', { key: s[0], style: { display: 'flex', gap: 12, alignItems: 'center' } },
-            h('span', { 'aria-hidden': 'true', style: { flex: 'none', width: 34, height: 34, borderRadius: 12, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, background: s[3] ? C.strong : C.soft, color: s[3] ? C.strongInk : C.ink } }, s[0]),
-            h('span', { style: { display: 'flex', flexDirection: 'column', gap: 1 } }, h('b', { style: { fontSize: 14, fontWeight: 800 } }, out(s[1])), h('span', { style: { fontSize: 12.5, fontWeight: 600, color: C.mut } }, out(s[2])))); })),
-        h('div', { style: { marginTop: 'auto', display: 'flex', flexDirection: 'column', position: 'sticky', bottom: 0, paddingTop: 12, paddingBottom: 4, background: 'linear-gradient(to bottom, transparent, ' + C.bg + ' 30%)' } },
-          h('button', { type: 'button', className: 'lifeos-press', onClick: function () { go(planInfo().giftUntil ? 'gift' : 'trial'); }, style: { minHeight: 56, border: 0, borderRadius: 999, background: C.strong, color: C.strongInk, font: 'inherit', fontSize: 16, fontWeight: 800, cursor: 'pointer' } }, PLn.giftUntil ? out('C\'est parti avec Premium') : used ? out('Mon essai Premium est déjà utilisé') : out('Commencer mes 7 jours gratuits'))),
-        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-          !PLn.paid && window.LifeOS.billing.ready() ? h('button', { type: 'button', onClick: function () { setCodeRes(null); window.LifeOS.billing.checkout(yearly).then(function () { setCodeRes({ ok: true, msg: out('Page de paiement ouverte. Reviens ici après : ton Premium s\'active tout seul.') }); }, function (e) { setCodeRes({ ok: false, msg: '⚠️ ' + e.message }); setCodeOpen(true); }); }, style: { border: 0, background: 'transparent', color: C.ink, font: 'inherit', fontSize: 13.5, fontWeight: 800, padding: 6, cursor: 'pointer', minHeight: 36, textDecoration: 'underline' } }, out('S\'abonner maintenant') + ' · ' + euro(netPrice) + (yearly ? out('/an') : out('/mois'))) : null,
-          codeOpen ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
-            h('div', { style: { display: 'flex', gap: 8 } },
-              h('input', { type: 'text', value: codeIn, maxLength: 40, placeholder: out('Ex. POTES30'), 'aria-label': out('Ton code'), autoComplete: 'off', onChange: function (e) { setCodeIn(String(e.target.value || '').toUpperCase()); setCodeRes(null); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); redeem(); } }, style: { flex: 1, minWidth: 0, boxSizing: 'border-box', border: 0, background: C.card, color: C.ink, borderRadius: 999, padding: '12px 18px', font: 'inherit', fontSize: 16, fontWeight: 700, letterSpacing: '.04em', minHeight: 48 } }),
-              h('button', { type: 'button', className: 'lifeos-press', onClick: redeem, style: { border: 0, borderRadius: 999, padding: '0 18px', minHeight: 48, background: C.card, color: C.ink, font: 'inherit', fontSize: 14, fontWeight: 800, cursor: 'pointer' } }, codeBusy ? '…' : out('Valider'))),
-            codeRes ? h('span', { style: { fontSize: 12.5, fontWeight: 800, textAlign: 'center', color: codeRes.ok ? (dark ? '#5fae7b' : '#1f8a4c') : (dark ? '#ff8a8a' : '#b42318') } }, codeRes.msg) : null)
-          : h('button', { type: 'button', onClick: function () { setCodeOpen(true); }, style: { border: 0, background: 'transparent', color: C.ink, font: 'inherit', fontSize: 13, fontWeight: 800, padding: 6, cursor: 'pointer', minHeight: 36 } }, '🎟️ ' + out('J\'ai un code')),
-          h('button', { type: 'button', onClick: function () { go('free'); }, style: { border: 0, background: 'transparent', color: C.mut, font: 'inherit', fontSize: 13, fontWeight: 700, padding: 8, cursor: 'pointer', minHeight: 40 } }, PLn.giftUntil ? out('Continuer') : out('Continuer avec la version gratuite')))));
+    var per = yearly ? out('/an') : out('/mois'), priceTxt = pwEuro(netPrice) + per;
+    var monthly = pwEuro(Math.round(netPrice / 12 * 100) / 100);
+    var giftCode = ((store.get('codesUsed') || []).filter(function (c) { return c.kind === 'premium_days'; }).pop() || {}).code;
+    var Cloud = window.LifeOS.cloud;
+
+    function pay() { setStatus(null); if (!pwCheckout(yearly, setStatus)) { setAcct('email'); setAcctErr(''); setAcctInfo(''); } }
+    function sendCode() {
+      var m = email.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { setAcctErr(out('Vérifie ton e-mail, il manque quelque chose.')); return; }
+      if (busy) return; setBusy(true); setAcctErr(''); setAcctInfo('');
+      Cloud.sendCode(m).then(function () { setBusy(false); setEmail(m); setOtp(''); setAcct('code'); }, function (e) { setBusy(false); setAcctErr(pwErr(e)); });
+    }
+    function verify() {
+      if (!/^\d{6,8}$/.test(otp)) { setAcctErr(out('Le code fait 6 chiffres.')); return; }
+      if (busy) return; setBusy(true); setAcctErr('');
+      Cloud.verify(email, otp).then(function () {
+        setBusy(false);
+        if (Cloud.state.status === 'choose') { setAcct('choose'); return; }
+        setAcct(null); pwCheckout(yearly, setStatus);
+      }, function (e) { setBusy(false); setAcctErr(pwErr(e)); });
+    }
+    function keepLocal() { if (busy) return; setBusy(true); Promise.resolve(Cloud.keepLocal()).then(function () { setBusy(false); setAcct(null); pwCheckout(yearly, setStatus); }, function (e) { setBusy(false); setAcctErr(pwErr(e)); }); }
+    function redeem() { if (codeBusy) return; setCodeBusy(true); setCodeRes(null); window.LifeOS.codes.redeem(codeIn).then(function (r) { setCodeBusy(false); setCodeRes({ ok: true, msg: r.msg }); setCodeIn(''); }, function (e) { setCodeBusy(false); setCodeRes({ ok: false, msg: (e && e.message) || out('Code refusé.') }); }); }
+
+    var chip = p.why === 'boss0' ? ['trophy', out('Boss 0 vaincu')] : p.why === 'hit2' ? ['swords', out('Ton Boss encaisse les coups')] : ['spark', 'Premium'];
+    var hook = p.why === 'boss0' ? out('Le Démarrage est tombé à ton premier euro. Le Boss 1 t\'attend : avec Premium, tu affrontes les 9.')
+      : p.why === 'hit2' ? out('Tu encaisses déjà et ton Boss perd des PV. Premium te donne tout pour garder le rythme.')
+      : out('Tout LifeOS pour faire avancer ton business sans sacrifier tes études.');
+    var title = gift ? (PLn.paid ? out('Tu es Premium') : out('Premium t\'est offert')) : trial ? out('Essaie Premium, 7 jours gratuits') : out('Passe à Premium');
+    var note = gift ? (PLn.paid ? out('Merci pour ton soutien. Tout est débloqué.') : out('Ton code active Premium jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '. ' + out('Rien à payer.'))
+      : trial ? out('Gratuit 7 jours, puis') + ' ' + priceTxt + '.' + (yearly ? ' ' + out('Soit') + ' ' + monthly + out('/mois') + '.' : '')
+      : yearly ? out('Soit') + ' ' + monthly + out('/mois') + ', ' + out('2 mois offerts.') : out('Sans engagement, tu gardes tout ton historique.');
+    var reassure = gift ? out('Tu peux revenir à la version gratuite quand tu veux') : trial ? out('Sans carte bancaire pour l\'essai · annulable quand tu veux') : out('Paiement via Polar · annulable quand tu veux');
+    var perks = ['Les 9 Boss d\'argent', 'Joker et mode pause', 'Notifications du soir', 'Planning', 'Focus', 'Sport', 'Classement et trophées', 'Succès et coffres', 'Stats business', 'Boss en équipe'];
+    var steps = [['J1', 'Tout est débloqué', 'Les 9 Boss, Planning, Focus, Sport, classement…'], ['J5', 'Une notification de rappel', 'Tu sais exactement quand l\'essai se termine.'], ['J7', 'Tu choisis', 'Premium, ou la version gratuite : niveaux, kill list, check-in.']];
+    var freeLabel = gift ? out('Continuer') : out('Continuer avec la version gratuite');
+
+    var acctBox = acct === 'email' ? h('div', { key: 'ae', className: 'rv', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('p', { className: 'pw-b' }, out('Dernière étape : ton e-mail')),
+        h('p', { className: 'pw-small' }, out('C\'est lui qui active Premium sur ton compte LifeOS. Pas de mot de passe : on t\'envoie un code à 6 chiffres.')),
+        h('label', { htmlFor: 'pw-email', className: 'pw-lbl' }, out('Ton e-mail')),
+        h('input', { id: 'pw-email', className: 'pw-in', type: 'email', inputMode: 'email', autoComplete: 'email', placeholder: 'toi@exemple.com', value: email, autoFocus: true,
+          onChange: function (e) { setEmail(e.target.value); setAcctErr(''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } } }),
+        acctErr ? h('p', { role: 'alert', className: 'pw-herr' }, acctErr) : null,
+        h('button', { type: 'button', className: 'pw-btn pr', disabled: busy, onClick: sendCode }, busy ? out('Envoi…') : out('Recevoir mon code')),
+        h('button', { type: 'button', className: 'pw-lnk pr', onClick: function () { setAcct(null); setAcctErr(''); } }, out('Retour')))
+      : acct === 'code' ? h('div', { key: 'ac', className: 'rv', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('p', { className: 'pw-b' }, out('Entre ton code')),
+        h('p', { className: 'pw-small' }, out('On l\'a envoyé à') + ' ' + email + '. ' + out('Regarde aussi dans les spams.')),
+        h('label', { htmlFor: 'pw-otp', className: 'pw-lbl' }, out('Code reçu par e-mail')),
+        h('input', { id: 'pw-otp', className: 'pw-in code', type: 'text', inputMode: 'numeric', autoComplete: 'one-time-code', maxLength: 8, placeholder: '000000', value: otp, autoFocus: true,
+          onChange: function (e) { setOtp(String(e.target.value || '').replace(/\D/g, '')); setAcctErr(''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); verify(); } } }),
+        acctErr ? h('p', { role: 'alert', className: 'pw-herr' }, acctErr) : acctInfo ? h('p', { role: 'status', className: 'pw-small' }, acctInfo) : null,
+        h('button', { type: 'button', className: 'pw-btn pr', disabled: busy || otp.length < 6, onClick: verify }, pwIco('card', 20), busy ? out('Vérification…') : out('Créer mon compte et payer')),
+        h('div', { className: 'pw-lnks' },
+          h('button', { type: 'button', className: 'pw-lnk pr', onClick: function () { if (busy) return; setBusy(true); setAcctErr(''); Cloud.sendCode(email).then(function () { setBusy(false); setAcctInfo(out('Nouveau code envoyé.')); }, function (e) { setBusy(false); setAcctErr(pwErr(e)); }); } }, out('Renvoyer un code')),
+          h('button', { type: 'button', className: 'pw-lnk pr', onClick: function () { setAcct('email'); setOtp(''); setAcctErr(''); setAcctInfo(''); } }, out('Changer d\'e-mail'))))
+      : acct === 'choose' ? h('div', { key: 'ah', className: 'rv', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+        h('p', { className: 'pw-b' }, out('Ce compte a déjà une sauvegarde')),
+        h('p', { className: 'pw-small' }, out('Tu t\'es déjà connecté avec cet e-mail sur un autre appareil. Quelles données garder ?')),
+        acctErr ? h('p', { role: 'alert', className: 'pw-herr' }, acctErr) : null,
+        h('button', { type: 'button', className: 'pw-btn pr', disabled: busy, onClick: keepLocal }, out('Garder cet appareil et payer')),
+        h('button', { type: 'button', className: 'pw-btn2 pr', disabled: busy, onClick: function () { Cloud.keepRemote(); } }, out('Récupérer ma sauvegarde')),
+        h('p', { className: 'pw-small', style: { textAlign: 'center' } }, out('Avec ta sauvegarde, l\'app se recharge. Rouvre ensuite Premium depuis Paramètres pour payer.')))
+      : null;
+
+    var planBtns = h('div', { key: 'pb', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+      gift ? h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { go('gift'); } }, out('C\'est parti avec Premium'))
+        : trial ? h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { go('trial'); } }, out('Commencer mes 7 jours gratuits'))
+        : canPay ? h('button', { type: 'button', className: 'pw-btn pr', onClick: pay }, pwIco('card', 20), out('Payer maintenant') + ' · ' + priceTxt)
+        : h('button', { type: 'button', className: 'pw-btn', disabled: true }, out('Paiement bientôt disponible')),
+      trial && canPay ? h('button', { type: 'button', className: 'pw-btn2 pr', onClick: pay }, pwIco('card', 20), out('Payer maintenant') + ' · ' + priceTxt) : null);
+
+    var hero = h('section', { 'aria-label': out('Prix et paiement'), className: 'pw-hero' },
+      BILLING.year && !gift ? h('div', { role: 'group', 'aria-label': out('Choisir la formule'), className: 'pw-seg' },
+        h('button', { type: 'button', className: 'pr', 'aria-pressed': yearly ? 'false' : 'true', onClick: function () { setYearly(false); } }, out('Mois'), h('small', null, pwEuro(4.99))),
+        h('button', { type: 'button', className: 'pr', 'aria-pressed': yearly ? 'true' : 'false', onClick: function () { setYearly(true); } }, out('Année'), h('small', null, out('2 mois offerts')))) : null,
+      h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+        (pct && !gift) || (gift && !PLn.paid) ? h('span', { className: 'pw-old' }, pwEuro(basePrice) + per) : null,
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } }, h('span', { className: 'pw-price' }, gift ? '0 €' : pwEuro(netPrice)), gift ? null : h('span', { className: 'pw-per' }, per)),
+        pct && !gift ? h('span', { className: 'pw-pill' }, out('Code') + ' ' + PLn.discount.code + ' : -' + pct + ' %')
+          : gift && !PLn.paid && giftCode ? h('span', { className: 'pw-pill' }, out('Code') + ' ' + giftCode + ' : ' + out('Premium offert')) : null,
+        h('p', { className: 'pw-note' }, note)),
+      acct ? acctBox : planBtns,
+      acct ? null : h('p', { className: 'pw-reas' }, reassure),
+      status ? h('p', { role: 'status', className: 'pw-stat rv ' + (status.ok ? 'ok' : 'err') }, status.msg) : null);
+
+    var codeCard = gift ? null : h('section', { className: 'pw-code' },
+      h('button', { type: 'button', className: 'pr', 'aria-expanded': codeOpen ? 'true' : 'false', onClick: function () { setCodeOpen(!codeOpen); } },
+        pwIco('ticket', 20), out('J\'ai un code'), pwIco('chev', 18, 2, 'pw-chev' + (codeOpen ? ' up' : ''))),
+      codeOpen ? h('div', { className: 'pw-codebox rv' },
+        h('div', { className: 'pw-row' },
+          h('input', { className: 'pw-cin', type: 'text', value: codeIn, maxLength: 40, placeholder: out('Ex. BOSS20'), 'aria-label': out('Ton code'), autoComplete: 'off', autoCapitalize: 'characters',
+            onChange: function (e) { setCodeIn(String(e.target.value || '').toUpperCase()); setCodeRes(null); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); redeem(); } } }),
+          h('button', { type: 'button', className: 'pw-val pr', onClick: redeem }, codeBusy ? '…' : out('Valider'))),
+        codeRes ? h('p', { role: 'status', className: 'pw-cmsg rv ' + (codeRes.ok ? 'ok' : 'err') }, codeRes.msg) : null) : null);
+
+    var freeBtn = function (cls) { return h('button', { type: 'button', className: 'pw-free pr ' + cls, onClick: function () { go(gift ? 'gift' : 'free'); } }, freeLabel); };
+
+    return h('div', { className: 'pw ' + (dark ? 'pw-dk' : 'pw-lt') },
+      h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pw-title', className: 'pw-dlg' },
+        h('div', { 'aria-hidden': 'true', className: 'pw-grab' }),
+        h('div', { className: 'pw-top' },
+          pwThemeBtn(dark),
+          h('span', { className: 'pw-chip' }, pwIco(chip[0], 16), chip[1]),
+          h('button', { type: 'button', className: 'pw-ib pw-x pr', 'aria-label': gift ? out('Fermer') : out('Fermer et continuer avec la version gratuite'), onClick: function () { go(gift ? 'gift' : 'free'); } }, pwIco('close', 18, 2.2))),
+        h('div', { className: 'pw-head' },
+          h('h1', { id: 'pw-title', className: 'pw-h1' }, title),
+          h('p', { className: 'pw-hook' }, hook)),
+        h('div', { className: 'pw-cols' },
+          h('div', { className: 'pw-col' }, hero, codeCard, freeBtn('pc')),
+          h('div', { className: 'pw-col' },
+            h('section', { className: 'pw-card' },
+              h('h2', { className: 'pw-h2' }, out('Ce que débloque Premium')),
+              h('ul', { className: 'pw-perks' }, perks.map(function (f) { return h('li', { key: f }, h('span', { className: 'pw-dot', 'aria-hidden': 'true' }, pwIco('check', 12, 3.2)), out(f)); }))),
+            trial ? h('section', { className: 'pw-card' },
+              h('h2', { className: 'pw-h2' }, out('Comment marche l\'essai')),
+              h('ol', { className: 'pw-tl' }, steps.map(function (s, i) {
+                return h('li', { key: s[0] },
+                  h('div', { className: 'pw-rail' }, h('span', { className: 'pw-d' + (i === 0 ? ' on' : '') }, s[0]), i < 2 ? h('span', { className: 'pw-ln', 'aria-hidden': 'true' }) : null),
+                  h('div', { className: 'pw-tx' }, h('b', null, out(s[1])), h('span', null, out(s[2]))));
+              }))) : null)),
+        freeBtn('mob')));
   }
 
   function App() {
