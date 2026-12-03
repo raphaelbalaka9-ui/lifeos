@@ -90,6 +90,21 @@ body{margin:0}
           </div>
         </section>
 
+        <section aria-label="Installer l'appli" style="{{s.card}} flex: 1 1 340px">
+          <h2 style="{{s.h2}}">Installer l'appli</h2>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{instTxt}}</span>
+          <sc-if value="{{instCan}}" hint-placeholder-val="{{ true }}"><button type="button" class="lifeos-press" onClick="{{instGo}}" style="{{s.btn}} align-self: flex-start">📲 Installer LifeOS</button></sc-if>
+          <sc-if value="{{instHasSteps}}" hint-placeholder-val="{{ false }}">
+            <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; font-weight: 600; line-height: 1.45">
+              <sc-for list="{{instSteps}}" as="x" hint-placeholder-count="3"><li>{{x.txt}}</li></sc-for>
+            </ol>
+            <button type="button" class="lifeos-press" onClick="{{instCopy}}" style="{{s.btnGhost}} align-self: flex-start">
+              <sc-if value="{{instCopied}}" hint-placeholder-val="{{ false }}"><span class="lifeos-swap">✓ Lien copié</span></sc-if>
+              <sc-if value="{{instNotCopied}}" hint-placeholder-val="{{ true }}"><span class="lifeos-swap">🔗 Copier le lien de l'appli</span></sc-if>
+            </button>
+          </sc-if>
+        </section>
+
         <section aria-label="Rappel du soir" style="{{s.card}} flex: 1 1 340px">
           <h2 style="{{s.h2}}">Rappel du soir</h2>
           <div style="{{s.fld}}"><span style="{{s.flbl}}">Heure de ton check-in</span>
@@ -126,7 +141,7 @@ body{margin:0}
           <div style="{{s.fld}}"><span style="{{s.flbl}}">Ton prénom</span><input type="text" value="{{name}}" onChange="{{onName}}" maxlength="30" placeholder="ex. Alex" aria-label="Ton prénom" style="{{s.inpBox}} max-width: 320px"></div>
           <div style="{{s.fld}}"><span style="{{s.flbl}}">Devise</span>
               <div role="group" aria-label="Devise" style="{{s.seg}}">
-                <sc-for list="{{currencies}}" as="o" hint-placeholder-count="2"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
+                <sc-for list="{{currencies}}" as="o" hint-placeholder-count="7"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" style="{{o.style}}">{{o.label}}</button></sc-for>
               </div>
             <span style="font-size: 12.5px; color: {{t.mut}}">{{rateTxt}}</span>
           </div>
@@ -413,6 +428,17 @@ class Component extends DCLogic {
       redeem: () => { if (st.codeBusy || !LO.codes) return; this.setState({ codeBusy: true, codeMsg: '' }); LO.codes.redeem(st.codeIn).then((r) => this.setState({ codeBusy: false, codeOk: true, codeMsg: r.msg, codeIn: '' }), (e) => this.setState({ codeBusy: false, codeOk: false, codeMsg: '❌ ' + ((e && e.message) || 'Code refusé.') })); },
       hasCodeMsg: !!st.codeMsg, codeMsg: st.codeMsg || '', codeColor: st.codeOk ? (dark ? '#5fae7b' : '#1f8a4c') : (dark ? '#ff8a8a' : '#b42318'),
       hasPlan: !!(PL.has || PL.giftUntil || PL.discount || PL.freeRide), planTxt: PL.freeRide && !PL.has && !PL.giftUntil && !PL.paid ? (LO.xp && LO.xp.launch && LO.xp.launch().has ? '🎁 Tout est ouvert gratuitement jusqu\'à ton premier euro' : '🎁 Tout est ouvert gratuitement pour commencer') : PL.giftUntil ? '⭐ Premium offert jusqu\'au ' + PL.giftUntil.split('-').reverse().join('/') : PL.discount && !PL.has ? '🎟️ Réduction de ' + PL.discount.pct + ' % sur le Premium (code ' + PL.discount.code + ')' : PL.has ? (PL.ended ? '⭐ Essai Premium terminé · gratuit : niveaux, kill list et check-in' : '⭐ Essai Premium : ' + PL.daysLeft + (PL.daysLeft > 1 ? ' jours restants' : ' jour restant')) : '',
+      ...((() => {
+        const IN = LO.install, IS = IN ? IN.state() : 'installed', lk = IN ? IN.link() : '';
+        return {
+          instTxt: IS === 'installed' ? '✅ LifeOS est installé sur cet appareil.' : IS === 'prompt' ? 'Ajoute LifeOS à ton écran d\'accueil : une icône, en plein écran, comme une vraie appli.' : 'Ajoute LifeOS à ton écran d\'accueil en suivant ces étapes :',
+          instCan: IS === 'prompt',
+          instHasSteps: IS === 'manual', instSteps: IS === 'manual' ? IN.steps().map((txt) => ({ txt })) : [],
+          instGo: () => { IN.prompt().then(() => this.setState({ instTick: Date.now() })); },
+          instCopied: !!st.instCopied, instNotCopied: !st.instCopied,
+          instCopy: () => { const done = () => { this.setState({ instCopied: true }); clearTimeout(this._instT); this._instT = setTimeout(() => this.setState({ instCopied: false }), 2000); }; try { navigator.clipboard.writeText(lk).then(done, () => window.prompt('Copie ce lien :', lk)); } catch (e) { window.prompt('Copie ce lien :', lk); } }
+        };
+      })()),
       remHours: [18, 19, 20, 21, 22, 23].map((x) => opt(x + ' h', remH === x, () => this.setState({ remHour: x }))),
       remTxt: RM ? 'Rappel ajouté le ' + RM.at.split('-').reverse().join('/') + ' à ' + RM.hour + ' h. Tu peux le refaire si tu changes d\'heure (supprime l\'ancien dans ton agenda).' : 'Pas encore de rappel. Sans rappel, on oublie vite son check-in.',
       remBtn: RM ? 'Ajouter à nouveau à mon agenda' : '📅 Ajouter le rappel à mon agenda',
@@ -424,8 +450,15 @@ class Component extends DCLogic {
       toggleTheme: () => { this.setState({ theme: dark ? 'clair' : 'sombre', switching: true }); clearTimeout(this._sw); this._sw = setTimeout(() => this.setState({ switching: false, theme: null }), 2200); },
       langs: [opt('Français', S.lang !== 'en', () => LO.set({ lang: 'fr' })), opt('English', S.lang === 'en', () => LO.set({ lang: 'en' }))],
       themes: [opt('Clair', tm === 'clair', setTheme('clair')), opt('Sombre', tm === 'sombre', setTheme('sombre')), opt('Comme Windows', tm === 'auto', setTheme('auto'))],
-      currencies: [opt('Euro', S.currency !== 'Rs', () => LO.set({ currency: '€' })), opt('Roupie', S.currency === 'Rs', () => LO.set({ currency: 'Rs' }))],
-      rateTxt: 'Conversion automatique · 1 euro = ' + (Number(S.rate) || 52.44).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' roupies' + (S.rateDate ? ' (taux du ' + S.rateDate.split('-').reverse().join('/') + ')' : '') + '. Le taux se met à jour tout seul quand tu es connecté.',
+      ...((() => {
+        /* pas de symbole € dans ces textes : l'affichage le convertirait dans la devise choisie */
+        const CL = LO.currencies ? LO.currencies() : [{ sym: '€', label: 'Euro', rate: 1 }], CC = LO.currency ? LO.currency() : CL[0];
+        const plural = { MUR: 'roupies', USD: 'dollars US', GBP: 'livres sterling', JPY: 'yens', CHF: 'francs suisses', XOF: 'francs CFA' };
+        return {
+          currencies: CL.map((c) => opt(c.label, CC.sym === c.sym, () => LO.set({ currency: c.sym }))),
+          rateTxt: CC.sym === '€' ? 'Tous tes montants sont en euros. Choisis une autre devise : tout est converti automatiquement, rien n\'est perdu.' : 'Conversion automatique · 1 euro = ' + Number(CC.rate).toLocaleString('fr-FR', { maximumFractionDigits: CC.rate < 10 ? 4 : 2 }) + ' ' + (plural[CC.code] || CC.label) + (S.rateDate && S.rates ? ' (taux du ' + S.rateDate.split('-').reverse().join('/') + ')' : '') + '. Tous tes montants sont convertis, et le taux se met à jour tout seul quand tu es connecté.'
+        };
+      })()),
       name: S.name || '', onName: (e) => LO.set({ name: e.target.value }),
       paliers: pal.map((p, i) => ({ num: 'Palier ' + (i + 1), amount: p.amount, desc: p.desc, kind: /mois/i.test(String(p.amount || '')) ? 'par mois' : 'au total' })),
       noPaliers: pal.length === 0,

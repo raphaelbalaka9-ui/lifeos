@@ -317,7 +317,8 @@ class Component extends DCLogic {
     };
   }
   fmt(n, dec) { return Number(n || 0).toLocaleString('fr-FR', { maximumFractionDigits: dec || 0, minimumFractionDigits: dec || 0 }); }
-  cur() { return (this.lo().settings || {}).currency === 'Rs' ? 'Rs' : '€'; }
+  curInfo() { const LO = this.lo(); return LO.currency ? LO.currency() : { sym: '€', step: 1, max: 100000, quick: [0, 10, 50] }; }
+  cur() { return this.curInfo().sym; }
   money(v) { return this.fmt(v) + ' ' + this.cur(); }
   lastRec(C, tdy) { const ks = Object.keys(C || {}).filter((k) => k < tdy).sort(); return ks.length ? C[ks[ks.length - 1]] : null; }
   visP(p, tdy) { return (p.day || tdy) === tdy || !p.done; }
@@ -662,10 +663,10 @@ class Component extends DCLogic {
     });
     const newsAny = D.rep + D.rdv + D.cli > 0;
 
-    const curr = this.cur(), unitM = curr === 'Rs' ? 10 : 1;
-    const mw = this.wheel('money', unitM, 0, curr === 'Rs' ? 5000000 : 100000, 0);
+    const CUR = this.curInfo(), unitM = CUR.step;
+    const mw = this.wheel('money', unitM, 0, CUR.max, 0);
     const yMoney = yRec ? LO.toDisp(yRec.moneyEur || 0) : 0;
-    const quick = (curr === 'Rs' ? [0, 500, 1000] : [0, 10, 50]).map((v) => ({ label: v === 0 ? '0' : this.money(v), go: () => mw.set(v) }));
+    const quick = CUR.quick.map((v) => ({ label: v === 0 ? '0' : this.money(v), go: () => mw.set(v) }));
     const SRC = ['Mon projet', 'Job / missions', 'Vente', 'Autre'];
     const srcBtn = (on) => 'border: 2px solid ' + (on ? A : t.line) + '; border-radius: 999px; padding: 10px 16px; font: inherit; font-size: 14px; font-weight: 800; background: ' + (on ? t.soft : 'transparent') + '; color: ' + (on ? A : t.ink) + '; cursor: pointer; min-height: 44px;';
     const srcs = SRC.map((x) => ({ label: x, pressed: String(D.src === x), style: srcBtn(D.src === x), pick: () => { this.upd(() => ({ src: x })); this.snd('tap'); } }));
@@ -806,7 +807,7 @@ class Component extends DCLogic {
           bhDmg: eur > 0 ? '−' + this.money(Math.min(D.money, LO.toDisp ? LO.toDisp(h0) : h0)) : '',
           bhTxt: killed ? '+' + Math.round(B0.boss.xp).toLocaleString('fr-FR') + ' XP. Le Boss suivant t\'attend.' : (eur > 0 ? 'Il lui reste ' + this.money(LO.toDisp ? LO.toDisp(h1) : h1) + ' de points de vie.' : 'Il a ' + this.money(LO.toDisp ? LO.toDisp(h0) : h0) + ' de points de vie. Chaque euro gagné le frappe.') };
       })(),
-      moneyTxt: this.money(D.money), mw: mw, ticks: k === 'weight' ? tickList(D.bw, 0.1, 25, 250) : tickList(D.money, unitM, 0, curr === 'Rs' ? 5000000 : 100000), moneyQuick: quick, showMoneyY: yMoney > 0 && yMoney !== Number(D.money), moneyYTxt: 'Comme hier (' + this.money(yMoney) + ')', moneyLikeY: () => mw.set(yMoney), moneyPos: Number(D.money) > 0, moneyZeroMsg: !(Number(D.money) > 0), srcs: srcs,
+      moneyTxt: this.money(D.money), mw: mw, ticks: k === 'weight' ? tickList(D.bw, 0.1, 25, 250) : tickList(D.money, unitM, 0, CUR.max), moneyQuick: quick, showMoneyY: yMoney > 0 && yMoney !== Number(D.money), moneyYTxt: 'Comme hier (' + this.money(yMoney) + ')', moneyLikeY: () => mw.set(yMoney), moneyPos: Number(D.money) > 0, moneyZeroMsg: !(Number(D.money) > 0), srcs: srcs,
       habHint: card ? 'Swipe à droite si c\'est fait, à gauche sinon. Ou utilise les boutons.' : 'Tout est noté.',
       autoH: autoH, hasCard: !!card, hasCard2: !!card2, card2: card2 ? { n: card2.n } : { n: '' },
       cardA: !!card && cardIdx % 2 === 0, cardB: !!card && cardIdx % 2 === 1,

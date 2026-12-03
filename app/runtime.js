@@ -6,7 +6,7 @@
   var R = window.React, RD = window.ReactDOM, h = R.createElement;
   var SCREENS = window.LIFEOS_SCREENS || {};
   var HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
-  var TRANSIENT = ['switching', 'running', 'tick', 'theme', 'edit', 'msg', 'confirmReset', 'resetting', 'left', 'dur', 'copied', 'proj', 'ciDrag', 'ciFrac', 'ciSw', 'ciFly', 'ciHold', 'ciFx', 'ciBump', 'ciMic', 'ciRankUp', 'sheet', 'pickSel', 'prMsg', 'rdMsg', 'brdBusy', 'brdMsg', 'brdCopied', 'brdCode', 'brdPseudo', 'brdAt', 'plSheet', 'plTick', 'plSel', 'hbMsg', 'newTaskM', 'revOpen', 'revAmt', 'revSrc', 'hitAt', 'hitAmt'];
+  var TRANSIENT = ['switching', 'running', 'tick', 'theme', 'edit', 'msg', 'confirmReset', 'resetting', 'left', 'dur', 'copied', 'proj', 'ciDrag', 'ciFrac', 'ciSw', 'ciFly', 'ciHold', 'ciFx', 'ciBump', 'ciMic', 'ciRankUp', 'sheet', 'pickSel', 'prMsg', 'rdMsg', 'brdBusy', 'brdMsg', 'brdCopied', 'brdCode', 'brdPseudo', 'brdAt', 'plSheet', 'plTick', 'plSel', 'hbMsg', 'newTaskM', 'revOpen', 'revAmt', 'revSrc', 'hitAt', 'hitAmt', 'instOpen', 'instCopied', 'instTick', 'instLeaving'];
 
   var store = {
     get: function (k) { try { var v = localStorage.getItem('lifeos:' + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
@@ -20,32 +20,65 @@
   /* ---------- Réglages (langue, prénom, devise) ---------- */
   var SETTINGS = Object.assign({ lang: 'fr', name: '', currency: '€', rate: 52.44, rateDate: '2026-11-09' }, store.get('settings') || {});
 
-  /* ---------- Devise : tout est enregistré en euros, l'affichage est converti ---------- */
-  var MONEY_RE = /(\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s?€/g;
-  function rate() { var r = Number(SETTINGS.rate); return r > 1 ? r : 52.44; }
-  function fmtNum(n, dec) { return n.toLocaleString('fr-FR', { maximumFractionDigits: dec || 0 }); }
-  function toRs(str) {
-    return str.replace(MONEY_RE, function (m, num) {
-      var v = Number(num.replace(/[ \u00a0\u202f]/g, '').replace(',', '.'));
-      return isNaN(v) ? m : fmtNum(Math.round(v * rate())) + ' Rs';
-    }).replace(/€/g, 'Rs');
+  /* ---------- Devise : tout est enregistré en euros, l'affichage est converti ----------
+     Changer de devise ne touche jamais aux données : seuls l'affichage et la saisie passent par le taux du jour.
+     def = taux de secours (1 € = …) si on n'a jamais pu joindre le serveur des taux. */
+  var CURS = {
+    '€': { code: 'EUR', label: 'Euro', dec: 2, step: 1, max: 100000, quick: [0, 10, 50], def: 1 },
+    'Rs': { code: 'MUR', label: 'Roupie', dec: 0, step: 10, max: 5000000, quick: [0, 500, 1000], def: 52.44 },
+    '$': { code: 'USD', label: 'Dollar US', dec: 2, step: 1, max: 100000, quick: [0, 10, 50], def: 1.16 },
+    '£': { code: 'GBP', label: 'Livre sterling', dec: 2, step: 1, max: 100000, quick: [0, 10, 50], def: 0.87 },
+    '¥': { code: 'JPY', label: 'Yen', dec: 0, step: 100, max: 20000000, quick: [0, 1000, 5000], def: 178 },
+    'CHF': { code: 'CHF', label: 'Franc suisse', dec: 2, step: 1, max: 100000, quick: [0, 10, 50], def: 0.93 },
+    'FCFA': { code: 'XOF', label: 'Franc CFA', dec: 0, step: 500, max: 50000000, quick: [0, 5000, 25000], def: 655.957 }
+  };
+  var CUR_ORDER = ['€', 'Rs', '$', '£', '¥', 'CHF', 'FCFA'];
+  var MONEY_RE = /(\d{1,3}(?:[   ]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s?€/g;
+  function cur() { return CURS[SETTINGS.currency] ? SETTINGS.currency : '€'; }
+  function rateOf(sym) {
+    var c = CURS[sym] || CURS['€']; if (c.code === 'EUR') return 1;
+    var r = Number((SETTINGS.rates || {})[c.code]) || (c.code === 'MUR' ? Number(SETTINGS.rate) : 0);
+    return r > 0 ? r : c.def;
   }
-  /* texte d'un palier tapé par l'utilisateur ("5 000 Rs/mois") -> enregistré en euros ("95 €/mois") */
+  function rate() { return rateOf(cur()); }
+  function fmtNum(n, dec) { return n.toLocaleString('fr-FR', { maximumFractionDigits: dec || 0 }); }
+  /* montant en euros -> montant dans la devise choisie (arrondi selon la devise) */
+  function eurTo(eur, sym) { var c = CURS[sym] || CURS['€'], v = Number(eur || 0) * rateOf(sym); return c.dec ? Math.round(v * 100) / 100 : Math.round(v); }
+  /* "100 €" dans un texte -> "116 $" (ou "5 244 Rs", "17 800 ¥"…) */
+  function toCur(str) {
+    var sym = cur(); if (sym === '€') return str;
+    return str.replace(MONEY_RE, function (m, num) {
+      var v = Number(num.replace(/[   ]/g, '').replace(',', '.'));
+      if (isNaN(v)) return m;
+      var x = eurTo(v, sym);
+      var cents = CURS[sym].dec && x < 100 && x % 1 !== 0;
+      return (cents ? x.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : fmtNum(Math.round(x))) + ' ' + sym;
+    }).replace(/€/g, function () { return sym; });
+  }
+  /* texte d'un palier tapé par l'utilisateur ("5 000 Rs/mois", "1 000 $/mois") -> enregistré en euros ("95 €/mois") */
+  var SYM_RE = /\bF ?CFA\b|\bXOF\b|\bCHF\b|\bRs\b|\broupies?\b|\bMUR\b|£|\bGBP\b|\blivres?\b|¥|\bJPY\b|\byens?\b|\$|\bUSD\b|\bdollars?\b|€|\bEUR\b|\beuros?\b/gi;
+  function symOf(tok) {
+    var k = tok.toLowerCase().replace(/\s/g, '');
+    if (/cfa|xof/.test(k)) return 'FCFA'; if (k === 'chf') return 'CHF'; if (/^(rs|roupies?|mur)$/.test(k)) return 'Rs';
+    if (/^(£|gbp|livres?)$/.test(k)) return '£'; if (/^(¥|jpy|yens?)$/.test(k)) return '¥'; if (/^(\$|usd|dollars?)$/.test(k)) return '$'; return '€';
+  }
   function amountToEur(txt) {
-    var t = String(txt || '');
-    if (!/Rs|roupie/i.test(t) && !(SETTINGS.currency === 'Rs' && !/€/.test(t))) return t;
-    var m = t.match(/\d[\d \u00a0\u202f]*(?:[.,]\d+)?/);
+    var t = String(txt || ''), found = t.match(SYM_RE), sym = found ? symOf(found[0]) : cur();
+    if (sym === '€') return t;
+    var m = t.match(/\d[\d   ]*(?:[.,]\d+)?/);
     if (!m) return t;
-    var v = Number(m[0].replace(/[ \u00a0\u202f]/g, '').replace(',', '.')) / rate();
+    var v = Number(m[0].replace(/[   ]/g, '').replace(',', '.')) / rateOf(sym);
     var eur = fmtNum(Math.round(v)) + ' €';
-    return t.replace(m[0], eur + ' ').replace(/\s*(Rs|roupies?)\b/i, '').replace(/€\s+\//, '€/').replace(/\s{2,}/g, ' ').trim();
+    return t.replace(SYM_RE, '').replace(m[0].trim(), eur + ' ').replace(/€\s+\//, '€/').replace(/\s{2,}/g, ' ').trim();
   }
   function rateRefresh() {
     var age = Date.now() - (SETTINGS.rateAt || 0);
-    if (age < 12 * 3600 * 1000 || !window.fetch) return;
+    if ((age < 12 * 3600 * 1000 && SETTINGS.rates) || !window.fetch) return;
     fetch('https://open.er-api.com/v6/latest/EUR').then(function (r) { return r.json(); }).then(function (j) {
-      var v = j && j.rates && Number(j.rates.MUR);
-      if (j && j.result === 'success' && v > 1) window.LifeOS.set({ rate: Math.round(v * 100) / 100, rateDate: isoDay(new Date()), rateAt: Date.now() });
+      if (!j || j.result !== 'success' || !j.rates) return;
+      var R = {}; CUR_ORDER.forEach(function (s) { var c = CURS[s].code, v = Number(j.rates[c]); if (c !== 'EUR' && v > 0) R[c] = Math.round(v * 10000) / 10000; });
+      if (!R.MUR) return;
+      window.LifeOS.set({ rates: R, rate: Math.round(R.MUR * 100) / 100, rateDate: isoDay(new Date()), rateAt: Date.now() });
     }).catch(function () { /* hors ligne : on garde le dernier taux connu */ });
   }
   var bump = function () {};
@@ -113,14 +146,14 @@
   }
   function out(str) {
     if (typeof str !== 'string' || !str) return str;
-    var en = SETTINGS.lang === 'en', rs = SETTINGS.currency === 'Rs';
+    var en = SETTINGS.lang === 'en', sym = cur(), rs = sym !== '€';
     if (!en && !rs) return str;
-    var key = (en ? 'e' : 'f') + (rs ? 'r' : 'e') + str;
+    var key = (en ? 'e' : 'f') + sym + rate() + '|' + str;
     if (en && userDirty) userStrings();
     if (trCache[key] != null) return trCache[key];
     var r = str;
     if (en && EN.length) r = trSafe(r);
-    if (rs) r = toRs(r);
+    if (rs) r = toCur(r);
     if (trCount++ > 4000) { trCache = {}; trCount = 0; }
     trCache[key] = r;
     return r;
@@ -992,6 +1025,50 @@
       pause: function (days) { var t = new Date(), e = new Date(); e.setDate(e.getDate() + Math.max(1, Math.min(21, Number(days) || 7)) - 1); var P = (store.get('pauses') || []).filter(function (p) { return p.to < isoDay(t); }); P.push({ from: isoDay(t), to: isoDay(e) }); store.set('pauses', P); },
       resume: function () { var t = new Date(), y = new Date(); y.setDate(y.getDate() - 1); var tdy = isoDay(t); store.set('pauses', (store.get('pauses') || []).map(function (p) { return p.from <= tdy && p.to >= tdy ? { from: p.from, to: isoDay(y) } : p; }).filter(function (p) { return p.to >= p.from; })); }
     },
+    /* Installer l'appli : bouton natif quand le navigateur le propose (Chrome, Edge, Samsung…), sinon le mode d'emploi adapté au téléphone et au navigateur */
+    install: (function () {
+      var evt = null, done = false;
+      try {
+        window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; try { window.dispatchEvent(new CustomEvent('lifeos-install')); } catch (x) {} });
+        window.addEventListener('appinstalled', function () { evt = null; done = true; store.set('installed', isoDay(new Date())); try { window.dispatchEvent(new CustomEvent('lifeos-install')); } catch (x) {} });
+      } catch (e) {}
+      function ua() { return navigator.userAgent || ''; }
+      function standalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+      function device() { var u = ua(); if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/i.test(u)) return 'android'; return 'pc'; }
+      function browser() {
+        var u = ua();
+        if (/Instagram/i.test(u)) return 'Instagram'; if (/TikTok|musical_ly|BytedanceWebview/i.test(u)) return 'TikTok'; if (/FBAN|FBAV|FB_IAB/i.test(u)) return 'Facebook'; if (/Snapchat/i.test(u)) return 'Snapchat';
+        if (/DuckDuckGo|Ddg\//i.test(u)) return 'duckduckgo'; if (/OPR|Opera|OPT\/|OPiOS/i.test(u)) return 'opera'; if (/SamsungBrowser/i.test(u)) return 'samsung';
+        if (/Firefox|FxiOS/i.test(u)) return 'firefox'; if (/Edg/i.test(u)) return 'edge'; if (/Chrome|CriOS/i.test(u)) return 'chrome'; if (/Safari/i.test(u)) return 'safari'; return 'autre';
+      }
+      function state() { if (done || standalone()) return 'installed'; return evt ? 'prompt' : 'manual'; }
+      function steps() {
+        var d = device(), b = browser(), app = /^[A-Z]/.test(b);
+        if (app) return ['Tu as ouvert LifeOS depuis l\'appli ' + b + ' : son navigateur ne peut pas installer d\'appli.', 'Touche ⋯ (en haut à droite) puis « Ouvrir dans ' + (d === 'ios' ? 'Safari' : 'le navigateur') + ' ».', 'Reviens ici dans ce navigateur et touche « Installer ».'];
+        if (d === 'ios') {
+          if (b === 'safari') return ['Touche le bouton Partager ⬆️ (carré avec une flèche, en bas de l\'écran).', 'Fais défiler et touche « Sur l\'écran d\'accueil ».', 'Touche « Ajouter » : LifeOS apparaît avec tes autres applis.'];
+          return ['Sur iPhone, le plus sûr est Safari : copie le lien ci-dessous et colle-le dans Safari.', 'Dans Safari, touche Partager ⬆️ puis « Sur l\'écran d\'accueil ».', 'Touche « Ajouter ».'];
+        }
+        if (d === 'android') {
+          if (b === 'samsung') return ['Touche le menu ☰ en bas à droite.', 'Touche « Ajouter page à » puis « Écran d\'accueil ».'];
+          if (b === 'firefox') return ['Touche le menu ⋮.', 'Touche « Installer » (ou « Ajouter à l\'écran d\'accueil »).'];
+          if (b === 'opera') return ['Touche le menu ⋮ en haut à droite.', 'Touche « Ajouter à… » puis « Écran d\'accueil ».', 'Si tu ne le vois pas : ouvre ce lien dans Chrome.'];
+          if (b === 'duckduckgo') return ['Touche le menu ⋮ en haut à droite.', 'Touche « Ajouter à l\'écran d\'accueil ».', 'Si tu ne le vois pas : ouvre ce lien dans Chrome.'];
+          return ['Touche le menu ⋮ en haut à droite.', 'Touche « Installer l\'application » (ou « Ajouter à l\'écran d\'accueil »).'];
+        }
+        if (b === 'chrome' || b === 'edge') return ['Clique sur l\'icône d\'installation à droite de la barre d\'adresse (un écran avec une flèche).', 'Ou : menu ⋮ → « Caster, enregistrer et partager » → « Installer la page en tant qu\'application ».'];
+        if (b === 'safari') return ['Dans la barre de menus : Fichier → « Ajouter au Dock ».'];
+        return ['Ton navigateur ne sait pas installer d\'appli sur ordinateur.', 'Ouvre ce lien dans Chrome ou Edge, puis clique sur l\'icône d\'installation à droite de la barre d\'adresse.'];
+      }
+      function prompt() {
+        if (!evt) return Promise.resolve(false);
+        var e = evt; evt = null;
+        try { e.prompt(); } catch (x) { return Promise.resolve(false); }
+        return (e.userChoice || Promise.resolve({})).then(function (c) { if (c && c.outcome === 'accepted') { done = true; store.set('installed', isoDay(new Date())); return true; } return false; }, function () { return false; });
+      }
+      function link() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+      return { state: state, steps: steps, prompt: prompt, device: device, browser: browser, link: link };
+    })(),
     /* Notifications du soir (Web Push) : la PWA s'abonne, Supabase envoie la notification à l'heure du check-in */
     push: (function () {
       function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
@@ -1257,10 +1334,13 @@
       streakBefore: function (C, tdy) { var d = new Date(tdy + 'T12:00:00'); d.setDate(d.getDate() - 1); return flameAt(C || {}, isoDay(d)).n; }
     },
     rate: rate,
-    toDisp: function (eur) { return SETTINGS.currency === 'Rs' ? Math.round(Number(eur || 0) * rate()) : Number(eur || 0); },
-    fromDisp: function (v) { var n = Number(v) || 0; return SETTINGS.currency === 'Rs' ? Math.round(n / rate() * 100) / 100 : Math.round(n * 100) / 100; },
+    /* devise choisie : { sym, code, label, dec, step, max, quick, rate } ; currencies() = la liste pour Paramètres */
+    currency: function () { var s = cur(); return Object.assign({ sym: s, rate: rateOf(s) }, CURS[s]); },
+    currencies: function () { return CUR_ORDER.map(function (s) { return Object.assign({ sym: s, rate: rateOf(s) }, CURS[s]); }); },
+    toDisp: function (eur) { return cur() === '€' ? Number(eur || 0) : eurTo(eur, cur()); },
+    fromDisp: function (v) { var n = Number(v) || 0; return Math.round(n / rate() * 100) / 100; },
     amountToEur: amountToEur,
-    amountToDisp: function (t) { return SETTINGS.currency === 'Rs' ? toRs(String(t || '')) : String(t || ''); },
+    amountToDisp: function (t) { return toCur(String(t || '')); },
     exportData: function () {
       var data = {};
       store.keys().forEach(function (k) { data[k] = localStorage.getItem(k); });
@@ -1379,7 +1459,12 @@
       ].join('') + '}',
       '@keyframes lifeos-sheet{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}',
       '@keyframes lifeos-fade{from{opacity:0}to{opacity:1}}',
-      '@media (prefers-reduced-motion: reduce){.lifeos-page,[role="dialog"]{animation:none}.lifeos-seg::before{transition:none}}'
+      /* étapes qui se déplient (bandeau d'installation) : entrée courte, décalée, sortie plus rapide que l'entrée */
+      '.lifeos-reveal>*{animation:lifeos-reveal 220ms cubic-bezier(0.23,1,0.32,1) both}.lifeos-reveal>:nth-child(2){animation-delay:40ms}.lifeos-reveal>:nth-child(3){animation-delay:75ms}.lifeos-reveal>:nth-child(4){animation-delay:105ms}',
+      '@keyframes lifeos-reveal{from{opacity:0;transform:translateY(-4px)}}',
+      '.lifeos-leave{animation:lifeos-leave 180ms cubic-bezier(0.23,1,0.32,1) forwards;pointer-events:none}@keyframes lifeos-leave{to{opacity:0;transform:scale(0.98)}}',
+      '.lifeos-swap{display:inline-block;animation:lifeos-swap 200ms ease}@keyframes lifeos-swap{from{opacity:0.5;filter:blur(2px)}}',
+      '@media (prefers-reduced-motion: reduce){.lifeos-page,[role="dialog"]{animation:none}.lifeos-seg::before{transition:none}.lifeos-reveal>*{animation:lifeos-fade 150ms ease both}.lifeos-leave{animation:lifeos-fade 150ms ease reverse forwards}.lifeos-swap{animation:lifeos-fade 150ms ease}}'
     ].join('\n');
     var el = document.createElement('style'); el.textContent = css; document.head.appendChild(el);
   })();
