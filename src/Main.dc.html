@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>LifeOS · tableau de bord</title>
+<title>LifeOS XP · tableau de bord</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -38,8 +38,8 @@ body{margin:0}
 
     <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
       <sc-if value="{{t.corners}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{s.cTL}}"></span><span aria-hidden="true" style="{{s.cBR}}"></span></sc-if>
-      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em">
-        <span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS XP" aria-label="Rafraîchir LifeOS XP" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em">
+        <span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS XP
       </div>
       <nav style="display: flex; flex-direction: column; gap: 4px">
         <a href="{{L.accueil}}" style="{{s.navOn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
@@ -164,7 +164,7 @@ body{margin:0}
           <div class="{{instCls}}" style="{{m.instBox}}">
             <div style="display: flex; align-items: center; gap: 10px">
               <span aria-hidden="true" style="font-size: 20px">📲</span>
-              <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35">Installe LifeOS sur ton {{instWhere}} : une icône comme une vraie appli, en plein écran.</span>
+              <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 700; line-height: 1.35">Installe LifeOS XP sur ton {{instWhere}} : une icône comme une vraie appli, en plein écran.</span>
               <button type="button" class="lifeos-press" onClick="{{instGo}}" aria-expanded="{{instOpenStr}}" style="{{m.remBtn}}">Installer</button>
               <button type="button" class="lifeos-press" onClick="{{hideInst}}" aria-label="Masquer" style="{{m.remX}}">✕</button>
             </div>

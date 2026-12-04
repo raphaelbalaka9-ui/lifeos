@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>LifeOS · Objectifs</title>
+<title>LifeOS XP · Objectifs</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -24,7 +24,7 @@ body{margin:0}
   <div style="position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 18px; padding: 18px 20px 40px; max-width: 1640px; margin: 0 auto; align-items: flex-start; box-sizing: border-box">
 
     <aside aria-label="Navigation" style="{{s.card}} flex: 1 1 190px; max-width: 100%; padding: 22px 12px; gap: 4px">
-      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS" aria-label="Rafraîchir LifeOS" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS</div>
+      <div data-lifeos-logo="1" role="button" tabindex="0" title="Rafraîchir LifeOS XP" aria-label="Rafraîchir LifeOS XP" style="cursor: pointer; user-select: none; display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-family: 'Urbanist', 'Manrope', system-ui, sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.01em"><span aria-hidden="true" style="{{s.mark}}">L</span>LifeOS XP</div>
       <nav style="display: flex; flex-direction: column; gap: 4px">
         <a href="{{L.accueil}}" style="{{N.accueil}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Accueil</a>
         <a href="CheckIn.dc.html" style="{{N.checkin}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg>Check-in</a>
@@ -448,7 +448,7 @@ class Component extends DCLogic {
     const goal = (b) => (b.kind === 'total' ? money(b.target) + ' gagnés au total' : money(b.target) + ' en un seul mois');
     const kills = B.list.map((b, i) => {
       const dead = !!b.killed, live = i === cur;
-      return { title: b.name + (dead ? (b.killed === 'avant' ? ' · déjà dépassé avant LifeOS' : ' · battu le ' + b.killed.split('-').reverse().join('/')) : live ? ' · en cours' : ' · verrouillé'), mark: dead ? '✓' : live ? '' : '🔒',
+      return { title: b.name + (dead ? (b.killed === 'avant' ? ' · déjà dépassé avant LifeOS XP' : ' · battu le ' + b.killed.split('-').reverse().join('/')) : live ? ' · en cours' : ' · verrouillé'), mark: dead ? '✓' : live ? '' : '🔒',
         style: 'flex: none; display: grid; place-items: center; border-radius: 50%; font-size: ' + (dead ? '13px' : '11px') + '; font-weight: 900; width: ' + (live ? 38 : 30) + 'px; height: ' + (live ? 38 : 30) + 'px; ' +
           (dead ? 'background: ' + t.strong + '; color: ' + t.strongInk + ';' : live ? 'background: radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%); box-shadow: 0 0 0 3px ' + (dark ? '#151517' : '#ffffff') + ', 0 0 0 5px ' + t.strong + ';' : 'background: ' + t.line + '; opacity: .8;') };
     });

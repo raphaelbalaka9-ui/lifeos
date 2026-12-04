@@ -1,4 +1,4 @@
-/* LifeOS — moteur d'affichage des écrans.
+/* LifeOS XP — moteur d'affichage des écrans.
    Lit les écrans conçus dans Claude Design (format .dc.html), les affiche avec React,
    gère la navigation, le thème clair/sombre global et la sauvegarde locale des données. */
 (function () {
@@ -283,44 +283,13 @@
     } catch (e) {}
     store.set('cleanV9', true);
   })();
-  /* Planning de Raphaël (semaines A/B), posé une seule fois sur son PC ou son téléphone */
-  (function () {
-    try {
-      if (store.get('planV8')) return;
-      var mine = location.protocol === 'file:' || /^rapha/i.test(String(SETTINGS.name || '').trim());
-      if (!mine) return;
-      var M = store.get('state:Main') || {};
-      if (M.week) store.set('weekBackup', M.week);
-      M.week = [
-        { d: [1], w: 'B', s: '07:45', e: '14:40', k: 'stage', l: 'Cours' },
-        { d: [1], w: 'A', s: '07:45', e: '13:40', k: 'stage', l: 'Cours' },
-        { d: [2, 3, 4], s: '07:45', e: '14:40', k: 'stage', l: 'Cours' },
-        { d: [5], s: '07:45', e: '11:45', k: 'stage', l: 'Cours' },
-        { d: [1, 3], s: '15:30', e: '16:45', k: 'sport', l: 'Sport (salle)', c: 'Sport' },
-        { d: [1, 3], s: '17:00', e: '18:00', k: 'apprendre', l: 'Révisions / devoirs', c: 'Rév.' },
-        { d: [1, 3], s: '18:15', e: '19:15', k: 'copyfy', l: 'LifeOS (Focus)', c: 'LifeOS' },
-        { d: [2, 4], s: '15:30', e: '17:00', k: 'apprendre', l: 'Révisions / devoirs', c: 'Rév.' },
-        { d: [2, 4], s: '17:15', e: '18:45', k: 'copyfy', l: 'LifeOS (Focus)', c: 'LifeOS' },
-        { d: [1, 2, 3, 4, 7], s: '21:00', e: '21:15', k: 'revue', l: 'Check-in + préparer demain', c: '✓' },
-        { d: [5], s: '13:00', e: '14:15', k: 'sport', l: 'Sport (salle)', c: 'Sport' },
-        { d: [5], s: '15:00', e: '17:30', k: 'copyfy', l: 'LifeOS, gros bloc', c: 'LifeOS' },
-        { d: [6], s: '09:00', e: '12:00', k: 'copyfy', l: 'LifeOS, gros bloc', c: 'LifeOS' },
-        { d: [6], s: '14:00', e: '15:00', k: 'apprendre', l: 'Révisions', c: 'Rév.' },
-        { d: [7], s: '10:00', e: '11:00', k: 'apprendre', l: 'Révisions', c: 'Rév.' },
-        { d: [7], s: '15:00', e: '17:00', k: 'perso', l: 'Cookies', c: 'Cookies' },
-        { d: [7], s: '17:30', e: '18:00', k: 'revue', l: 'Revue de la semaine', c: 'Revue' }
-      ];
-      store.set('state:Main', M);
-      store.set('planV8', true);
-    } catch (e) {}
-  })();
   /* Nouvelles habitudes choisies avec Claude (une seule fois) : garde l'historique et les habitudes perso */
   if (dv === 3) {
     try {
-      var cur = store.get('shared:habits') || clone(DEFAULTS.habits);
-      var keep = {}; cur.forEach(function (h) { keep[h.id] = h; });
+      var curH = store.get('shared:habits') || clone(DEFAULTS.habits);
+      var keep = {}; curH.forEach(function (h) { keep[h.id] = h; });
       var next = DEFAULTS.habits.map(function (h) { var o = clone(h); if (h.id === 'sport' && keep.sport && keep.sport.log) o.log = keep.sport.log; return o; });
-      cur.forEach(function (h) { if (['copyfy', 'sport', 'apprendre', 'planif'].indexOf(h.id) < 0 && !next.some(function (x) { return x.id === h.id; })) next.push(h); });
+      curH.forEach(function (h) { if (['copyfy', 'sport', 'apprendre', 'planif'].indexOf(h.id) < 0 && !next.some(function (x) { return x.id === h.id; })) next.push(h); });
       store.set('shared:habits', next);
       var hs = store.get('state:Habitudes'); if (hs) { hs.sel = 'copyfy'; store.set('state:Habitudes', hs); }
     } catch (e) {}
@@ -410,7 +379,7 @@
     return n;
   }
 
-  /* ---------- Menu déroulant au design de LifeOS (remplace le <select> de Windows) ---------- */
+  /* ---------- Menu déroulant au design de LifeOS XP (remplace le <select> de Windows) ---------- */
   function isDark() { return document.body.getAttribute('data-theme') === 'sombre'; }
   function txt(c) { return [].concat(c == null ? [] : c).map(function (x) { return typeof x === 'string' || typeof x === 'number' ? String(x) : ''; }).join(''); }
   function flatOpts(children, outL) {
@@ -739,7 +708,6 @@
       p('Crée ton compte gratuit pour sauvegarder tes données et les retrouver sur ton téléphone et ton PC. Pas de mot de passe : on t\'envoie un code par e-mail.'),
       h('input', { type: 'email', autoComplete: 'email', value: email, placeholder: out('ton@email.com'), 'aria-label': out('Ton adresse e-mail'), onChange: function (e) { setEmail(e.target.value); }, style: field }),
       h('button', { type: 'button', style: btn, disabled: busy || !okMail, onClick: function () { run(function () { return Cloud.sendCode(email.trim()).then(function () { setStep('code'); }); }); } }, out(busy ? 'Envoi…' : 'Recevoir mon code')),
-      p('Connexion avec Google : bientôt.', { fontSize: 12 }),
       msg ? p(msg, { color: C.bad }) : null);
   }
 
@@ -920,7 +888,7 @@
       return h('div', { style: { minHeight: '100%', display: 'grid', placeItems: 'center', padding: 24, fontFamily: "'Manrope', system-ui, sans-serif", color: ink } },
         h('div', { style: { maxWidth: 520, display: 'flex', flexDirection: 'column', gap: 14 } },
           h('div', { style: { fontSize: 22, fontWeight: 700 } }, 'Cette page a eu un souci.'),
-          h('div', { style: { fontSize: 14, color: mut } }, 'Tes données sont gardées. Recharge LifeOS ; si ça revient, envoie une capture de ce message à Claude.'),
+          h('div', { style: { fontSize: 14, color: mut } }, 'Tes données sont gardées. Recharge LifeOS XP ; si ça revient, envoie une capture de ce message à Claude.'),
           h('code', { style: { fontSize: 12, color: mut, wordBreak: 'break-word' } }, String((this.state.err && this.state.err.message) || this.state.err)),
           h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap' } },
             h('button', { type: 'button', style: btn, onClick: function () { window.location.reload(); } }, 'Recharger'),
@@ -984,7 +952,7 @@
         if (!link) return Promise.reject(new Error('Le paiement n\'est pas encore ouvert. Pendant la bêta, profite de l\'essai gratuit.'));
         var C = window.LifeOS.cloud, u = C && C.user && C.user();
         if (!u || !u.email) return Promise.reject(new Error('Crée d\'abord ton compte (Paramètres → Compte et sauvegarde), avec l\'e-mail que tu utiliseras pour payer.'));
-        if (!window.confirm(out('Important : sur la page de paiement, utilise exactement cet e-mail :') + '\n\n' + u.email + '\n\n' + out('C\'est lui qui active ton Premium. Avec un autre e-mail, LifeOS ne retrouvera pas ton paiement.'))) return Promise.reject(new Error(out('Paiement annulé.')));
+        if (!window.confirm(out('Important : sur la page de paiement, utilise exactement cet e-mail :') + '\n\n' + u.email + '\n\n' + out('C\'est lui qui active ton Premium. Avec un autre e-mail, LifeOS XP ne retrouvera pas ton paiement.'))) return Promise.reject(new Error(out('Paiement annulé.')));
         var DC = store.get('discount'), url = link + (link.indexOf('?') < 0 ? '?' : '&') + 'customer_email=' + encodeURIComponent(u.email) + (DC && DC.code ? '&discount_code=' + encodeURIComponent(DC.code) : '');
         /* Sans « noopener » : window.open renvoie alors bien l'onglet (avec noopener il renvoie toujours null, et l'app était remplacée en plus). */
         var w = window.open(url, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = url;
@@ -1044,9 +1012,9 @@
       function state() { if (done || standalone()) return 'installed'; return evt ? 'prompt' : 'manual'; }
       function steps() {
         var d = device(), b = browser(), app = /^[A-Z]/.test(b);
-        if (app) return ['Tu as ouvert LifeOS depuis l\'appli ' + b + ' : son navigateur ne peut pas installer d\'appli.', 'Touche ⋯ (en haut à droite) puis « Ouvrir dans ' + (d === 'ios' ? 'Safari' : 'le navigateur') + ' ».', 'Reviens ici dans ce navigateur et touche « Installer ».'];
+        if (app) return ['Tu as ouvert LifeOS XP depuis l\'appli ' + b + ' : son navigateur ne peut pas installer d\'appli.', 'Touche ⋯ (en haut à droite) puis « Ouvrir dans ' + (d === 'ios' ? 'Safari' : 'le navigateur') + ' ».', 'Reviens ici dans ce navigateur et touche « Installer ».'];
         if (d === 'ios') {
-          if (b === 'safari') return ['Touche le bouton Partager ⬆️ (carré avec une flèche, en bas de l\'écran).', 'Fais défiler et touche « Sur l\'écran d\'accueil ».', 'Touche « Ajouter » : LifeOS apparaît avec tes autres applis.'];
+          if (b === 'safari') return ['Touche le bouton Partager ⬆️ (carré avec une flèche, en bas de l\'écran).', 'Fais défiler et touche « Sur l\'écran d\'accueil ».', 'Touche « Ajouter » : LifeOS XP apparaît avec tes autres applis.'];
           return ['Sur iPhone, le plus sûr est Safari : copie le lien ci-dessous et colle-le dans Safari.', 'Dans Safari, touche Partager ⬆️ puis « Sur l\'écran d\'accueil ».', 'Touche « Ajouter ».'];
         }
         if (d === 'android') {
@@ -1344,7 +1312,7 @@
     exportData: function () {
       var data = {};
       store.keys().forEach(function (k) { data[k] = localStorage.getItem(k); });
-      var name = 'LifeOS-sauvegarde-' + isoDay(new Date()) + '.json';
+      var name = 'LifeOS-XP-sauvegarde-' + isoDay(new Date()) + '.json';
       var blob = new Blob([JSON.stringify({ app: 'LifeOS', format: 1, exportedAt: new Date().toISOString(), data: data }, null, 1)], { type: 'application/json' });
       var url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href = url; a.download = name; document.body.appendChild(a); a.click();
@@ -1533,7 +1501,7 @@
               h('span', { style: { width: 40, height: 40, borderRadius: 14, display: 'grid', placeItems: 'center', background: hero ? 'rgba(127,127,127,.18)' : (dark ? 'rgba(255,255,255,.08)' : '#ffffff') } }, icon(m[3])),
               h('span', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('b', { style: { fontSize: 15, fontWeight: 800 } }, out(m[1])), h('span', { style: { fontSize: 12, fontWeight: 600, color: hero ? (dark ? '#45474c' : '#a2a5aa') : C.mut } }, out(m[2]))));
           }))) : null,
-      h('div', { className: 'lifeos-tabbar', 'data-lifeos-logo': '1', role: 'button', tabIndex: 0, title: out('Rafraîchir LifeOS'), 'aria-label': out('Rafraîchir LifeOS'), style: { position: 'absolute', top: 'calc(14px + env(safe-area-inset-top))', right: 16, zIndex: 30, width: 44, height: 44, borderRadius: 14, background: C.ink, color: dark ? '#0b0b0c' : '#ffffff', placeItems: 'center', cursor: 'pointer', boxShadow: '0 6px 18px rgba(0,0,0,.25)', fontFamily: "'Urbanist', 'Manrope', system-ui, sans-serif", fontWeight: 700, fontSize: 21, userSelect: 'none' } }, h('span', null, 'L')),
+      h('div', { className: 'lifeos-tabbar', 'data-lifeos-logo': '1', role: 'button', tabIndex: 0, title: out('Rafraîchir LifeOS XP'), 'aria-label': out('Rafraîchir LifeOS XP'), style: { position: 'absolute', top: 'calc(14px + env(safe-area-inset-top))', right: 16, zIndex: 30, width: 44, height: 44, borderRadius: 14, background: C.ink, color: dark ? '#0b0b0c' : '#ffffff', placeItems: 'center', cursor: 'pointer', boxShadow: '0 6px 18px rgba(0,0,0,.25)', fontFamily: "'Urbanist', 'Manrope', system-ui, sans-serif", fontWeight: 700, fontSize: 21, userSelect: 'none' } }, h('span', null, 'L')),
       h('nav', { className: 'lifeos-tabbar', 'aria-label': out('Navigation'), style: { position: 'fixed', left: 14, right: 14, bottom: 'calc(14px + env(safe-area-inset-bottom))', zIndex: 60, padding: 7, alignItems: 'center', justifyContent: 'space-between', borderRadius: 999, background: C.bg, boxShadow: '0 14px 34px rgba(13,14,16,.18)', border: '1px solid ' + C.line, backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', fontFamily: "'Manrope', system-ui, sans-serif" } },
         tab('Main', 'Accueil'), tab('Planning', 'Planning'), tab('Productivity', 'Focus'), tab('Objectifs', 'Objectifs'), tab(null, 'Plus', 'Plus')));
   }
@@ -1560,7 +1528,7 @@
     }
     return h('aside', { className: 'lifeos-desknav', 'aria-label': out('Menu'),
       style: { '--dn-hover': C.hover, position: 'fixed', zIndex: 40, left: 20, top: 18, bottom: 18, width: 212, boxSizing: 'border-box', overflowY: 'auto', flexDirection: 'column', gap: 18, padding: '20px 14px', borderRadius: 28, background: C.bg, color: C.ink, border: '1px solid ' + C.line, fontFamily: "'Manrope', system-ui, sans-serif" } },
-      h('div', { 'data-lifeos-logo': '1', role: 'button', tabIndex: 0, title: out('Rafraîchir LifeOS'), 'aria-label': out('Rafraîchir LifeOS'), style: { display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px', cursor: 'pointer', userSelect: 'none' } },
+      h('div', { 'data-lifeos-logo': '1', role: 'button', tabIndex: 0, title: out('Rafraîchir LifeOS XP'), 'aria-label': out('Rafraîchir LifeOS XP'), style: { display: 'flex', alignItems: 'center', gap: 10, padding: '0 8px', cursor: 'pointer', userSelect: 'none' } },
         h('span', { 'aria-hidden': 'true', style: { width: 34, height: 34, borderRadius: 11, background: C.act, color: C.actInk, display: 'grid', placeItems: 'center', fontFamily: "'Urbanist', sans-serif", fontWeight: 800, fontSize: 16 } }, 'L'),
         h('b', { style: { fontFamily: "'Urbanist', sans-serif", fontSize: 19, fontWeight: 800, letterSpacing: '-0.02em' } }, 'LifeOS XP')),
       h('nav', { 'aria-label': out('Navigation principale'), style: { display: 'flex', flexDirection: 'column', gap: 4 } },
@@ -1969,7 +1937,7 @@
     var chip = p.why === 'boss0' ? ['trophy', out('Boss 0 vaincu')] : p.why === 'hit2' ? ['swords', out('Ton Boss encaisse les coups')] : ['spark', 'Premium'];
     var hook = p.why === 'boss0' ? out('Le Démarrage est tombé à ton premier euro. Le Boss 1 t\'attend : avec Premium, tu affrontes les 9.')
       : p.why === 'hit2' ? out('Tu encaisses déjà et ton Boss perd des PV. Premium te donne tout pour garder le rythme.')
-      : out('Tout LifeOS pour faire avancer ton business sans sacrifier tes études.');
+      : out('Tout LifeOS XP pour faire avancer ton business sans sacrifier tes études.');
     var title = gift ? (PLn.paid ? out('Tu es Premium') : out('Premium t\'est offert')) : trial ? out('Essaie Premium, 7 jours gratuits') : out('Passe à Premium');
     var note = gift ? (PLn.paid ? out('Merci pour ton soutien. Tout est débloqué.') : out('Ton code active Premium jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '. ' + out('Rien à payer.'))
       : trial ? out('Gratuit 7 jours, puis') + ' ' + priceTxt + '.' + (yearly ? ' ' + out('Soit') + ' ' + monthly + out('/mois') + '.' : '')
