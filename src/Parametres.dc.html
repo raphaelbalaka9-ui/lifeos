@@ -442,7 +442,7 @@ class Component extends DCLogic {
       codeIos: IOS, codeWeb: !IOS, codeIntro: IOS ? 'Tu as un code promo Apple ? Échange-le ici : il s\'ouvre dans l\'écran officiel d\'Apple.' : 'Un code d\'un pote, d\'un créateur ou d\'une promo ? Il peut t\'offrir du Premium ou une réduction.',
       codeApple: () => { if (!LO.iap) return; LO.iap.redeemCode().then(() => setTimeout(() => LO.billing.refresh().then(() => this.setState({ payTick: Date.now() })), 1500), () => this.setState({ codeOk: false, codeMsg: 'Écran des codes indisponible pour le moment.' })); },
       isWeb: !IOS,
-      delCan: !!(LO.cloud && LO.cloud.user && LO.cloud.user()), delIdle: !st.delAsk, delAsk: !!st.delAsk,
+      delCan: !!LO.serverV4 && !!(LO.cloud && LO.cloud.user && LO.cloud.user()), delIdle: !st.delAsk, delAsk: !!st.delAsk,
       askDel: () => this.setState({ delAsk: true, delMsg: '' }), cancelDel: () => this.setState({ delAsk: false }),
       delTxt: 'Ton compte LifeOS XP et toutes ses données en ligne seront supprimés pour toujours : sauvegarde, profil et classement, amis, notifications et statut Premium. Impossible d\'annuler.' + (PL.paid ? (IOS ? ' Ton abonnement Apple continue tant que tu ne l\'annules pas : Réglages → ton nom → Abonnements.' : ' Pense à annuler ton abonnement Polar avant (Gérer mon abonnement).') : ''),
       delBtn: st.delBusy ? 'Suppression…' : 'Oui, supprimer mon compte',

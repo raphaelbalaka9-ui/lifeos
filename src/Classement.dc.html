@@ -91,7 +91,7 @@
       </div>
       <button type="button" onClick="{{toggleHidden}}" aria-pressed="{{hiddenPressed}}" style="{{s.toggleRow}}"><span style="flex: 1; text-align: left">Apparaître dans le classement mondial</span><span style="{{s.sw}}"><i style="{{s.knob}}"></i></span></button>
       <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Seuls ton pseudo, ton niveau, tes XP, ton rang Sport et ta série sont visibles. Les rivaux 🤖 sont des bots d'entraînement : ils disparaissent quand il y a assez de vrais joueurs.</span>
-      <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Un joueur te dérange ? Appuie sur ⋯ à côté de son nom pour le signaler ou le bloquer. Un joueur bloqué ne te voit plus et tu ne le vois plus.</span>
+      <sc-if value="{{canReport}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Un joueur te dérange ? Appuie sur ⋯ à côté de son nom pour le signaler ou le bloquer. Un joueur bloqué ne te voit plus et tu ne le vois plus.</span></sc-if>
       <sc-if value="{{hasBlocked}}" hint-placeholder-val="{{ false }}">
         <b style="font-size: 13.5px; font-weight: 800; margin-top: 4px">Joueurs bloqués</b>
         <sc-for list="{{blockedRows}}" as="b" hint-placeholder-count="1">
@@ -184,7 +184,7 @@ class Component extends DCLogic {
         sub: 'Niv. ' + (r.level || 0) + ' · ' + sportName(r) + (r.streak ? ' · 🔥 ' + r.streak : '') + (r.bot ? ' · rival' : ''),
         val: fm(val(r)) + ' XP',
         canRm: st.brdTab === 'amis' && !r.me && !r.bot && logged, rm: () => { this.setState({ brdAct: null }); C.board.removeFriend(r.user_id).then(() => this.load()); },
-        canAct: !r.me && !r.bot && logged, open: String(st.brdAct === r.user_id), isOpen: st.brdAct === r.user_id && !r.me && !r.bot,
+        canAct: !!LO.serverV4 && !r.me && !r.bot && logged, open: String(st.brdAct === r.user_id), isOpen: st.brdAct === r.user_id && !r.me && !r.bot,
         more: () => this.setState({ brdAct: st.brdAct === r.user_id ? null : r.user_id }),
         repPseudo: () => this.report(r, 'pseudo'), repCheat: () => this.report(r, 'triche'),
         doBlock: () => { this.setState({ brdAct: null, brdMsg: 'Blocage…' }); C.board.block(r.user_id, r.pseudo).then(() => { this.setState({ brdMsg: (r.pseudo || 'Ce joueur') + ' est bloqué. Vous ne vous voyez plus.' }); this.load(); }, () => this.setState({ brdMsg: 'Impossible de bloquer ce joueur. Réessaie.' })); },
@@ -224,7 +224,8 @@ class Component extends DCLogic {
           if (!ok) { this.setState({ brdMsg: 'Ce pseudo n\'est pas autorisé. Choisis-en un autre, sans insulte ni mot choquant.' }); return; }
           C.board.setMe({ pseudo: v }).catch(() => null).then(() => this.setState({ brdPseudo: null, brdMsg: 'Pseudo enregistré ✓' }, () => this.load()));
         }); },
-      hasBlocked: logged && (st.brdBl || []).length > 0,
+      canReport: !!LO.serverV4,
+      hasBlocked: !!LO.serverV4 && logged && (st.brdBl || []).length > 0,
       blockedRows: (st.brdBl || []).map((b) => ({ pseudo: b.pseudo, unblock: () => C.board.unblock(b.id).then(() => this.load(), () => null) })),
       hiddenPressed: String(!hidden), toggleHidden: () => { if (!C) return; C.board.setMe({ hidden: !hidden }).catch(() => null).then(() => this.load()); this.setState({ brdAt: Date.now() }); }
     };

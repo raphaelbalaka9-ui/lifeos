@@ -94,6 +94,7 @@ Les codes maison (Supabase) **ne marchent pas sur iPhone** : il faut les recrée
   - `lifeos-push` (mise à jour) · **Verify JWT : désactivé**
   - `lifeos-revenuecat` (nouvelle) · **Verify JWT : désactivé**
   - `lifeos-delete-account` (nouvelle) · **Verify JWT : activé**
+- [ ] Dans `app/runtime.js`, mettre `var SERVER_V4 = true;` (affiche « Supprimer mon compte » et Signaler/Bloquer), puis build + cache + envoi.
 - [ ] Vérifier que la tâche **Cron** qui appelle `lifeos-push` chaque heure tourne toujours.
 - [ ] Modération : de temps en temps, **Table Editor → `lifeos_reports`** (signalements). Pour rendre visible un profil masqué à tort : `lifeos_profiles` → `hidden_by_mod` = false, et `handled` = true sur ses signalements.
 

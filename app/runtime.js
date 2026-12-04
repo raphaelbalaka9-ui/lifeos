@@ -1075,6 +1075,9 @@
       manageUrl: 'https://apps.apple.com/account/subscriptions'
     };
   })();
+  /* Serveur V4.0 prêt ? Passer à true quand supabase/v4-app-store.sql est lancé ET lifeos-delete-account déployée (checklist étape 7).
+     Tant que c'est false : « Supprimer mon compte » et Signaler/Bloquer sont cachés (sinon erreur). */
+  var SERVER_V4 = false;
   window.LifeOS = {
     settings: SETTINGS,
     share: function (d) { try { window.dispatchEvent(new CustomEvent('lifeos-share', { detail: d || {} })); } catch (e) {} },
@@ -1110,6 +1113,7 @@
       }
     },
     iap: IAP,
+    serverV4: SERVER_V4,
     codes: {
       redeem: function (raw) {
         if (window.LIFEOS_NATIVE) return Promise.reject(new Error('Sur iPhone, les codes s\'échangent avec l\'écran Apple : touche « Échanger un code »'));
