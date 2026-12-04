@@ -21,7 +21,8 @@ names.sort((a, b) => {
 let errors = 0;
 const parts = [];
 for (const name of names) {
-  const html = fs.readFileSync(path.join(src, name + '.dc.html'), 'utf8');
+  // Fins de ligne toujours en LF : même résultat sur Windows et sur GitHub (sinon la mise en ligne échoue).
+  const html = fs.readFileSync(path.join(src, name + '.dc.html'), 'utf8').replace(/\r\n?/g, '\n');
   const m = html.match(/<script type="text\/x-dc"[^>]*>([\s\S]*?)<\/script>/);
   if (!m) { console.error('✗ ' + name + ' : pas de bloc <script type="text/x-dc">'); errors++; }
   else {
