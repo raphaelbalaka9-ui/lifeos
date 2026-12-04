@@ -1,7 +1,7 @@
 /* LifeOS XP : réseau d'abord (pour toujours avoir la dernière version), copie locale si pas de connexion.
    Cloudflare Pages redirige /index.html vers / : on ne sert jamais une réponse « redirigée » (Safari et Chrome refusent de l'ouvrir). */
-var CACHE = 'lifeos-v29';
-var SHELL = ['./', 'fonts.css', 'runtime.js', 'screens.js', 'i18n-en.js', 'pwa.js', 'vendor/react.js', 'vendor/react-dom.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var CACHE = 'lifeos-v30';
+var SHELL = ['./', 'fonts.css', 'runtime.js', 'screens.js', 'i18n-en.js', 'pwa.js', 'native.js', 'vendor/react.js', 'vendor/react-dom.js', 'vendor/supabase.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 function clean(res) {
   if (!res || !res.redirected) return Promise.resolve(res);
   return res.blob().then(function (b) { return new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers }); });

@@ -1001,7 +1001,7 @@
         window.addEventListener('appinstalled', function () { evt = null; done = true; store.set('installed', isoDay(new Date())); try { window.dispatchEvent(new CustomEvent('lifeos-install')); } catch (x) {} });
       } catch (e) {}
       function ua() { return navigator.userAgent || ''; }
-      function standalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
+      function standalone() { if (window.LIFEOS_NATIVE) return true; try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
       function device() { var u = ua(); if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'ios'; if (/Android/i.test(u)) return 'android'; return 'pc'; }
       function browser() {
         var u = ua();

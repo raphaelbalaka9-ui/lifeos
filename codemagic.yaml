@@ -1,0 +1,51 @@
+# Compilation de l'app iPhone sur un Mac de Codemagic (pas besoin de Mac chez toi).
+# Lancement : codemagic.io → ton app → « Start new build » → workflow « ios-testflight ».
+# Coût : gratuit dans la limite de 500 minutes par mois (une compilation ≈ 15 à 20 min).
+#
+# À régler UNE fois dans Codemagic (voir docs/checklist-app-store.md) :
+#   1. Teams → Integrations → App Store Connect → ajouter la clé API (fichier .p8 d'App Store Connect,
+#      PAS la clé APNs) sous le nom « LifeOS XP ASC ».
+#   2. Remplacer APP_STORE_APPLE_ID ci-dessous par l'« Apple ID » de l'app (App Store Connect → Infos sur l'app).
+# Aucun secret n'est écrit dans ce fichier : Codemagic les garde de son côté.
+
+workflows:
+  ios-testflight:
+    name: LifeOS XP · iPhone → TestFlight
+    max_build_duration: 45
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: LifeOS XP ASC
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.lifeosxp.app
+      vars:
+        XCODE_PROJECT: ios/App/App.xcodeproj
+        XCODE_SCHEME: App
+        APP_STORE_APPLE_ID: "0000000000" # ← à remplacer
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Installer les paquets
+        script: npm ci
+      - name: Regrouper les écrans (app/screens.js)
+        script: node tools/build.mjs
+      - name: Copier le site dans l'app iPhone
+        script: npx cap sync ios
+      - name: Signature (certificat et profil de Codemagic → projet Xcode)
+        # Le certificat et le profil sont créés une fois dans Codemagic :
+        # Teams → Code signing identities → iOS certificates « Generate certificate »,
+        # puis iOS provisioning profiles « Fetch profiles » (com.lifeosxp.app, App Store).
+        script: xcode-project use-profiles
+      - name: Numéro de build (+1 à chaque envoi)
+        script: |
+          LAST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          cd ios/App && agvtool new-version -all $((LAST + 1))
+      - name: Compiler l'IPA
+        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
