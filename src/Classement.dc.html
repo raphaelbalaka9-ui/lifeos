@@ -62,12 +62,22 @@
       <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span role="status" style="padding: 12px; font-size: 13px; font-weight: 700; color: {{t.mut}}">Chargement…</span></sc-if>
       <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><span style="padding: 14px 12px; font-size: 13.5px; font-weight: 600; color: {{t.mut}}; line-height: 1.5">{{emptyTxt}}</span></sc-if>
       <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+        <div style="display: flex; flex-direction: column">
         <div style="{{r.style}}">
           <span style="{{r.posStyle}}">{{r.pos}}</span>
           <span aria-hidden="true" style="{{r.av}}">{{r.init}}</span>
           <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><b style="font-size: 14.5px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.name}}</b><span style="{{r.subStyle}}">{{r.sub}}</span></span>
           <b style="font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums">{{r.val}}</b>
-          <sc-if value="{{r.canRm}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.rm}}" aria-label="Retirer cet ami" title="Retirer cet ami" style="{{s.rm}}">✕</button></sc-if>
+          <sc-if value="{{r.canAct}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.more}}" aria-expanded="{{r.open}}" aria-label="Signaler ou bloquer ce joueur" title="Signaler ou bloquer" style="{{s.rm}}">⋯</button></sc-if>
+        </div>
+        <sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}">
+          <div role="group" aria-label="Actions sur ce joueur" style="{{s.acts}}">
+            <button type="button" onClick="{{r.repPseudo}}" style="{{s.chip}}">🚩 Pseudo choquant</button>
+            <button type="button" onClick="{{r.repCheat}}" style="{{s.chip}}">🚩 Triche</button>
+            <button type="button" onClick="{{r.doBlock}}" style="{{s.chip}}">⛔ Bloquer</button>
+            <sc-if value="{{r.canRm}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{r.rm}}" style="{{s.chip}}">Retirer de mes amis</button></sc-if>
+          </div>
+        </sc-if>
         </div>
       </sc-for>
       <sc-if value="{{hasFar}}" hint-placeholder-val="{{ false }}"><span style="padding: 12px; font-size: 13px; font-weight: 800; text-align: center">{{farTxt}}</span></sc-if>
@@ -81,6 +91,13 @@
       </div>
       <button type="button" onClick="{{toggleHidden}}" aria-pressed="{{hiddenPressed}}" style="{{s.toggleRow}}"><span style="flex: 1; text-align: left">Apparaître dans le classement mondial</span><span style="{{s.sw}}"><i style="{{s.knob}}"></i></span></button>
       <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Seuls ton pseudo, ton niveau, tes XP, ton rang Sport et ta série sont visibles. Les rivaux 🤖 sont des bots d'entraînement : ils disparaissent quand il y a assez de vrais joueurs.</span>
+      <span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Un joueur te dérange ? Appuie sur ⋯ à côté de son nom pour le signaler ou le bloquer. Un joueur bloqué ne te voit plus et tu ne le vois plus.</span>
+      <sc-if value="{{hasBlocked}}" hint-placeholder-val="{{ false }}">
+        <b style="font-size: 13.5px; font-weight: 800; margin-top: 4px">Joueurs bloqués</b>
+        <sc-for list="{{blockedRows}}" as="b" hint-placeholder-count="1">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{b.pseudo}}</span><button type="button" onClick="{{b.unblock}}" style="{{s.chip}}">Débloquer</button></div>
+        </sc-for>
+      </sc-if>
     </section>
   </div>
 </div>
@@ -101,6 +118,12 @@ class Component extends DCLogic {
     C.board.publish().catch(() => null)
       .then(() => Promise.all([C.board.friends().catch(() => this.state.brdFr), C.board.world(this.state.brdPer).catch(() => this.state.brdWo), C.board.count()]))
       .then((r) => this.setState({ brdFr: r[0] || [], brdWo: r[1] || [], brdCount: r[2] || 0, brdBusy: false }), () => this.setState({ brdBusy: false }));
+    if (C.board.blocked) C.board.blocked().then((b) => this.setState({ brdBl: b }), () => null);
+  }
+  report(r, why) {
+    const C = this.cl(); if (!C) return;
+    this.setState({ brdAct: null, brdMsg: 'Envoi…' });
+    C.board.report(r.user_id, why).then(() => this.setState({ brdMsg: 'Merci, ton signalement est envoyé. Tu peux aussi bloquer ce joueur.' }), () => this.setState({ brdMsg: 'Signalement impossible pour le moment. Réessaie.' }));
   }
   renderVals() {
     const dark = (this.state.theme || this.props.theme || 'clair') === 'sombre';
@@ -124,6 +147,8 @@ class Component extends DCLogic {
       inp: 'flex: 1; min-width: 0; box-sizing: border-box; border: 1px solid ' + t.line + '; background: ' + t.soft + '; color: ' + t.ink + '; border-radius: 14px; padding: 12px 14px; font: inherit; font-size: 16px; min-height: 48px;',
       btn: 'border: 0; border-radius: 999px; padding: 0 18px; min-height: 48px; font: inherit; font-size: 14px; font-weight: 800; background: ' + t.strong + '; color: ' + t.strongInk + '; cursor: pointer;',
       btnGhost: 'border: 1px solid ' + t.line + '; border-radius: 999px; padding: 0 16px; min-height: 48px; font: inherit; font-size: 13.5px; font-weight: 800; background: transparent; color: ' + t.ink + '; cursor: pointer;',
+      acts: 'display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 10px 48px;',
+      chip: 'border: 1px solid ' + t.line + '; border-radius: 999px; padding: 0 12px; min-height: 36px; font: inherit; font-size: 12.5px; font-weight: 800; background: ' + t.soft + '; color: ' + t.ink + '; cursor: pointer;',
       rm: 'border: 0; background: transparent; color: ' + t.mut + '; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 13px;',
       toggleRow: 'display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: ' + t.ink + '; font: inherit; font-size: 14px; font-weight: 700; padding: 4px 0; cursor: pointer;'
     };
@@ -158,7 +183,11 @@ class Component extends DCLogic {
         pos: medal, name: (r.bot ? '🤖 ' : '') + (r.pseudo || 'Joueur') + (r.me ? ' (toi)' : ''), init: (r.pseudo || '?').charAt(0).toUpperCase(),
         sub: 'Niv. ' + (r.level || 0) + ' · ' + sportName(r) + (r.streak ? ' · 🔥 ' + r.streak : '') + (r.bot ? ' · rival' : ''),
         val: fm(val(r)) + ' XP',
-        canRm: st.brdTab === 'amis' && !r.me && !r.bot && logged, rm: () => { C.board.removeFriend(r.user_id).then(() => this.load()); },
+        canRm: st.brdTab === 'amis' && !r.me && !r.bot && logged, rm: () => { this.setState({ brdAct: null }); C.board.removeFriend(r.user_id).then(() => this.load()); },
+        canAct: !r.me && !r.bot && logged, open: String(st.brdAct === r.user_id), isOpen: st.brdAct === r.user_id && !r.me && !r.bot,
+        more: () => this.setState({ brdAct: st.brdAct === r.user_id ? null : r.user_id }),
+        repPseudo: () => this.report(r, 'pseudo'), repCheat: () => this.report(r, 'triche'),
+        doBlock: () => { this.setState({ brdAct: null, brdMsg: 'Blocage…' }); C.board.block(r.user_id, r.pseudo).then(() => { this.setState({ brdMsg: (r.pseudo || 'Ce joueur') + ' est bloqué. Vous ne vous voyez plus.' }); this.load(); }, () => this.setState({ brdMsg: 'Impossible de bloquer ce joueur. Réessaie.' })); },
         style: 'display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px;' + (r.me ? ' background: ' + t.strong + '; color: ' + t.strongInk + ';' : ''),
         posStyle: 'width: 28px; flex: none; text-align: center; font-size: ' + (i < 3 ? '18px' : '13px') + '; font-weight: 800;',
         av: "width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center; font-family: 'Urbanist', sans-serif; font-weight: 800; font-size: 15px; background: " + (r.me ? t.strongInk : t.soft) + '; color: ' + (r.me ? t.strong : t.ink) + ';',
@@ -190,7 +219,13 @@ class Component extends DCLogic {
       rows: rows, hasFar: myPos > 100, farTxt: 'Tu es ' + myPos + 'e',
       reload: () => this.load(),
       pseudoIn: st.brdPseudo != null ? st.brdPseudo : (me.pseudo || S.name || ''), onPseudo: (e) => this.setState({ brdPseudo: e.target.value }),
-      savePseudo: () => { const v = String(st.brdPseudo != null ? st.brdPseudo : '').trim().slice(0, 20); if (!C) return; C.board.setMe({ pseudo: v }).catch(() => null).then(() => this.setState({ brdPseudo: null, brdMsg: 'Pseudo enregistré ✓' }, () => this.load())); },
+      savePseudo: () => { const v = String(st.brdPseudo != null ? st.brdPseudo : '').trim().slice(0, 20); if (!C) return;
+        (C.board.pseudoOk ? C.board.pseudoOk(v) : Promise.resolve(true)).then((ok) => {
+          if (!ok) { this.setState({ brdMsg: 'Ce pseudo n\'est pas autorisé. Choisis-en un autre, sans insulte ni mot choquant.' }); return; }
+          C.board.setMe({ pseudo: v }).catch(() => null).then(() => this.setState({ brdPseudo: null, brdMsg: 'Pseudo enregistré ✓' }, () => this.load()));
+        }); },
+      hasBlocked: logged && (st.brdBl || []).length > 0,
+      blockedRows: (st.brdBl || []).map((b) => ({ pseudo: b.pseudo, unblock: () => C.board.unblock(b.id).then(() => this.load(), () => null) })),
       hiddenPressed: String(!hidden), toggleHidden: () => { if (!C) return; C.board.setMe({ hidden: !hidden }).catch(() => null).then(() => this.load()); this.setState({ brdAt: Date.now() }); }
     };
   }

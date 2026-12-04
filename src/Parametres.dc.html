@@ -51,7 +51,7 @@ body{margin:0}
         <section aria-label="Compte" style="{{s.card}} flex: 1 1 340px">
           <h2 style="{{s.h2}}">Compte et sauvegarde</h2>
           <x-account></x-account>
-          <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">Version : LifeOS XP V3.6 · bêta</span>
+          <span style="font-size: 12px; font-weight: 700; color: {{t.mut}}">Version : LifeOS XP 4.0</span>
           <sc-if value="{{hasPlan}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12.5px; font-weight: 800">{{planTxt}}</span></sc-if>
           <sc-if value="{{canTrial}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; font-weight: 700; color: {{t.mut}}">Tu es en version gratuite : niveaux, kill list et check-in.</span><button type="button" onClick="{{openPaywall}}" style="{{s.btn}} align-self: flex-start">⭐ Essayer Premium 7 jours gratuits</button></div></sc-if>
         </section>
@@ -61,9 +61,15 @@ body{margin:0}
           <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{payTxt}}</span>
           <sc-if value="{{payCan}}" hint-placeholder-val="{{ false }}">
             <div style="display: flex; gap: 8px; flex-wrap: wrap">
-              <button type="button" onClick="{{payMonth}}" style="{{s.btn}}">S'abonner · 5 €/mois</button>
+              <button type="button" onClick="{{payMonth}}" style="{{s.btn}}">S'abonner · 4,99 €/mois</button>
               <button type="button" onClick="{{payYear}}" style="{{s.btnGhost}}">49 €/an</button>
               <button type="button" onClick="{{payCheck}}" style="{{s.btnGhost}}">J'ai payé : vérifier</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{iosPay}}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <sc-if value="{{iosCanBuy}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{openPaywall}}" style="{{s.btn}}">Voir l'offre Premium</button></sc-if>
+              <button type="button" onClick="{{iosRestore}}" style="{{s.btnGhost}}">Restaurer mes achats</button>
             </div>
           </sc-if>
           <sc-if value="{{payPortal}}" hint-placeholder-val="{{ false }}"><a href="{{portalUrl}}" target="_blank" rel="noopener" style="{{s.btnGhost}} align-self: flex-start; text-decoration: none">Gérer mon abonnement</a></sc-if>
@@ -72,11 +78,14 @@ body{margin:0}
 
         <section aria-label="J'ai un code" style="{{s.card}} flex: 1 1 340px">
           <h2 style="{{s.h2}}">🎟️ J'ai un code</h2>
-          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">Un code d'un pote, d'un créateur ou d'une promo ? Il peut t'offrir du Premium ou une réduction.</span>
+          <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{codeIntro}}</span>
+          <sc-if value="{{codeIos}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{codeApple}}" style="{{s.btn}} align-self: flex-start">🎟️ Échanger un code</button></sc-if>
+          <sc-if value="{{codeWeb}}" hint-placeholder-val="{{ true }}">
           <div style="display: flex; gap: 8px; flex-wrap: wrap">
             <input id="code-input" type="text" value="{{codeIn}}" onChange="{{onCode}}" placeholder="Ex. POTES30" maxlength="40" autocapitalize="characters" autocomplete="off" aria-label="Ton code" style="{{s.inpBox}} flex: 1; min-width: 150px; width: auto; text-transform: uppercase; letter-spacing: .04em">
             <button type="button" onClick="{{redeem}}" style="{{s.btn}}">{{codeBtn}}</button>
           </div>
+          </sc-if>
           <sc-if value="{{hasCodeMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 800; line-height: 1.45; color: {{codeColor}}">{{codeMsg}}</span></sc-if>
         </section>
 
@@ -90,7 +99,7 @@ body{margin:0}
           </div>
         </section>
 
-        <section aria-label="Installer l'appli" style="{{s.card}} flex: 1 1 340px">
+        <sc-if value="{{isWeb}}" hint-placeholder-val="{{ true }}"><section aria-label="Installer l'appli" style="{{s.card}} flex: 1 1 340px">
           <h2 style="{{s.h2}}">Installer l'appli</h2>
           <span style="font-size: 13px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{instTxt}}</span>
           <sc-if value="{{instCan}}" hint-placeholder-val="{{ true }}"><button type="button" class="lifeos-press" onClick="{{instGo}}" style="{{s.btn}} align-self: flex-start">📲 Installer LifeOS XP</button></sc-if>
@@ -103,7 +112,7 @@ body{margin:0}
               <sc-if value="{{instNotCopied}}" hint-placeholder-val="{{ true }}"><span class="lifeos-swap">🔗 Copier le lien de l'appli</span></sc-if>
             </button>
           </sc-if>
-        </section>
+        </section></sc-if>
 
         <section aria-label="Rappel du soir" style="{{s.card}} flex: 1 1 340px">
           <h2 style="{{s.h2}}">Rappel du soir</h2>
@@ -178,6 +187,14 @@ body{margin:0}
           <sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; font-weight: 700">{{msg}}</p></sc-if>
           <div style="border-top: 1px solid {{t.line}}; padding-top: 14px; display: flex; flex-direction: column; gap: 8px">
             <span style="{{s.flbl}}">Zone sensible</span>
+            <sc-if value="{{delCan}}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{delIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{askDel}}" style="{{s.dangerGhost}} align-self: flex-start">Supprimer mon compte</button></sc-if>
+              <sc-if value="{{delAsk}}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 0; font-size: 13px; font-weight: 700; line-height: 1.45">{{delTxt}}</p>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap"><button type="button" onClick="{{doDel}}" style="{{s.dangerGhost}}">{{delBtn}}</button><button type="button" onClick="{{cancelDel}}" style="{{s.btnGhost}}">Annuler</button></div>
+              </sc-if>
+              <sc-if value="{{hasDelMsg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; font-size: 13px; font-weight: 800">{{delMsg}}</p></sc-if>
+            </sc-if>
             <sc-if value="{{resetIdle}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{askReset}}" style="{{s.dangerGhost}} align-self: flex-start">Tout remettre à zéro</button></sc-if>
             <sc-if value="{{resetAsk}}" hint-placeholder-val="{{ false }}">
               <p style="margin: 0; font-size: 13px; font-weight: 700">{{resetTxt}}</p>
@@ -404,6 +421,7 @@ class Component extends DCLogic {
     const FLm = LO.flame ? LO.flame.now() : { n: 0, jokerUsed: false, paused: false };
     const PL = LO.plan ? LO.plan() : { has: false };
     const PS = LO.push ? LO.push.state() : 'unsupported';
+    const IOS = !!window.LIFEOS_NATIVE;
     const RM = LO.reminder ? LO.reminder.get() : null, prof = (function () { try { return JSON.parse(localStorage.getItem('lifeos:profile') || '{}'); } catch (e) { return {}; } })();
     const remH = Number(this.state.remHour) || (RM && RM.hour) || prof.ciHour || 21;
     return Object.assign(this.emEngine(t, s), {
@@ -417,8 +435,19 @@ class Component extends DCLogic {
       pushTest: () => { this.setState({ pushMsg: 'Envoi du test…' }); LO.push.test().then(() => this.setState({ pushMsg: '✅ Test envoyé : la notification arrive dans quelques secondes.' }), (e) => this.setState({ pushMsg: (e && e.message) || 'Échec du test.' })); },
       pushOff: () => { LO.push.disable().then(() => this.setState({ pushMsg: '' })); this.setState({ pushMsg: 'Notifications désactivées.' }); },
       canTrial: !PL.has && !PL.giftUntil && PL.choice === 'free', openPaywall: () => { if (LO.showPaywall) LO.showPaywall(); },
-      payTxt: PL.paid ? 'Tu es Premium' + (PL.paidUntil ? ' (prochain renouvellement le ' + PL.paidUntil.split('-').reverse().join('/') + ')' : '') + '. Merci de soutenir LifeOS XP !' : (LO.billing && LO.billing.ready()) ? 'Tout débloqué pour 4,99 €/mois. Paiement sécurisé par Polar. Utilise le même e-mail que ton compte LifeOS.' : 'Le paiement ouvrira après la bêta. En attendant : essai gratuit de 7 jours ou code.',
-      payCan: !PL.paid && !!(LO.billing && LO.billing.ready()), payPortal: !!(PL.paid && LO.billing && LO.billing.portal()), portalUrl: (LO.billing && LO.billing.portal()) || '#',
+      payTxt: PL.paid ? 'Tu es Premium' + (PL.paidUntil ? ' (prochain renouvellement le ' + PL.paidUntil.split('-').reverse().join('/') + ')' : '') + '. Merci de soutenir LifeOS XP !' : IOS ? 'Tout débloqué avec un abonnement Apple, essai gratuit de 7 jours pour un premier abonnement.' : (LO.billing && LO.billing.ready()) ? 'Tout débloqué pour 4,99 €/mois. Paiement sécurisé par Polar. Utilise le même e-mail que ton compte LifeOS XP.' : (IOS ? 'Tout débloqué avec un abonnement Apple, essai gratuit de 7 jours pour un premier abonnement.' : 'Le paiement n\'est pas encore ouvert. En attendant : essai gratuit de 7 jours ou code.'),
+      payCan: !IOS && !PL.paid && !!(LO.billing && LO.billing.ready()),
+      iosPay: IOS, iosCanBuy: IOS && !PL.paid,
+      iosRestore: () => { if (!LO.iap) return; this.setState({ payMsg: 'Restauration…' }); LO.iap.restore().then((v) => this.setState({ payMsg: v && v.active ? '✅ Premium restauré.' : 'Aucun abonnement trouvé sur ce compte Apple.' }), () => this.setState({ payMsg: 'Restauration impossible pour le moment.' })); },
+      codeIos: IOS, codeWeb: !IOS, codeIntro: IOS ? 'Tu as un code promo Apple ? Échange-le ici : il s\'ouvre dans l\'écran officiel d\'Apple.' : 'Un code d\'un pote, d\'un créateur ou d\'une promo ? Il peut t\'offrir du Premium ou une réduction.',
+      codeApple: () => { if (!LO.iap) return; LO.iap.redeemCode().then(() => setTimeout(() => LO.billing.refresh().then(() => this.setState({ payTick: Date.now() })), 1500), () => this.setState({ codeOk: false, codeMsg: 'Écran des codes indisponible pour le moment.' })); },
+      isWeb: !IOS,
+      delCan: !!(LO.cloud && LO.cloud.user && LO.cloud.user()), delIdle: !st.delAsk, delAsk: !!st.delAsk,
+      askDel: () => this.setState({ delAsk: true, delMsg: '' }), cancelDel: () => this.setState({ delAsk: false }),
+      delTxt: 'Ton compte LifeOS XP et toutes ses données en ligne seront supprimés pour toujours : sauvegarde, profil et classement, amis, notifications et statut Premium. Impossible d\'annuler.' + (PL.paid ? (IOS ? ' Ton abonnement Apple continue tant que tu ne l\'annules pas : Réglages → ton nom → Abonnements.' : ' Pense à annuler ton abonnement Polar avant (Gérer mon abonnement).') : ''),
+      delBtn: st.delBusy ? 'Suppression…' : 'Oui, supprimer mon compte',
+      doDel: () => { if (st.delBusy || !LO.cloud || !LO.cloud.deleteAccount) return; this.setState({ delBusy: true, delMsg: '' }); LO.cloud.deleteAccount().then(() => this.setState({ delBusy: false, delAsk: false, delMsg: '✅ Compte supprimé. L\'app redémarre…' }), (e) => this.setState({ delBusy: false, delMsg: '❌ ' + ((e && e.message) || 'Suppression impossible pour le moment. Réessaie.') })); },
+      hasDelMsg: !!st.delMsg, delMsg: st.delMsg || '', payPortal: !!(PL.paid && LO.billing && LO.billing.portal()), portalUrl: (LO.billing && LO.billing.portal()) || '#',
       payMonth: () => { LO.billing.checkout(false).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
       payYear: () => { LO.billing.checkout(true).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
       payCheck: () => { this.setState({ payMsg: 'Vérification…' }); LO.billing.refresh().then((v) => this.setState({ payMsg: v && v.active ? '🎉 Premium activé !' : 'Paiement pas encore reçu. Attends 1 minute et réessaie (même e-mail que ton compte).' })); },
@@ -464,7 +493,7 @@ class Component extends DCLogic {
       noPaliers: pal.length === 0,
       msg: st.msg, hasMsg: !!st.msg,
       doExport: () => { const f = LO.exportData(); this.setState({ msg: 'Sauvegarde exportée : ' + f }); },
-      doImport: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; LO.importData(f, (ok) => this.setState({ msg: ok ? 'Sauvegarde importée. LifeOS XP redémarre…' : 'Ce fichier n\'est pas une sauvegarde LifeOS.' })); },
+      doImport: (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; LO.importData(f, (ok) => this.setState({ msg: ok ? 'Sauvegarde importée. LifeOS XP redémarre…' : 'Ce fichier n\'est pas une sauvegarde LifeOS XP.' })); },
       resetIdle: !st.confirmReset, resetAsk: !!st.confirmReset,
       askReset: () => this.setState({ confirmReset: true }),
       cancelReset: () => this.setState({ confirmReset: false }),

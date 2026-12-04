@@ -3,7 +3,7 @@
    Les phrases les plus longues passent en premier (tri fait par le moteur). */
 window.LIFEOS_EN = [
   /* ----- Navigation et titres ----- */
-  ["Accueil", "Home"], ["Productivité", "Productivity"], ["Objectifs", "Goals"], ["Habitudes", "Habits"], ["Dév. perso", "Personal Dev."],
+  ["Accueil", "Home"], ["Productivité", "Productivity"], ["Objectifs", "Goals"], ["Kill list long terme", "Long-term kill list"], ["Classement et trophées", "Leaderboard and trophies"], ["Voir l\'offre Premium", "See the Premium offer"], ["Restaurer mes achats", "Restore purchases"], ["Conditions d'utilisation", "Terms of Use"], ["Confidentialité", "Privacy"], ["Supprimer mon compte", "Delete my account"], ["Habitudes", "Habits"], ["Dév. perso", "Personal Dev."],
   ["Développement personnel", "Personal Development"], ["Paramètres", "Settings"], ["Tableau de bord", "Dashboard"], ["Bonjour,", "Hello,"], ["Toi", "You"],
   ["Rafraîchir LifeOS XP", "Refresh LifeOS XP"], ["Passer en sombre", "Switch to dark"], ["Passer en clair", "Switch to light"],
   ["Modifier", "Edit"], ["Enregistrer", "Save"], ["Annuler", "Cancel"], ["Supprimer", "Delete"], ["Fermer", "Close"], ["Ajouter", "Add"], ["+ Ajouter", "+ Add"],
@@ -135,7 +135,7 @@ window.LIFEOS_EN = [
   ["par mois", "per month"], ["Aucun palier. Ajoute-en un avec « Modifier ».", "No milestone. Add one with \"Edit\"."],
   ["Sauvegarde des données", "Data backup"], ["Tes données sont enregistrées sur ce PC. Exporte-les de temps en temps pour ne rien perdre.", "Your data is saved on this PC. Export it from time to time so you never lose anything."],
   ["Exporter mes données", "Export my data"], ["Importer une sauvegarde", "Import a backup"], ["Sauvegarde exportée :", "Backup exported:"],
-  ["Sauvegarde importée. LifeOS XP redémarre…", "Backup imported. LifeOS XP is restarting…"], ["Ce fichier n'est pas une sauvegarde LifeOS.", "This file is not a LifeOS XP backup."],
+  ["Sauvegarde importée. LifeOS XP redémarre…", "Backup imported. LifeOS XP is restarting…"], ["Ce fichier n'est pas une sauvegarde LifeOS XP.", "This file is not a LifeOS XP backup."],
   ["Zone sensible", "Danger zone"], ["Tout remettre à zéro", "Reset everything"], ["Tout sera effacé : tâches, habitudes, argent, journal. Impossible d'annuler.", "Everything will be erased: tasks, habits, money, journal. This cannot be undone."],
   ["Oui, tout effacer", "Yes, erase everything"],
 

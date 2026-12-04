@@ -640,10 +640,57 @@
           if (!user || !sb) return Promise.reject(new Error('Connecte-toi d\'abord (Paramètres → Compte).'));
           return sb.rpc('lifeos_add_friend', { friend_code: String(code || '').trim().toUpperCase() }).then(function (r) { if (r.error) throw r.error; if (!r.data) throw new Error('Aucun joueur avec ce code.'); return r.data; });
         },
-        removeFriend: function (id) { if (!user || !sb) return Promise.resolve(); return sb.from('lifeos_friends').delete().eq('user_id', user.id).eq('friend_id', id).then(function () {}); }
+        removeFriend: function (id) { if (!user || !sb) return Promise.resolve(); return sb.from('lifeos_friends').delete().eq('user_id', user.id).eq('friend_id', id).then(function () {}); },
+        /* ---- Sécurité du classement (V4.0) : signaler, bloquer, pseudos interdits ---- */
+        pseudoOk: function (p) {
+          if (!sb) return Promise.resolve(true);
+          return sb.rpc('lifeos_pseudo_bad', { p: String(p || '') }).then(function (r) { return r.error ? true : !r.data; }, function () { return true; });
+        },
+        report: function (id, reason) {
+          if (!user || !sb) return Promise.reject(new Error('Connecte-toi d\'abord.'));
+          return sb.rpc('lifeos_report', { other: id, reason_in: reason }).then(function (r) { if (r.error) throw r.error; return true; });
+        },
+        block: function (id, pseudo) {
+          if (!user || !sb) return Promise.reject(new Error('Connecte-toi d\'abord.'));
+          return sb.rpc('lifeos_block', { other: id }).then(function (r) {
+            if (r.error) throw r.error;
+            var names = store.get('boardBlocked') || {}; names[id] = String(pseudo || 'Joueur').slice(0, 20); store.set('boardBlocked', names);
+            return true;
+          });
+        },
+        unblock: function (id) {
+          if (!user || !sb) return Promise.resolve();
+          return sb.rpc('lifeos_unblock', { other: id }).then(function (r) {
+            if (r.error) throw r.error;
+            var names = store.get('boardBlocked') || {}; delete names[id]; store.set('boardBlocked', names);
+          });
+        },
+        blocked: function () {
+          if (!user || !sb) return Promise.resolve([]);
+          var names = store.get('boardBlocked') || {};
+          return sb.from('lifeos_blocks').select('blocked_id').eq('user_id', user.id).then(function (r) {
+            if (r.error) throw r.error;
+            return (r.data || []).map(function (x) { return { id: x.blocked_id, pseudo: names[x.blocked_id] || 'Joueur bloqué' }; });
+          });
+        }
       },
       on: function (f) { listeners.push(f); return function () { var i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); }; },
       wipe: wipe,
+      /* Supprimer mon compte (règle Apple 5.1.1(v)) : le serveur (Edge Function lifeos-delete-account) efface le compte
+         et toutes ses données ; ici on vide l'appareil (sauf thème et statut d'essai) puis on redémarre. */
+      deleteAccount: function () {
+        if (!user || !sb) return Promise.reject(new Error('Connecte-toi d\'abord à ton compte.'));
+        var P = store.get('push') || {};
+        return sb.functions.invoke('lifeos-delete-account', { body: { push_endpoint: P.endpoint || null } }).then(function (r) {
+          if (r.error || !r.data || !r.data.ok) throw new Error('Suppression impossible pour le moment. Réessaie dans quelques minutes.');
+          frozen = true;
+          try { var PL = window.LifeOSNative && window.LifeOSNative.plugin('Purchases'); if (PL && PL.logOut) PL.logOut().catch(function () {}); } catch (e) {}
+          var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:cleanV9': 1, 'lifeos:trial': 1, 'lifeos:paywallSeen': 1 };
+          store.keys().forEach(function (k) { if (!KEEP[k]) localStorage.removeItem(k); });
+          return sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { user = null; setTimeout(function () { location.reload(); }, 1200); return true; });
+        });
+      },
+      invoke: function (name, body) { if (!sb || !user) return Promise.reject(new Error('indisponible')); return sb.functions.invoke(name, { body: body || {} }).then(function (r) { if (r.error) throw r.error; return r.data; }); },
       rpc: function (name, args) { if (!sb) return Promise.reject(new Error('indisponible')); return sb.rpc(name, args || {}).then(function (r) { if (r.error) throw r.error; return r.data; }); },
       sendCode: function (email) { if (!sb) return Promise.reject(new Error('indisponible')); return sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: /^https?:/.test(location.protocol) ? location.origin + location.pathname : undefined } }).then(function (r) { if (r.error) throw r.error; }); },
       verify: function (email, code) { return sb.auth.verifyOtp({ email: email, token: code, type: 'email' }).then(function (r) { if (r.error) throw r.error; user = r.data.user || (r.data.session && r.data.session.user); return pull(true); }); },
@@ -850,6 +897,7 @@
     pwStyle();
     var dark = p.theme === 'sombre';
     var T = store.get('trial') || {}, canTrial = !T.start, canPay = window.LifeOS.billing.ready();
+    if (window.LIFEOS_NATIVE) canTrial = false; /* iPhone : l'essai gratuit passe par Apple (écran Premium) */
     var info = LOCK_INFO[p.name] || [p.name, 'Cette partie fait partie de Premium.'];
     var price = pwEuro(4.99) + out('/mois');
     function startTrial() { store.set('trial', { start: isoDay(new Date()), choice: 'trial' }); store.set('paywallSeen', true); try { window.LifeOS.push.trial(); } catch (e) {} force(function (n) { return n + 1; }); }
@@ -862,6 +910,13 @@
         h('span', { className: 'pw-padlock', 'aria-hidden': 'true' }, pwIco('lock', 26, 2.2)),
         h('h1', null, out('Cette partie est Premium')),
         h('p', { style: { fontSize: 15, lineHeight: 1.45, color: 'var(--mut)' } }, out(info[1]) + ' ' + (canTrial ? out('Essaie-le 7 jours, avec tout le reste de Premium.') : out('Ton essai est terminé : passe Premium pour le retrouver. Ta progression est gardée.')))),
+      window.LIFEOS_NATIVE ? h('section', { 'aria-label': out('Débloquer'), className: 'pw-hero' },
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, padding: '0 4px 6px', flexWrap: 'wrap' } },
+          h('span', { className: 'pw-per', style: { fontSize: 14 } }, out('À partir de')),
+          h('span', { className: 'pw-price', style: { fontSize: 32 } }, IAP.prices().month),
+          h('span', { className: 'pw-per', style: { fontSize: 14 } }, out('/mois'))),
+        h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { window.LifeOS.showPaywall(''); } }, out('Voir l\'offre Premium')),
+        h('p', { className: 'pw-reas', style: { paddingTop: 2 } }, out('Abonnement Apple · essai gratuit de 7 jours pour un premier abonnement'))) :
       h('section', { 'aria-label': out('Débloquer'), className: 'pw-hero' },
         h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6, padding: '0 4px 6px', flexWrap: 'wrap' } },
           h('span', { className: 'pw-price', style: { fontSize: 32 } }, pwEuro(4.99)),
@@ -872,7 +927,7 @@
         h('p', { className: 'pw-reas', style: { paddingTop: 2 } }, canTrial ? out('Sans carte bancaire pour l\'essai · annulable quand tu veux') : out('Paiement via Polar · annulable quand tu veux')),
         status ? h('p', { role: 'status', className: 'pw-stat rv ' + (status.ok ? 'ok' : 'err') }, status.msg) : null),
       h('button', { type: 'button', className: 'pw-free pr', onClick: function () { window.LifeOS.showPaywall(''); } }, out('Voir tout ce que débloque Premium'), pwIco('right', 16, 2.2)),
-      h('a', { href: 'Parametres.dc.html', className: 'pw-lnk', style: { color: 'var(--mut)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' } }, out('J\'ai un code ou j\'ai déjà payé')));
+      h('a', { href: 'Parametres.dc.html', className: 'pw-lnk', style: { color: 'var(--mut)', display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none' } }, out(window.LIFEOS_NATIVE ? 'J\'ai un code ou un abonnement' : 'J\'ai un code ou j\'ai déjà payé')));
   }
   function Screen(p) { return h(LockScreen, { name: p.name, theme: p.theme, lang: p.lang, rev: p.rev }); }
   class Boundary extends R.Component {
@@ -940,16 +995,98 @@
   }
 
   /* ---------- Réglages et sauvegarde, utilisés par la page Paramètres ---------- */
+  /* ---------- Achats intégrés Apple (app iPhone seulement), via RevenueCat ----------
+     Clé publique du SDK RevenueCat pour iOS (commence par « appl_ ») : RevenueCat → Project settings → API keys.
+     C'est une clé PUBLIQUE (comme la clé Supabase « publishable ») : elle peut être dans le code. Vide = achats fermés.
+     Produits à créer dans App Store Connect (abonnements auto-renouvelables, même groupe) :
+       lifeosxp_premium_mois (5,99 €/mois) et lifeosxp_premium_an (59,99 €/an), avec une offre de lancement « 7 jours gratuits ».
+     Dans RevenueCat : entitlement « premium » relié aux 2 produits, offering « default » (paquets Monthly + Annual). */
+  var REVENUECAT_IOS_KEY = '';
+  var IAP_ENTITLEMENT = 'premium';
+  var IAP_FALLBACK = { month: '5,99 €', year: '59,99 €' };
+  var IAP = (function () {
+    var started = false, linkedTo = null, offers = null, listeners = [];
+    function P() { return window.LifeOSNative && window.LifeOSNative.plugin('Purchases'); }
+    function available() { return !!(window.LIFEOS_NATIVE && REVENUECAT_IOS_KEY && P()); }
+    function apply(ci) {
+      var e = ci && ci.entitlements && ci.entitlements.active && ci.entitlements.active[IAP_ENTITLEMENT];
+      var v = e && e.isActive !== false
+        ? { active: true, until: e.expirationDate ? String(e.expirationDate).slice(0, 10) : null, status: e.periodType === 'TRIAL' ? 'trialing' : 'active', source: 'apple', willRenew: e.willRenew !== false, at: isoDay(new Date()) }
+        : { active: false, source: 'apple', at: isoDay(new Date()) };
+      if (v.active && e.periodType === 'TRIAL' && e.latestPurchaseDate) v.trialStart = String(e.latestPurchaseDate).slice(0, 10);
+      store.set('applePaid', v);
+      if (v.active) { store.set('paid', v); try { if (v.trialStart && window.LifeOS && window.LifeOS.push) window.LifeOS.push.trial(); } catch (x) {} }
+      listeners.forEach(function (f) { try { f(v); } catch (x) {} });
+      return v;
+    }
+    function start() {
+      if (!available()) return Promise.reject(new Error('Achats indisponibles pour le moment.'));
+      if (started) return Promise.resolve(true);
+      started = true;
+      return Promise.resolve(P().configure({ apiKey: REVENUECAT_IOS_KEY })).then(function () {
+        try { P().addCustomerInfoUpdateListener(function (ci) { apply(ci && ci.customerInfo ? ci.customerInfo : ci); }); } catch (e) {}
+        return true;
+      }, function (e) { started = false; throw e; });
+    }
+    /* Relie les achats Apple au compte LifeOS XP (identifiant Supabase) : le Premium suit le compte, et le serveur le voit. */
+    function link() {
+      var C = window.LifeOS && window.LifeOS.cloud, u = C && C.user && C.user();
+      return start().then(function () {
+        if (u && u.id && linkedTo !== u.id) return P().logIn({ appUserID: u.id }).then(function (r) { linkedTo = u.id; return r && r.customerInfo; });
+        return P().getCustomerInfo().then(function (r) { return r && r.customerInfo; });
+      }).then(function (ci) { return apply(ci); });
+    }
+    /* Prévient le serveur (Edge Function lifeos-revenuecat) pour que lifeos_subscriptions soit à jour tout de suite. */
+    function tellServer() { var C = window.LifeOS.cloud; if (!C || !C.user || !C.user()) return Promise.resolve(); return C.invoke('lifeos-revenuecat', { sync: true }).catch(function () {}); }
+    function getOffers() {
+      if (offers) return Promise.resolve(offers);
+      return start().then(function () { return P().getOfferings(); }).then(function (o) {
+        var cur = o && o.current, pk = (cur && cur.availablePackages) || [];
+        function find(t) { return (cur && cur[t === 'MONTHLY' ? 'monthly' : 'annual']) || pk.filter(function (x) { return x.packageType === t; })[0] || null; }
+        var m = find('MONTHLY'), y = find('ANNUAL');
+        if (!m && !y) throw new Error('Offres indisponibles pour le moment.');
+        offers = { month: m, year: y, trial: { month: !!(m && m.product && m.product.introPrice), year: !!(y && y.product && y.product.introPrice) } };
+        var ids = [m, y].filter(Boolean).map(function (x) { return x.product.identifier; });
+        return Promise.resolve(P().checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: ids })).then(function (el) {
+          /* 2 = éligible ; 1 = déjà utilisé ; 0 = inconnu (on garde ce que dit le produit) */
+          [['month', m], ['year', y]].forEach(function (x) { var st = x[1] && el && el[x[1].product.identifier]; if (st && st.status === 1) offers.trial[x[0]] = false; });
+          return offers;
+        }, function () { return offers; });
+      });
+    }
+    function buy(yearly) {
+      return getOffers().then(function (o) {
+        var pkg = yearly ? (o.year || o.month) : (o.month || o.year);
+        return P().purchasePackage({ aPackage: pkg });
+      }).then(function (r) { var v = apply(r && r.customerInfo); tellServer(); return v; }, function (e) {
+        if (e && (e.userCancelled || String(e.code) === '1')) { var x = new Error(out('Achat annulé.')); x.cancelled = true; throw x; }
+        throw new Error(out('L\'achat n\'a pas abouti. Réessaie dans un moment.'));
+      });
+    }
+    function restore() {
+      return start().then(function () { return P().restorePurchases(); }).then(function (r) { var v = apply(r && r.customerInfo); tellServer(); return v; });
+    }
+    function redeemCode() { return start().then(function () { return P().presentCodeRedemptionSheet(); }); }
+    return {
+      available: available, link: link, offers: getOffers, buy: buy, restore: restore, redeemCode: redeemCode,
+      prices: function () { var o = offers || {}; return { month: (o.month && o.month.product.priceString) || IAP_FALLBACK.month, year: (o.year && o.year.product.priceString) || IAP_FALLBACK.year, trial: o.trial || { month: true, year: true } }; },
+      get: function () { return store.get('applePaid') || null; },
+      on: function (f) { listeners.push(f); return function () { var i = listeners.indexOf(f); if (i >= 0) listeners.splice(i, 1); }; },
+      manageUrl: 'https://apps.apple.com/account/subscriptions'
+    };
+  })();
   window.LifeOS = {
     settings: SETTINGS,
     share: function (d) { try { window.dispatchEvent(new CustomEvent('lifeos-share', { detail: d || {} })); } catch (e) {} },
     plan: function () { return planInfo(); },
     billing: {
-      ready: function () { return !!(BILLING.month || BILLING.year); },
-      portal: function () { return BILLING.portal || ''; },
+      ios: function () { return !!window.LIFEOS_NATIVE; },
+      ready: function () { return window.LIFEOS_NATIVE ? IAP.available() : !!(BILLING.month || BILLING.year); },
+      portal: function () { return window.LIFEOS_NATIVE ? IAP.manageUrl : (BILLING.portal || ''); },
       checkout: function (yearly) {
+        if (window.LIFEOS_NATIVE) return IAP.buy(!!yearly);
         var link = yearly ? (BILLING.year || BILLING.month) : (BILLING.month || BILLING.year);
-        if (!link) return Promise.reject(new Error('Le paiement n\'est pas encore ouvert. Pendant la bêta, profite de l\'essai gratuit.'));
+        if (!link) return Promise.reject(new Error('Le paiement n\'est pas encore ouvert. En attendant, profite de l\'essai gratuit ou d\'un code.'));
         var C = window.LifeOS.cloud, u = C && C.user && C.user();
         if (!u || !u.email) return Promise.reject(new Error('Crée d\'abord ton compte (Paramètres → Compte et sauvegarde), avec l\'e-mail que tu utiliseras pour payer.'));
         if (!window.confirm(out('Important : sur la page de paiement, utilise exactement cet e-mail :') + '\n\n' + u.email + '\n\n' + out('C\'est lui qui active ton Premium. Avec un autre e-mail, LifeOS XP ne retrouvera pas ton paiement.'))) return Promise.reject(new Error(out('Paiement annulé.')));
@@ -958,17 +1095,24 @@
         var w = window.open(url, '_blank'); if (w) { try { w.opener = null; } catch (e) {} } else location.href = url;
         return Promise.resolve(true);
       },
+      /* Premium reconnu quelle que soit la source : serveur (Polar ou Apple, par compte) + Apple sur cet iPhone. */
       refresh: function () {
         var C = window.LifeOS.cloud, u = C && C.user && C.user();
-        if (!u || !C.rpc) return Promise.resolve(store.get('paid') || null);
-        return C.rpc('lifeos_my_premium').then(function (r) {
-          var v = { active: !!(r && r.active), until: r && r.period_end ? String(r.period_end).slice(0, 10) : null, status: r && r.status, at: isoDay(new Date()) };
+        var srv = (!u || !C.rpc) ? Promise.resolve(null) : C.rpc('lifeos_my_premium').then(function (r) { return { active: !!(r && r.active), until: r && r.period_end ? String(r.period_end).slice(0, 10) : null, status: r && r.status, source: r && r.source }; }, function () { return undefined; });
+        var apl = IAP.available() ? IAP.link().catch(function () { return IAP.get(); }) : Promise.resolve(null);
+        return Promise.all([srv, apl]).then(function (x) {
+          var a = x[0], b = x[1];
+          if (a === undefined && !(b && b.active)) return store.get('paid') || null; /* serveur injoignable : on garde l'état connu */
+          var best = (b && b.active) ? b : (a && a.active) ? a : (a || b || { active: false });
+          var v = { active: !!best.active, until: best.until || null, status: best.status, source: best.source || null, at: isoDay(new Date()) };
           store.set('paid', v); return v;
-        }, function () { return store.get('paid') || null; });
+        });
       }
     },
+    iap: IAP,
     codes: {
       redeem: function (raw) {
+        if (window.LIFEOS_NATIVE) return Promise.reject(new Error('Sur iPhone, les codes s\'échangent avec l\'écran Apple : touche « Échanger un code »'));
         var code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
         if (code.length < 3) return Promise.reject(new Error('Entre ton code.'));
         var dev = store.get('deviceId'); if (!dev) { dev = 'd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); store.set('deviceId', dev); }
@@ -1042,8 +1186,32 @@
       function b64(s) { var p = '='.repeat((4 - s.length % 4) % 4), raw = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i); return out; }
       function ios() { return /iPhone|iPad|iPod/i.test(navigator.userAgent || ''); }
       function standalone() { try { return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (e) { return false; } }
-      function supported() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && /^https:/.test(location.protocol); }
+      function supported() { if (window.LIFEOS_NATIVE) return true; return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && /^https:/.test(location.protocol); }
+      /* App iPhone : notifications Apple (APNs) via le plugin PushNotifications, au lieu du Web Push */
+      function PN() { return window.LifeOSNative && window.LifeOSNative.plugin('PushNotifications'); }
+      if (window.LIFEOS_NATIVE) {
+        try { var pn0 = PN(); if (pn0) pn0.addListener('pushNotificationActionPerformed', function () { try { if (!/[?&]ci=1/.test(location.search)) location.search = '?ci=1'; } catch (e) {} }); } catch (e) {}
+      }
+      function nativeEnable(hour) {
+        var P = PN(), C = window.LifeOS.cloud;
+        if (!P) return Promise.reject(new Error('Notifications indisponibles sur cet appareil. Utilise le rappel agenda.'));
+        return P.requestPermissions().then(function (r) {
+          if (!r || r.receive !== 'granted') throw new Error('Notifications refusées. Tu peux les réactiver dans Réglages → LifeOS XP → Notifications.');
+          return new Promise(function (res, rej) {
+            var hs = [], done = false;
+            function end() { done = true; hs.forEach(function (h) { try { Promise.resolve(h).then(function (x) { x && x.remove && x.remove(); }); } catch (e) {} }); }
+            hs.push(P.addListener('registration', function (t) { if (done) return; end(); res(t && t.value); }));
+            hs.push(P.addListener('registrationError', function () { if (done) return; end(); rej(new Error('Le téléphone ne répond pas. Réessaie, ou utilise le rappel agenda.')); }));
+            setTimeout(function () { if (!done) { end(); rej(new Error('Le téléphone ne répond pas. Réessaie, ou utilise le rappel agenda.')); } }, 20000);
+            P.register();
+          });
+        }).then(function (token) {
+          if (!token) throw new Error('Le téléphone ne répond pas. Réessaie, ou utilise le rappel agenda.');
+          return C.rpc('lifeos_push_subscribe_ios', { token_in: token, hour: hour, tz: tz() }).then(function () { store.set('push', { on: true, hour: hour, at: isoDay(new Date()), endpoint: 'apns:' + token }); trial(); return true; });
+        });
+      }
       function state() {
+        if (window.LIFEOS_NATIVE) { var PS = store.get('push'); return PS && PS.on ? 'on' : 'off'; }
         if (!supported()) return ios() && !standalone() ? 'ios-home' : 'unsupported';
         if (ios() && !standalone()) return 'ios-home';
         if (Notification.permission === 'denied') return 'denied';
@@ -1053,6 +1221,7 @@
       function enable(hour) {
         hour = Math.max(0, Math.min(23, Number(hour) || (store.get('profile') || {}).ciHour || 21));
         var C = window.LifeOS.cloud;
+        if (window.LIFEOS_NATIVE) return nativeEnable(hour).catch(function (e) { var m = (e && e.message) || ''; throw new Error(/Notifications|téléphone|Réglages/.test(m) ? m : 'Connexion au serveur impossible pour le moment. Réessaie plus tard, ou utilise le rappel agenda.'); });
         if (!supported()) return Promise.reject(new Error(state() === 'ios-home' ? 'Ajoute d\'abord l\'appli à ton écran d\'accueil (Partager → Sur l\'écran d\'accueil), puis ouvre-la depuis l\'icône.' : 'Ton navigateur ne gère pas les notifications. Utilise le rappel agenda.'));
         var guard = new Promise(function (_, rej) { setTimeout(function () { rej(new Error('Le téléphone ne répond pas. Réessaie, ou utilise le rappel agenda.')); }, 20000); });
         return Promise.race([guard, Notification.requestPermission().then(function (perm) {
@@ -1068,6 +1237,7 @@
       }
       function disable() {
         var P = store.get('push') || {}; store.set('push', { on: false, hour: P.hour });
+        if (window.LIFEOS_NATIVE) { return P.endpoint ? window.LifeOS.cloud.rpc('lifeos_push_unsubscribe', { endpoint_in: P.endpoint }).catch(function () {}) : Promise.resolve(); }
         return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
           if (!sub) return; var ep = sub.endpoint; return sub.unsubscribe().then(function () { return window.LifeOS.cloud.rpc('lifeos_push_unsubscribe', { endpoint_in: ep }).catch(function () {}); });
         }).catch(function () {});
@@ -1078,9 +1248,9 @@
       }
       /* Essai Premium : on donne au serveur le jour de début, il envoie au jour 5 « ton essai finit dans 2 jours » à la place du message du soir. */
       function trial() {
-        var P = store.get('push') || {}, T = store.get('trial') || {};
-        if (!P.on || !P.endpoint || !T.start || !window.LifeOS.cloud) return Promise.resolve(false);
-        return window.LifeOS.cloud.rpc('lifeos_push_trial', { endpoint_in: P.endpoint, start_in: T.start }).then(function () { return true; }, function () { return false; });
+        var P = store.get('push') || {}, T = store.get('trial') || {}, A = store.get('applePaid') || {}, start = window.LIFEOS_NATIVE ? A.trialStart : T.start;
+        if (!P.on || !P.endpoint || !start || !window.LifeOS.cloud) return Promise.resolve(false);
+        return window.LifeOS.cloud.rpc('lifeos_push_trial', { endpoint_in: P.endpoint, start_in: start }).then(function () { return true; }, function () { return false; });
       }
       return { supported: supported, state: state, enable: enable, disable: disable, test: test, trial: trial, get: function () { return store.get('push'); } };
     })(),
@@ -1339,7 +1509,7 @@
       /* on garde seulement les réglages d'affichage et les marqueurs de mise à jour (sinon d'anciennes données reviendraient) */
       var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:planV8': 1, 'lifeos:cleanV9': 1, 'lifeos:sync': 1,
         /* statut Premium gardé : sinon « Supprimer tout » redonnerait un essai gratuit à l'infini */
-        'lifeos:trial': 1, 'lifeos:premiumUntil': 1, 'lifeos:paid': 1, 'lifeos:codesUsed': 1, 'lifeos:deviceId': 1, 'lifeos:discount': 1, 'lifeos:paywallSeen': 1 };
+        'lifeos:trial': 1, 'lifeos:premiumUntil': 1, 'lifeos:paid': 1, 'lifeos:applePaid': 1, 'lifeos:codesUsed': 1, 'lifeos:deviceId': 1, 'lifeos:discount': 1, 'lifeos:paywallSeen': 1 };
       store.keys().forEach(function (k) { if (!KEEP[k] && k !== 'lifeos:settings') localStorage.removeItem(k); });
       try { var S = JSON.parse(localStorage.getItem('lifeos:settings') || '{}') || {}; localStorage.setItem('lifeos:settings', JSON.stringify({ lang: S.lang || 'fr', currency: S.currency || '€', name: '' })); } catch (e) {}
       try { localStorage.setItem('lifeos:shared:habits', '[]'); } catch (e) {}
@@ -1883,9 +2053,14 @@
     return true;
   }
 
+  /* Pages légales : dans le dossier legal/ (en ligne sur GitHub Pages, et embarquées dans l'app iPhone). */
+  function legalUrl(page) { var f = 'legal/' + page + (SETTINGS.lang === 'en' ? '-en' : '') + '.html'; return window.LIFEOS_NATIVE ? 'https://raphaelbalaka9-ui.github.io/lifeos/' + f : f; }
   function Paywall(p) {
     pwStyle();
-    var y1 = R.useState(false), yearly = y1[0] && !!BILLING.year, setYearly = y1[1];
+    var ios = !!window.LIFEOS_NATIVE;
+    var y1 = R.useState(false), yearly = y1[0] && (ios || !!BILLING.year), setYearly = y1[1];
+    var o1 = R.useState(0), bumpOffers = o1[1], b1 = R.useState(false), iapBusy = b1[0], setIapBusy = b1[1];
+    R.useEffect(function () { if (ios && IAP.available()) IAP.offers().then(function () { bumpOffers(Date.now()); }, function () {}); }, []);
     var dark = p.theme === 'sombre';
     function go(choice) {
       var T = store.get('trial') || {};
@@ -1907,15 +2082,29 @@
     var a5 = R.useState(false), busy = a5[0], setBusy = a5[1];
     var a6 = R.useState(''), acctInfo = a6[0], setAcctInfo = a6[1];
     var PLn = planInfo(), pct = PLn.discount ? Number(PLn.discount.pct) || 0 : 0;
-    var gift = !!PLn.giftUntil || PLn.paid, trial = !used && !gift;
+    var gift = !!PLn.giftUntil || PLn.paid, IP = IAP.prices();
+    var trial = ios ? (!gift && !!IP.trial[yearly ? 'year' : 'month']) : (!used && !gift);
+    if (ios) pct = 0; /* sur iPhone, pas de codes de réduction maison : seulement les offer codes Apple */
     var canPay = !gift && window.LifeOS.billing.ready();
     var basePrice = yearly ? 49 : 4.99, netPrice = Math.round(basePrice * (100 - pct)) / 100;
-    var per = yearly ? out('/an') : out('/mois'), priceTxt = pwEuro(netPrice) + per;
+    var per = yearly ? out('/an') : out('/mois'), priceTxt = (ios ? (yearly ? IP.year : IP.month) : pwEuro(netPrice)) + per;
     var monthly = pwEuro(Math.round(netPrice / 12 * 100) / 100);
     var giftCode = ((store.get('codesUsed') || []).filter(function (c) { return c.kind === 'premium_days'; }).pop() || {}).code;
     var Cloud = window.LifeOS.cloud;
 
-    function pay() { setStatus(null); if (!pwCheckout(yearly, setStatus)) { setAcct('email'); setAcctErr(''); setAcctInfo(''); } }
+    function pay() { if (ios) return buyIOS(); setStatus(null); if (!pwCheckout(yearly, setStatus)) { setAcct('email'); setAcctErr(''); setAcctInfo(''); } }
+    /* iPhone : achat intégré Apple. Pas besoin de compte : les achats se relient au compte LifeOS XP dès qu'il est connecté. */
+    function buyIOS() {
+      if (iapBusy) return; setIapBusy(true); setStatus(null);
+      IAP.buy(yearly).then(function (v) { setIapBusy(false); if (v && v.active) { store.set('paywallSeen', true); setStatus({ ok: true, msg: out('🎉 Bienvenue dans Premium !') }); setTimeout(function () { p.onDone(); }, 900); } else setStatus({ ok: false, msg: out('L\'achat n\'a pas abouti. Réessaie dans un moment.') }); },
+        function (e) { setIapBusy(false); if (!(e && e.cancelled)) setStatus({ ok: false, msg: (e && e.message) || out('Achat impossible pour le moment.') }); });
+    }
+    function restoreIOS() {
+      if (iapBusy) return; setIapBusy(true); setStatus(null);
+      IAP.restore().then(function (v) { setIapBusy(false); setStatus(v && v.active ? { ok: true, msg: out('✅ Achats restaurés : Premium est actif.') } : { ok: false, msg: out('Aucun abonnement trouvé sur ce compte Apple.') }); if (v && v.active) { store.set('paywallSeen', true); setTimeout(function () { p.onDone(); }, 900); } },
+        function () { setIapBusy(false); setStatus({ ok: false, msg: out('Restauration impossible pour le moment. Réessaie.') }); });
+    }
+    function codeIOS() { IAP.redeemCode().then(function () { setTimeout(function () { window.LifeOS.billing.refresh().then(function (v) { if (v && v.active) { store.set('paywallSeen', true); p.onDone(); } }); }, 1500); }, function () { setStatus({ ok: false, msg: out('Écran des codes indisponible pour le moment.') }); }); }
     function sendCode() {
       var m = email.trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { setAcctErr(out('Vérifie ton e-mail, il manque quelque chose.')); return; }
@@ -1939,17 +2128,19 @@
       : p.why === 'hit2' ? out('Tu encaisses déjà et ton Boss perd des PV. Premium te donne tout pour garder le rythme.')
       : out('Tout LifeOS XP pour faire avancer ton business sans sacrifier tes études.');
     var title = gift ? (PLn.paid ? out('Tu es Premium') : out('Premium t\'est offert')) : trial ? out('Essaie Premium, 7 jours gratuits') : out('Passe à Premium');
-    var note = gift ? (PLn.paid ? out('Merci pour ton soutien. Tout est débloqué.') : out('Ton code active Premium jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '. ' + out('Rien à payer.'))
+    var note = ios && !gift ? (trial ? out('7 jours gratuits, puis') + ' ' + priceTxt + '.' : priceTxt + '.') + ' ' + (yearly ? out('Abonnement d\'un an') : out('Abonnement d\'un mois')) + ', ' + out('renouvelé automatiquement.')
+      : gift ? (PLn.paid ? out('Merci pour ton soutien. Tout est débloqué.') : out('Ton code active Premium jusqu\'au') + ' ' + PLn.giftUntil.split('-').reverse().join('/') + '. ' + out('Rien à payer.'))
       : trial ? out('Gratuit 7 jours, puis') + ' ' + priceTxt + '.' + (yearly ? ' ' + out('Soit') + ' ' + monthly + out('/mois') + '.' : '')
       : yearly ? out('Soit') + ' ' + monthly + out('/mois') + ', ' + out('2 mois offerts.') : out('Sans engagement, tu gardes tout ton historique.');
-    var reassure = gift ? out('Tu peux revenir à la version gratuite quand tu veux') : trial ? out('Sans carte bancaire pour l\'essai · annulable quand tu veux') : out('Paiement via Polar · annulable quand tu veux');
-    var perks = ['Les 9 Boss d\'argent', 'Joker et mode pause', 'Notifications du soir', 'Planning', 'Focus', 'Sport', 'Classement et trophées', 'Succès et coffres', 'Stats business', 'Boss en équipe'];
-    var steps = [['J1', 'Tout est débloqué', 'Les 9 Boss, Planning, Focus, Sport, classement…'], ['J5', 'Une notification de rappel', 'Tu sais exactement quand l\'essai se termine.'], ['J7', 'Tu choisis', 'Premium, ou la version gratuite : niveaux, kill list, check-in.']];
+    var reassure = ios && !gift ? out('Paiement sur ton compte Apple · annulable quand tu veux') : gift ? out('Tu peux revenir à la version gratuite quand tu veux') : trial ? out('Sans carte bancaire pour l\'essai · annulable quand tu veux') : out('Paiement via Polar · annulable quand tu veux');
+    var perks = ['Les 9 Boss d\'argent', 'Objectifs', 'Planning', 'Focus', 'Sport', 'Habitudes', 'Classement et trophées', 'Kill list long terme'];
+    var steps = ios ? [['J1', 'Tout est débloqué', 'Les 9 Boss, Planning, Focus, Sport, classement…'], ['J5', 'Une notification de rappel', 'Si tu as activé les notifications : l\'essai finit dans 2 jours.'], ['J7', 'L\'abonnement démarre', 'Sauf si tu l\'annules au moins 24 h avant, dans Réglages → ton nom → Abonnements.']]
+      : [['J1', 'Tout est débloqué', 'Les 9 Boss, Planning, Focus, Sport, classement…'], ['J5', 'Une notification de rappel', 'Tu sais exactement quand l\'essai se termine.'], ['J7', 'Tu choisis', 'Premium, ou la version gratuite : niveaux, kill list, check-in.']];
     var freeLabel = gift ? out('Continuer') : out('Continuer avec la version gratuite');
 
     var acctBox = acct === 'email' ? h('div', { key: 'ae', className: 'rv', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
         h('p', { className: 'pw-b' }, out('Dernière étape : ton e-mail')),
-        h('p', { className: 'pw-small' }, out('C\'est lui qui active Premium sur ton compte LifeOS. Pas de mot de passe : on t\'envoie un code à 6 chiffres.')),
+        h('p', { className: 'pw-small' }, out('C\'est lui qui active Premium sur ton compte LifeOS XP. Pas de mot de passe : on t\'envoie un code à 6 chiffres.')),
         h('label', { htmlFor: 'pw-email', className: 'pw-lbl' }, out('Ton e-mail')),
         h('input', { id: 'pw-email', className: 'pw-in', type: 'email', inputMode: 'email', autoComplete: 'email', placeholder: 'toi@exemple.com', value: email, autoFocus: true,
           onChange: function (e) { setEmail(e.target.value); setAcctErr(''); }, onKeyDown: function (e) { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } } }),
@@ -1976,7 +2167,11 @@
         h('p', { className: 'pw-small', style: { textAlign: 'center' } }, out('Avec ta sauvegarde, l\'app se recharge. Rouvre ensuite Premium depuis Paramètres pour payer.')))
       : null;
 
-    var planBtns = h('div', { key: 'pb', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+    var planBtns = ios ? h('div', { key: 'pb', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
+      gift ? h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { go('gift'); } }, out('C\'est parti avec Premium'))
+        : canPay ? h('button', { type: 'button', className: 'pw-btn pr', disabled: iapBusy, onClick: buyIOS }, iapBusy ? out('Un instant…') : trial ? out('Commencer mes 7 jours gratuits') : out('S\'abonner') + ' · ' + priceTxt)
+        : h('button', { type: 'button', className: 'pw-btn', disabled: true }, out('Achats indisponibles pour le moment')))
+      : h('div', { key: 'pb', style: { display: 'flex', flexDirection: 'column', gap: 10 } },
       gift ? h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { go('gift'); } }, out('C\'est parti avec Premium'))
         : trial ? h('button', { type: 'button', className: 'pw-btn pr', onClick: function () { go('trial'); } }, out('Commencer mes 7 jours gratuits'))
         : canPay ? h('button', { type: 'button', className: 'pw-btn pr', onClick: pay }, pwIco('card', 20), out('Payer maintenant') + ' · ' + priceTxt)
@@ -1984,20 +2179,26 @@
       trial && canPay ? h('button', { type: 'button', className: 'pw-btn2 pr', onClick: pay }, pwIco('card', 20), out('Payer maintenant') + ' · ' + priceTxt) : null);
 
     var hero = h('section', { 'aria-label': out('Prix et paiement'), className: 'pw-hero' },
-      BILLING.year && !gift ? h('div', { role: 'group', 'aria-label': out('Choisir la formule'), className: 'pw-seg' },
-        h('button', { type: 'button', className: 'pr', 'aria-pressed': yearly ? 'false' : 'true', onClick: function () { setYearly(false); } }, out('Mois'), h('small', null, pwEuro(4.99))),
+      (ios || BILLING.year) && !gift ? h('div', { role: 'group', 'aria-label': out('Choisir la formule'), className: 'pw-seg' },
+        h('button', { type: 'button', className: 'pr', 'aria-pressed': yearly ? 'false' : 'true', onClick: function () { setYearly(false); } }, out('Mois'), h('small', null, ios ? IP.month : pwEuro(4.99))),
         h('button', { type: 'button', className: 'pr', 'aria-pressed': yearly ? 'true' : 'false', onClick: function () { setYearly(true); } }, out('Année'), h('small', null, out('2 mois offerts')))) : null,
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: 6 } },
         (pct && !gift) || (gift && !PLn.paid) ? h('span', { className: 'pw-old' }, pwEuro(basePrice) + per) : null,
-        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } }, h('span', { className: 'pw-price' }, gift ? '0 €' : pwEuro(netPrice)), gift ? null : h('span', { className: 'pw-per' }, per)),
+        h('div', { style: { display: 'flex', alignItems: 'baseline', gap: 6 } }, h('span', { className: 'pw-price' }, gift ? '0 €' : ios ? (yearly ? IP.year : IP.month) : pwEuro(netPrice)), gift ? null : h('span', { className: 'pw-per' }, per)),
         pct && !gift ? h('span', { className: 'pw-pill' }, out('Code') + ' ' + PLn.discount.code + ' : -' + pct + ' %')
           : gift && !PLn.paid && giftCode ? h('span', { className: 'pw-pill' }, out('Code') + ' ' + giftCode + ' : ' + out('Premium offert')) : null,
         h('p', { className: 'pw-note' }, note)),
       acct ? acctBox : planBtns,
       acct ? null : h('p', { className: 'pw-reas' }, reassure),
+      ios && !gift ? h('p', { className: 'pw-reas', style: { textAlign: 'left' } }, out('Abonnement à renouvellement automatique.') + ' ' + (trial ? out('L\'essai gratuit de 7 jours est réservé à un premier abonnement ; à la fin de l\'essai,') + ' ' + priceTxt + ' ' + out('est prélevé sur ton compte Apple.') + ' ' : out('Le paiement est prélevé sur ton compte Apple à la confirmation.') + ' ') + out('L\'abonnement se renouvelle automatiquement au même prix, sauf si tu l\'annules au moins 24 h avant la fin de la période en cours. Gère ou annule-le dans Réglages → ton nom → Abonnements.')) : null,
+      ios ? h('div', { className: 'pw-lnks' },
+        h('button', { type: 'button', className: 'pw-lnk pr', disabled: iapBusy, onClick: restoreIOS }, out('Restaurer mes achats')),
+        h('a', { className: 'pw-lnk', href: legalUrl('conditions'), target: '_blank', rel: 'noopener', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'underline' } }, out('Conditions d\'utilisation')),
+        h('a', { className: 'pw-lnk', href: legalUrl('confidentialite'), target: '_blank', rel: 'noopener', style: { display: 'inline-flex', alignItems: 'center', textDecoration: 'underline' } }, out('Confidentialité'))) : null,
       status ? h('p', { role: 'status', className: 'pw-stat rv ' + (status.ok ? 'ok' : 'err') }, status.msg) : null);
 
-    var codeCard = gift ? null : h('section', { className: 'pw-code' },
+    var codeCard = gift ? null : ios ? h('section', { className: 'pw-code' },
+      h('button', { type: 'button', className: 'pr', onClick: codeIOS }, pwIco('ticket', 20), out('J\'ai un code'), pwIco('right', 18, 2, 'pw-chev'))) : h('section', { className: 'pw-code' },
       h('button', { type: 'button', className: 'pr', 'aria-expanded': codeOpen ? 'true' : 'false', onClick: function () { setCodeOpen(!codeOpen); } },
         pwIco('ticket', 20), out('J\'ai un code'), pwIco('chev', 18, 2, 'pw-chev' + (codeOpen ? ' up' : ''))),
       codeOpen ? h('div', { className: 'pw-codebox rv' },
