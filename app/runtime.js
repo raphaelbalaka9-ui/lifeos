@@ -19,6 +19,8 @@
 
   /* ---------- Réglages (langue, prénom, devise) ---------- */
   var SETTINGS = Object.assign({ lang: 'fr', name: '', currency: '€', rate: 52.44, rateDate: '2026-11-09' }, store.get('settings') || {});
+  /* Nouvel utilisateur à Maurice (fuseau horaire) : roupies par défaut. Il peut changer à l'onboarding ou dans Paramètres. */
+  if (!store.get('settings')) { try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Indian/Mauritius') SETTINGS.currency = 'Rs'; } catch (e) {} }
 
   /* ---------- Devise : tout est enregistré en euros, l'affichage est converti ----------
      Changer de devise ne touche jamais aux données : seuls l'affichage et la saisie passent par le taux du jour.
@@ -1815,7 +1817,18 @@
     var pushSt = window.LifeOS && window.LifeOS.push ? window.LifeOS.push.state() : 'unsupported';
     var start = A.rev >= 0 ? REV[A.rev][1] : 0, isLaunch = A.rev === 0 || A.biz === 'Pas encore lancé';
     var firstBoss = isLaunch ? ['Le Démarrage', 5, 'launch', 5000] : (BOSS[start] || BOSS[0] || ['Le Gardien des 100 €', 100, 'total', 10000]);
-    var bossSub = function (b) { return b[2] === 'launch' ? out('Boss 0 · 5 étapes pour lancer ton business') : b[2] === 'total' ? b[1] + ' € gagnés au total' : b[1].toLocaleString('fr-FR') + ' € en un mois'; };
+    var bossSub = function (b) { return b[2] === 'launch' ? out('Boss 0 · 5 étapes pour lancer ton business') : b[2] === 'total' ? out(b[1] + ' € gagnés au total') : out(b[1].toLocaleString('fr-FR') + ' € en un mois'); };
+    /* Tranches de revenu affichées dans la monnaie choisie, en chiffres ronds (2 chiffres significatifs). On stocke toujours REV[i][0] (en euros). */
+    var REV_B = [[0, 0], [0, 100], [100, 500], [500, 1000], [1000, 2000], [2000, 5000], [5000, 0]];
+    var round2 = function (v) { if (v < 10) return Math.round(v); var p = Math.pow(10, Math.floor(Math.log10(v)) - 1); return Math.round(v / p) * p; };
+    var revLabel = function (i) {
+      var s = cur(); if (s === '€') return REV[i][0];
+      var en = SETTINGS.lang === 'en', m = function (e) { return fmtNum(round2(eurTo(e, s))) + ' ' + s; }, b = REV_B[i];
+      if (i === 0) return '0 ' + s;
+      if (i === 1) return (en ? 'Less than ' : 'Moins de ') + m(b[1]);
+      if (i === 6) return (en ? 'More than ' : 'Plus de ') + m(b[0]);
+      return m(b[0]).replace(' ' + s, '') + (en ? ' to ' : ' à ') + m(b[1]);
+    };
     var N = 7, set = function (patch) { setA(function (x) { return Object.assign({}, x, patch); }); };
     var next = function () { setStep(function (s0) { return Math.min(N - 1, s0 + 1); }); }, back = function () { setStep(function (s0) { return Math.max(0, s0 - 1); }); };
     function finish() {
@@ -1851,8 +1864,15 @@
       body = q('2 / 5', 'Ton business, c\'est quoi ?', 'Tu pourras changer plus tard.').concat([h('div', { key: 'c', style: { display: 'flex', flexDirection: 'column', gap: 8 } }, BIZ.map(function (b) { return chip(b, A.biz === b, function () { set({ biz: b, tasks: [] }); setTimeout(next, 220); }); }))]);
       cta = null;
     } else if (step === 3) {
-      body = q('3 / 5', 'Combien tu gagnes par mois en ce moment ?', 'Pour choisir ton premier Boss. Sois honnête, personne ne le voit.').concat([h('div', { key: 'c', style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 } }, REV.map(function (r, i) { return chip(r[0], A.rev === i, function () { set({ rev: i }); }, 'r' + i); })),
-        A.rev >= 0 ? h('div', { key: 'b', style: { display: 'flex', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, background: C.strong, color: C.strongInk, animation: 'lifeos-sheet .3s cubic-bezier(.23,1,.32,1)' } }, h('span', { 'aria-hidden': 'true', style: { width: 52, height: 52, flex: 'none', borderRadius: '50%', background: 'radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%, #3a3b40 100%)' } }), h('span', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('span', { style: { fontSize: 12, fontWeight: 700, opacity: 0.7 } }, out('Ton premier Boss')), h('b', { style: { fontSize: 18, fontWeight: 800 } }, firstBoss[0]), h('span', { style: { fontSize: 12.5, fontWeight: 600, opacity: 0.7 } }, bossSub(firstBoss)))) : null]);
+      body = q('3 / 5', 'Combien tu gagnes par mois en ce moment ?', 'Pour choisir ton premier Boss. Sois honnête, personne ne le voit.').concat([
+        h('div', { key: 'cur', role: 'group', 'aria-label': out('Ta monnaie'), style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 } },
+          [h('span', { key: 'l', style: { fontSize: 13, fontWeight: 700, color: C.mut, flex: 'none', marginRight: 2 } }, out('Ta monnaie'))].concat(CUR_ORDER.map(function (s) {
+            var on = cur() === s;
+            return h('button', { key: s, type: 'button', className: 'lifeos-press', 'aria-pressed': on ? 'true' : 'false', title: CURS[s].label, onClick: function () { if (window.LifeOS) window.LifeOS.set({ currency: s }); set({ cur: s }); },
+              style: { flex: 'none', border: 0, borderRadius: 999, minHeight: 36, padding: '0 14px', font: 'inherit', fontSize: 13.5, fontWeight: 800, cursor: 'pointer', background: on ? C.strong : C.card, color: on ? C.strongInk : C.ink } }, s);
+          }))),
+        h('div', { key: 'c', style: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 } }, REV.map(function (r, i) { return chip(revLabel(i), A.rev === i, function () { set({ rev: i }); }, 'r' + i); })),
+        A.rev >= 0 ? h('div', { key: 'b', style: { display: 'flex', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, background: C.strong, color: C.strongInk, animation: 'lifeos-sheet .3s cubic-bezier(.23,1,.32,1)' } }, h('span', { 'aria-hidden': 'true', style: { width: 52, height: 52, flex: 'none', borderRadius: '50%', background: 'radial-gradient(circle at 32% 28%, #b9bbc0 0 6%, #5d5f65 22%, #26272b 55%, #0d0e10 78%, #3a3b40 100%)' } }), h('span', { style: { display: 'flex', flexDirection: 'column', gap: 2 } }, h('span', { style: { fontSize: 12, fontWeight: 700, opacity: 0.7 } }, out('Ton premier Boss')), h('b', { style: { fontSize: 18, fontWeight: 800 } }, out(firstBoss[0])), h('span', { style: { fontSize: 12.5, fontWeight: 600, opacity: 0.7 } }, bossSub(firstBoss)))) : null]);
       cta = primary('Continuer', next, A.rev < 0);
     } else if (step === 4) {
       var sug = sugFor(A.biz);

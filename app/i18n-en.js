@@ -220,5 +220,8 @@ window.LIFEOS_EN = [
   ["Durée du Focus", "Focus length"], ["Sur quoi tu te concentres ? (facultatif)", "What are you focusing on? (optional)"], ["Aucune tâche (Focus libre)", "No task (free Focus)"], ["Tâche du Focus", "Focus task"], ["Tu n'as pas de tâche ouverte : le Focus marche quand même. Ajoute une tâche dans « Tâches » pour la choisir ici.", "You have no open task: Focus still works. Add a task in “Tasks” to pick it here."], ["Termine maintenant et compte le temps déjà fait", "Finish now and count the time already done"],
 
   /* ----- Filet de sécurité ----- */
-  ["Cette page a eu un souci.", "This page ran into a problem."]
+  ["Cette page a eu un souci.", "This page ran into a problem."],
+
+  /* ----- Onboarding : monnaie ----- */
+  ["Ta monnaie", "Your currency"], ["gagnés au total", "earned in total"], ["en un mois", "in one month"]
 ];
