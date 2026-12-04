@@ -1,0 +1,17 @@
+/* LifeOS XP · pages légales (confidentialité, conditions). Thème clair/sombre selon l'appareil. */
+:root { color-scheme: light dark; --bg: #edeef0; --card: #ffffff; --ink: #0d0e10; --mut: #5c6067; --line: rgba(13,14,16,.1); }
+@media (prefers-color-scheme: dark) { :root { --bg: #0b0b0c; --card: #151517; --ink: #f2f2f3; --mut: #8e9096; --line: rgba(255,255,255,.1); } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; padding: max(20px, env(safe-area-inset-top)) 16px 60px; }
+main { max-width: 720px; margin: 0 auto; background: var(--card); border-radius: 24px; padding: 28px 22px; }
+h1 { font: 700 30px/1.1 'Urbanist', 'Manrope', system-ui, sans-serif; letter-spacing: -.02em; margin: 0 0 6px; }
+h2 { font-size: 19px; margin: 28px 0 8px; }
+p, li { color: var(--ink); }
+.mut { color: var(--mut); font-size: 14px; }
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+a { color: inherit; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+.lang { display: inline-block; margin-bottom: 18px; font-size: 14px; font-weight: 700; }
+.todo { background: #ffe9a8; color: #3a2a00; padding: 0 4px; border-radius: 4px; }

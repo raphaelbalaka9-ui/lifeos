@@ -140,7 +140,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
   - `shared:<clé>` : données communes (`SHARED` : habits, revenus, tasks, focusLog, checkins, paliers, focusRun…).
   - Les clés `TRANSIENT` ne sont jamais sauvegardées.
   - `LifeOS.peek(écran)` / `LifeOS.poke(écran, patch)` : lire ou écrire l'état d'un écran qui n'est pas affiché.
-- **Migrations uniques :** `dataVersion`, `planV8` (pose MON planning perso si `file:` ou si le prénom commence par « rapha », à retirer avant le lancement public), `cleanV9` (supprime les traces de mes anciens projets).
+- **Migrations uniques :** `dataVersion`, `cleanV9` (supprime les traces de mes anciens projets). `planV8` (mon planning perso) a été retiré en V4.0.
 - **Mobile :** CSS injecté dans `runtime.js` pour une largeur ≤ 760 px. Classes `lifeos-mobile-only`, `lifeos-desk-only`, `lifeos-hide`. Champs en 16 px (anti-zoom iPhone).
 - **Design :** noir et blanc, polices Urbanist (titres) et Manrope (texte), cartes arrondies, une grande carte noire par écran, barre du bas en pilule. Orange (#ff6b2c) seulement dans le check-in. Thème clair et sombre (bouton sur l'Accueil).
 - **PWA :** `app/manifest.webmanifest`, `app/sw.js` (réseau d'abord ; incrémenter `CACHE = 'lifeos-vN'` à chaque mise en ligne), `app/pwa.js`.
@@ -151,7 +151,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - Projet : `https://huipwdtnpdntwulqzjhc.supabase.co`, clé publique `sb_publishable_JaiXKTAEO-3XN-djLxCmbA_pKd55AM1` (déjà dans `runtime.js`, c'est normal).
 - Connexion par **code à 6 chiffres par e-mail** (OTP), parce que les liens magiques cassent dans une PWA iOS.
 - Sauvegarde : table `lifeos_sync` (une copie de tout le localStorage par compte, la dernière écriture gagne). Déjà créée.
-- Classement : tables `lifeos_profiles` et `lifeos_friends`, plus la fonction `lifeos_add_friend`. **Pas encore créées en production** : le SQL est dans `supabase/schema.sql`.
+- Classement : tables `lifeos_profiles` et `lifeos_friends`, plus la fonction `lifeos_add_friend`. **Pas encore créées en production** : `supabase/v4-app-store.sql` les crée (avec blocages, signalements, filtre de pseudos). C'est lui qu'il faut lancer, pas `schema.sql`.
 - « Tout remettre à zéro » (Paramètres) vide aussi la sauvegarde en ligne (`Cloud.wipe`).
 
 ## Mise en ligne (automatique depuis le 29/11/2026)
@@ -159,7 +159,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - **Ce dossier est le dépôt Git** `raphaelbalaka9-ui/lifeos` (branche `main`, envoi par `git push`). Il contient la source complète : `app/`, `src/`, `supabase/`, `tools/`, `docs/`.
 - **GitHub Pages** (adresse officielle) → https://raphaelbalaka9-ui.github.io/lifeos/. Réglage Pages : Source = **GitHub Actions** (ne pas remettre « Deploy from a branch » : le site afficherait le README).
 - `.github/workflows/deploy.yml` (« Mise en ligne ») : à chaque envoi sur `main`, relance `node tools/build.mjs`, s'arrête si `app/screens.js` n'est pas à jour, puis publie **uniquement `app/`**. Suivi : onglet Actions du dépôt.
-- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026).
+- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026, v33 au 04/12/2026).
 - Le serveur garde les pages en cache 10 min (`max-age=600`) : une mise en ligne peut mettre jusqu'à 10 min à apparaître chez quelqu'un qui avait déjà ouvert le site.
 - Ne plus déposer de fichiers à la main sur GitHub (« Add files via upload ») : la version en ligne et la source divergeraient.
 - **Cloudflare Pages** (`lifeos-raphael.pages.dev`) n'est pas branché sur cette mise en ligne : abandonné, resté sur une ancienne version. Certains opérateurs mobiles à Maurice bloquent `*.pages.dev`.
@@ -170,13 +170,31 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - Il n'y a pas encore de tests dans le dépôt. Jusqu'ici, on testait avec Playwright : ouvrir `app/index.html` (en `file://` ou via un petit serveur), viewport iPhone 14, captures d'écran, vérifier qu'il n'y a pas de `pageerror`.
 - Chaque changement doit être vérifié sur mobile **et** sur PC, en thème clair et sombre.
 
+## V4.0 : App Store (préparée le 04/12/2026, pas encore publiée)
+
+L'appli iPhone est la même appli web, emballée avec **Capacitor 8**. La version web (GitHub Pages) ne change pas.
+
+- **Compte Apple** : Individual, au nom de ma mère (je suis mineur). Bundle `com.lifeosxp.app`. Prix iOS **5,99 €/mois, 59,99 €/an**, essai 7 jours. Web inchangé : Polar 4,99 €/mois, 49 €/an. Apple prend 15 % avec le Small Business Program.
+- **Ce qui reste à faire à la main** : `docs/checklist-app-store.md` (ordre exact). Fiche : `docs/app-store.md`. Étiquette de confidentialité : `docs/app-store-confidentialite.md`.
+- **Fichiers natifs** : `capacitor.config.json` (webDir = `app`), `ios/` (projet Xcode généré, SPM), `package.json` (Capacitor 8 + `@revenuecat/purchases-capacitor` 15.1, qui exige Capacitor 8 : ne pas passer en 9), `codemagic.yaml` (build sans Mac, envoi TestFlight), `tools/make-icon.mjs` + `npm run ios:assets` (icônes et écran de démarrage), `ios/App/App/PrivacyInfo.xcprivacy`.
+- **Après un changement dans `app/`** : `node tools/build.mjs`, puis `npx cap sync ios` (Codemagic le fait tout seul).
+- **`app/native.js`** : détecte l'appli iPhone (`window.LIFEOS_NATIVE`, attribut `data-native` sur `<html>`) et remplace `navigator.vibrate` par le retour haptique natif. Pas de service worker dans l'appli native (`pwa.js`).
+- **Notifications** : sur iPhone, `@capacitor/push-notifications` → RPC `lifeos_push_subscribe_ios` (endpoint `apns:<jeton>`). `lifeos-push` envoie en Web Push ou en APNs (secrets `APNS_*`, la clé .p8 n'existe que dans les secrets Supabase).
+- **Achats Apple** : module `IAP` dans `runtime.js` (RevenueCat, entitlement `premium`, offering `default`, produits `lifeosxp_premium_mois` / `lifeosxp_premium_an`, identifiant RevenueCat = id du compte Supabase). `REVENUECAT_IOS_KEY` (clé publique `appl_…`) est **vide** tant que RevenueCat n'est pas créé : achats affichés « indisponibles ». Serveur : Edge Function `lifeos-revenuecat` (webhook + synchro, Verify JWT désactivé, secrets `REVENUECAT_SECRET_KEY` et `REVENUECAT_WEBHOOK_AUTH`) → table `lifeos_apple_subs`. `lifeos_my_premium()` réunit Polar + Apple.
+- **Règles iPhone** (sinon refus d'Apple) : jamais de lien ni de mention de Polar ou d'un paiement web sur iPhone ; les codes maison ne débloquent rien sur iPhone (feuille de codes d'offre Apple à la place) ; l'écran Premium affiche prix, durée, essai, renouvellement automatique, « Restaurer mes achats », Conditions et Confidentialité.
+- **Supprimer mon compte** : Paramètres → Zone sensible → Edge Function `lifeos-delete-account` (Verify JWT activé). La clé service_role reste dans Supabase. Supprimer le compte n'arrête pas un abonnement (l'appli le dit).
+- **Classement** : bouton ⋯ sur chaque joueur (signaler pseudo/triche, bloquer), liste « Joueurs bloqués » avec Débloquer, pseudo interdit refusé avant l'envoi (`lifeos_pseudo_bad`) et remplacé par « Joueur » côté serveur. 3 signaleurs différents → profil masqué (`hidden_by_mod`). Signalements dans la table `lifeos_reports`.
+- **Pages légales** : `app/legal/confidentialite(-en).html` et `conditions(-en).html`, publiées avec le site. Zones jaunes à remplacer (nom de ma mère, e-mail de contact). Le service worker les laisse passer (sinon il afficherait l'appli à leur place).
+- **Tests** : SQL testé en local avec PGlite (46 tests). L'iPhone a été simulé dans le navigateur ; le vrai test se fait sur TestFlight (checklist étape 9).
+
 ## Feuille de route
 
 1. **Maintenant :** ~~passer le projet sur Git, automatiser la mise en ligne~~ (fait le 29/11/2026), créer les tables du classement, acheter `lifeosxp.com` (c'est moi qui paie) et le brancher.
 2. **5 testeurs étudiants entrepreneurs** pendant 7 jours. Leur demander : combien de fois ils ont ouvert l'app, ce qui les a perdus, combien ils paieraient.
 3. ✅ Onboarding court fait en V3. Plus tard, version longue façon Cal AI (≈15 écrans, sans clavier) : valeur → questions (objectif, blocage, sport, 3 habitudes, heure du check-in) → pacte (appui long) → plan perso (« AHA ») → mini check-in → preuve sociale honnête (créé par un élève, pas de faux avis) → projection sur 30 jours → « 2 min par jour » → compte → écran « gratuit pendant la bêta ».
-4. Renommer en LifeOS XP partout. Retirer la migration `planV8` perso. Anglais complet.
-5. Plus tard : compagnon (avatar noir et blanc, maquettes sur Claude Design, mis en pause), connexion Google/Apple, offre Pro + Stripe (Diète façon Cal AI en Pro), stores (Play 25 $, App Store 99 $/an), bloqueur d'apps (seulement en app native), connexion Stripe pour les revenus.
+4. ✅ Renommé en LifeOS XP partout, `planV8` retiré (V4.0). Reste : anglais complet.
+5. **App Store (V4.0)** : code prêt. Suivre `docs/checklist-app-store.md` : compte Apple de ma mère → App Store Connect → abonnements → RevenueCat → SQL + fonctions Supabase → Codemagic → TestFlight → vérification Apple.
+6. Plus tard : compagnon (avatar noir et blanc, maquettes sur Claude Design, mis en pause), connexion Google/Apple, Play Store (25 $, même base Capacitor), bloqueur d'apps (possible maintenant qu'il y a une app native), connexion Stripe pour les revenus, couleur de la barre d'état iPhone selon le thème.
 
 ## Maquettes
 
