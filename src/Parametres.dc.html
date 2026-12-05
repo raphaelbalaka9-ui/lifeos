@@ -72,7 +72,7 @@ body{margin:0}
               <button type="button" onClick="{{iosRestore}}" style="{{s.btnGhost}}">Restaurer mes achats</button>
             </div>
           </sc-if>
-          <sc-if value="{{payPortal}}" hint-placeholder-val="{{ false }}"><a href="{{portalUrl}}" target="_blank" rel="noopener" style="{{s.btnGhost}} align-self: flex-start; text-decoration: none">Gérer mon abonnement</a></sc-if>
+          <sc-if value="{{payPortal}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><a href="{{portalUrl}}" target="_blank" rel="noopener" style="{{s.btnGhost}} align-self: flex-start; text-decoration: none">Résilier ou gérer mon abonnement</a><span style="font-size: 12px; font-weight: 600; color: {{t.mut}}; line-height: 1.45">{{portalHint}}</span></div></sc-if>
           <sc-if value="{{hasPayMsg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 800; line-height: 1.45">{{payMsg}}</span></sc-if>
         </section>
 
@@ -444,10 +444,11 @@ class Component extends DCLogic {
       isWeb: !IOS,
       delCan: !!LO.serverV4 && !!(LO.cloud && LO.cloud.user && LO.cloud.user()), delIdle: !st.delAsk, delAsk: !!st.delAsk,
       askDel: () => this.setState({ delAsk: true, delMsg: '' }), cancelDel: () => this.setState({ delAsk: false }),
-      delTxt: 'Ton compte LifeOS XP et toutes ses données en ligne seront supprimés pour toujours : sauvegarde, profil et classement, amis, notifications et statut Premium. Impossible d\'annuler.' + (PL.paid ? (IOS ? ' Ton abonnement Apple continue tant que tu ne l\'annules pas : Réglages → ton nom → Abonnements.' : ' Pense à annuler ton abonnement Polar avant (Gérer mon abonnement).') : ''),
+      delTxt: 'Ton compte LifeOS XP et toutes ses données en ligne seront supprimés pour toujours : sauvegarde, profil et classement, amis, notifications et statut Premium. Impossible d\'annuler.' + (PL.paid ? (IOS ? ' Ton abonnement Apple continue tant que tu ne l\'annules pas : Réglages → ton nom → Abonnements.' : ' Pense à annuler ton abonnement Polar avant (Premium → Résilier ou gérer mon abonnement).') : ''),
       delBtn: st.delBusy ? 'Suppression…' : 'Oui, supprimer mon compte',
       doDel: () => { if (st.delBusy || !LO.cloud || !LO.cloud.deleteAccount) return; this.setState({ delBusy: true, delMsg: '' }); LO.cloud.deleteAccount().then(() => this.setState({ delBusy: false, delAsk: false, delMsg: '✅ Compte supprimé. L\'app redémarre…' }), (e) => this.setState({ delBusy: false, delMsg: '❌ ' + ((e && e.message) || 'Suppression impossible pour le moment. Réessaie.') })); },
       hasDelMsg: !!st.delMsg, delMsg: st.delMsg || '', payPortal: !!(PL.paid && LO.billing && LO.billing.portal()), portalUrl: (LO.billing && LO.billing.portal()) || '#',
+      portalHint: IOS ? 'S\'ouvre dans ton compte Apple. En 2 touches : choisis LifeOS XP, puis « Annuler l\'abonnement ». Tu gardes Premium jusqu\'à la fin de la période déjà payée.' : 'S\'ouvre sur la page sécurisée de Polar. Tu gardes Premium jusqu\'à la fin de la période déjà payée.',
       payMonth: () => { LO.billing.checkout(false).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
       payYear: () => { LO.billing.checkout(true).then(() => this.setState({ payMsg: 'Page de paiement ouverte. Reviens ici après et touche « J\'ai payé : vérifier ».' }), (e) => this.setState({ payMsg: '⚠️ ' + e.message })); },
       payCheck: () => { this.setState({ payMsg: 'Vérification…' }); LO.billing.refresh().then((v) => this.setState({ payMsg: v && v.active ? '🎉 Premium activé !' : 'Paiement pas encore reçu. Attends 1 minute et réessaie (même e-mail que ton compte).' })); },

@@ -32,7 +32,7 @@ Ce fichier est lu automatiquement par Claude Code. Il contient tout le contexte 
 
 LifeOS XP est une app de discipline gamifiée (PWA + app PC Electron). On progresse dans la vie comme dans un jeu :
 niveaux de 1 à 100, XP, Boss d'argent, rangs Sport façon Liftoff, classement entre amis.
-**Niche (décidée le 22/11) : les 18-25 ans qui lancent un business à côté des études.** Promesse : « faire avancer ton business sans sacrifier tes études ». L'avantage : les Boss d'argent. Inspirations : Cal AI (onboarding), Liftoff (rangs), Hevy (séances), Finch (attachement, pas de culpabilité), Duolingo (séries).
+**Niche (décidée le 22/11) : les 18-25 ans qui lancent un business à côté des études, en France et en Europe** (précisé le 04/12 : Maurice n'est pas la cible, même si j'y habite). Promesse : « faire avancer ton business sans sacrifier tes études ». L'avantage : les Boss d'argent. Inspirations : Cal AI (onboarding), Liftoff (rangs), Hevy (séances), Finch (attachement, pas de culpabilité), Duolingo (séries).
 
 **Nom :** « LifeOS XP » est choisi. Le domaine `lifeosxp.com` était libre, mais il n'est pas encore acheté. La marque n'a pas encore été vérifiée sur INPI/EUIPO. Dans l'app, le nom affiché est encore « LifeOS » : le renommage est à faire.
 
@@ -111,6 +111,16 @@ Nouveautés V3.9 (28/11) : **paywall déplacé, après la simulation /marche** (
 - **Blocage activé** (`PAYWALL_ACTIVE = true`) : `planInfo().locked` = paywall déjà vu + pas Premium (essai, code ou paiement). Gratuit : Accueil, check-in, Paramètres. `PREMIUM_SCREENS` (Planning, Focus, Objectifs, Sport, Habitudes, Classement, Bilan) affichent `LockScreen` (essai 7 jours, ou paiement si Polar prêt, sinon message « bientôt » + « J'ai un code »). Sur l'Accueil, la carte Boss est floutée avec un cadenas (`body[data-locked="1"] .acc-boss`), un clic ouvre le paywall.
 - **Animation** : le paywall est un calque (`PaywallLayer`) qui monte du bas (0,46 s, courbe iOS) et redescend à la fermeture (0,28 s), au-dessus de l'app (plus de remplacement brutal de l'écran). Cache SW : `lifeos-v19`.
 
+Nouveautés V3.10 (04/12) : **paywall au Boss des 100 €**, après la simulation /marche du 04/12 (« le paywall arrive trop tôt et bloque les Boss »). Remplace les déclencheurs de la V3.9.
+- `paywallDue()` / `paywallRule()` (runtime.js) : ceux qui partent du Boss 0 ou du Boss « 100 € au total » (`bossStart` = 0) ont le Boss 0 et le Boss des 100 € gratuits. Premium apparaît quand le Boss des 100 € tombe (`boss100`), ou au plus tard 14 jours après la fin de l'onboarding (`days14`). Ceux qui gagnent déjà plus de 100 € en arrivant (`bossStart` ≥ 1) : 7 jours après l'onboarding (`days7`). Date de départ : `profile.at` (sinon `pwSince`).
+- Anciens déclencheurs supprimés (Boss 0 vaincu, 2e revenu noté `hit2`). Gardés : essai 7 jours, une seule apparition (`paywallSeen`), jamais par-dessus une carte de partage, attente après la victoire (bannière fermée, 20 s au plus), croix et « Continuer avec la version gratuite ».
+- Étiquette de l'écran Premium : « 💰 Boss des 100 € vaincu », « 📅 2 semaines avec LifeOS XP » ou « 📅 1 semaine avec LifeOS XP ».
+- Migration unique `paywallV310` : ceux qui avaient déjà vu l'ancien paywall (ni en essai, ni Premium) sont débloqués, sauf si les nouvelles règles sont déjà atteintes pour eux (ils restent bloqués, sans revoir l'écran).
+- **Devise** : `autoCurrency()` choisit €, £ (téléphone en-GB) ou CHF (*-CH) pour les nouveaux utilisateurs. Le petit sélecteur déjà rempli sur l'écran du revenu de l'onboarding reste (pas d'écran en plus). Rs, $, ¥, FCFA restent dans Paramètres. Ordre : €, £, CHF, $, Rs, ¥, FCFA. Les prix Premium ne changent pas.
+- **Source de pub** : `?src=xxx` dans l'URL → clé locale `src` = {v, at} (la 1re source gagne), envoyée avec la sauvegarde `lifeos_sync` (pas de migration, pas visible par les autres joueurs). Gardée par « Tout remettre à zéro » et par la synchro. Seuls les utilisateurs avec un compte remontent. Compter dans Supabase (SQL Editor) :
+  `select coalesce((data->>'lifeos:src')::jsonb->>'v', '(aucune)') as source, count(*) as utilisateurs from lifeos_sync group by 1 order by 2 desc;`
+- Tests : Playwright avec Chrome installé, dates simulées via `profile.at` (0 €, 50 €, 5 000 €/mois, anciens utilisateurs, devise selon la langue du téléphone). Cache SW : `lifeos-v36`.
+
 Le module « Bilan » (`src/Developpement.dc.html`) est caché : le check-in du dimanche y écrit encore l'historique. Les anciens modules Prospects et Agents sont supprimés.
 
 ### Système d'XP (dans `app/runtime.js`, `window.LifeOS.xp`)
@@ -159,7 +169,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - **Ce dossier est le dépôt Git** `raphaelbalaka9-ui/lifeos` (branche `main`, envoi par `git push`). Il contient la source complète : `app/`, `src/`, `supabase/`, `tools/`, `docs/`.
 - **GitHub Pages** (adresse officielle) → https://raphaelbalaka9-ui.github.io/lifeos/. Réglage Pages : Source = **GitHub Actions** (ne pas remettre « Deploy from a branch » : le site afficherait le README).
 - `.github/workflows/deploy.yml` (« Mise en ligne ») : à chaque envoi sur `main`, relance `node tools/build.mjs`, s'arrête si `app/screens.js` n'est pas à jour, puis publie **uniquement `app/`**. Suivi : onglet Actions du dépôt.
-- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026, v33 au 04/12/2026).
+- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026, v36 au 04/12/2026, v37 au 05/12/2026).
 - Le serveur garde les pages en cache 10 min (`max-age=600`) : une mise en ligne peut mettre jusqu'à 10 min à apparaître chez quelqu'un qui avait déjà ouvert le site.
 - Ne plus déposer de fichiers à la main sur GitHub (« Add files via upload ») : la version en ligne et la source divergeraient.
 - **Cloudflare Pages** (`lifeos-raphael.pages.dev`) n'est pas branché sur cette mise en ligne : abandonné, resté sur une ancienne version. Certains opérateurs mobiles à Maurice bloquent `*.pages.dev`.
@@ -211,7 +221,7 @@ Façon de travailler avec moi : tutoiement, réponses courtes et directes, honn�
 ## Le produit
 LifeOS XP est une PWA (mobile + PC) et une app PC Electron de discipline gamifiée : niveaux 1 à 100, XP, Boss d'argent, rangs Sport, classement entre amis.
 - En ligne : https://raphaelbalaka9-ui.github.io/lifeos/
-- Cible : les 18-25 ans qui lancent un business à côté des études. Promesse : « faire avancer ton business sans sacrifier tes études ».
+- Cible : les 18-25 ans en France et en Europe qui lancent un business à côté des études. Promesse : « faire avancer ton business sans sacrifier tes études ».
 - **Le cœur, ce sont les Boss d'argent.** Le sport est secondaire, vraiment secondaire.
 - Règle du projet : toute nouvelle fonction doit en remplacer une autre ou rester invisible. On ne doit pas perdre l'utilisateur.
 
@@ -224,24 +234,27 @@ LifeOS XP est une PWA (mobile + PC) et une app PC Electron de discipline gamifi�
 ## Navigation et écrans (état décrit par Raphaël le 27/11/2026)
 - Mobile : Accueil · Planning · Focus · Objectifs · Plus (Plus contient Sport, Habitudes, Classement, Paramètres). Sur PC, un menu latéral avec les mêmes entrées.
 - Onboarding (7 écrans) : prénom, type de business (8 types), revenu mensuel actuel (fixe le Boss de départ), 3 tâches de kill list, heure du check-in, rappel du soir.
-- Premium juste après l'onboarding : 7 jours gratuits, 5 €/mois ou 49 €/an, version gratuite possible, lien « J'ai un code ».
+- Premium quand le Boss des 100 € tombe, ou au plus tard 14 jours après l'onboarding (7 jours pour ceux qui gagnent déjà plus de 100 €) : 7 jours gratuits, 5 €/mois ou 49 €/an, version gratuite possible, lien « J'ai un code » (V3.10).
 - Accueil : niveau et XP, carte Boss avec barre de vie, bouton « J'ai encaissé de l'argent » qui porte un coup au Boss, kill list du jour, check-in, trophées.
 - Boss 0 « Le Démarrage » (pour ceux qui partent de 0 €) : 4 étapes adaptées au business, vaincu au 1er euro encaissé.
 - Check-in du soir : énergie, argent gagné, habitudes, priorités, victoire du jour. Le dimanche : poids et bilan de la semaine.
+
+## Simulation du 04/12/2026 : attention au panel
+La moitié du panel vivait à Maurice : ce n'est pas la cible. Ses remarques sur les roupies et les prix mauriciens ne comptent pas. La prochaine simulation se fait avec des acheteurs en France et en Europe. Ce qui reste valable : le paywall tombait trop tôt et bloquait les Boss (corrigé en V3.10).
 
 ## Ce qu'on a appris (2 simulations de marché, 27/11/2026)
 Ce sont des acheteurs simulés par IA : des hypothèses à vérifier avec de vraies personnes, pas des preuves. Attention : les tests supposaient 9,99 €/mois sans essai gratuit, ce qui ne correspond plus au Premium actuel.
 - Version « boss d'argent » : 7 acheteurs sur 10 s'arrêtent sur la pub (contre 5 sur 10 pour la version muscu). Ce qui a le plus plu : la barre de vie du boss qui baisse quand on gagne de l'argent.
 - Blocage n°1 : le paiement demandé avant d'avoir joué (9 sur 10). Personne n'a payé dans les deux tests.
-- Prix : seuil « trop cher » médian à 4 €/mois. Il faut un prix en roupies à Maurice, et beaucoup de mineurs n'ont pas de carte bancaire.
+- Prix : seuil « trop cher » médian à 4 €/mois. Beaucoup de mineurs n'ont pas de carte bancaire.
 - Les paliers jusqu'à 100 000 €/mois et les pubs d'influenceurs payés font « gourou » : l'influenceur argent n'a arrêté personne.
 - Question qui revient : comment on entre l'argent gagné ? Si c'est à la main, un tableur fait déjà pareil.
 - Meilleures pubs : la vidéo qui montre l'écran du boss (« Mon boss du mois : 1 000 €, il lui reste 640 PV »), puis l'histoire de Raphaël (17 ans, vend des cookies au lycée).
 
 ## Décisions en cours
-- **Paywall :** laisser le Boss 0 gratuit jusqu'au bout (1er euro encaissé). Le paiement arrive pour attaquer le boss suivant, avec l'essai de 7 jours et un rappel avant le prélèvement.
+- **Paywall (fait en V3.10) :** Boss 0 et Boss des 100 € gratuits, Premium quand le Boss des 100 € tombe (filet : 14 jours ; 7 jours pour ceux qui gagnent déjà plus de 100 €). Prix inchangés en attendant les réponses des vrais testeurs.
 - N'afficher que le boss suivant, pas toute la kill list jusqu'à 100 000 €/mois.
-- Une saisie de l'argent gagné en 2 secondes, en roupies ou en euros.
+- Une saisie de l'argent gagné en 2 secondes, dans la devise du téléphone (€, £ ou CHF par défaut).
 - Prochaine étape business : poster les vidéos du boss sur TikTok et faire tester l'app à de vrais jeunes de la cible.
 
 ## Outils

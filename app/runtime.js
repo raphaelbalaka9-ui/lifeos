@@ -19,8 +19,24 @@
 
   /* ---------- Réglages (langue, prénom, devise) ---------- */
   var SETTINGS = Object.assign({ lang: 'fr', name: '', currency: '€', rate: 52.44, rateDate: '2026-11-09' }, store.get('settings') || {});
-  /* Nouvel utilisateur à Maurice (fuseau horaire) : roupies par défaut. Il peut changer à l'onboarding ou dans Paramètres. */
-  if (!store.get('settings')) { try { if (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Indian/Mauritius') SETTINGS.currency = 'Rs'; } catch (e) {} }
+  /* V3.10 : nouvel utilisateur → devise choisie selon la langue et le pays du téléphone (Royaume-Uni → £, Suisse → CHF, sinon €).
+     Il peut changer à l'écran du revenu de l'onboarding ou dans Paramètres (Rs, $, ¥, FCFA restent disponibles). */
+  function autoCurrency() {
+    var langs = [];
+    try { langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']).map(String); } catch (e) {}
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    var m = /[-_]([A-Za-z]{2})\b/.exec(langs[0] || ''), reg = m ? m[1].toUpperCase() : '';
+    if (reg === 'GB' || (!reg && tz === 'Europe/London')) return '£';
+    if (reg === 'CH' || (!reg && tz === 'Europe/Zurich')) return 'CHF';
+    return '€';
+  }
+  if (!store.get('settings')) SETTINGS.currency = autoCurrency();
+  /* V3.10 : source de pub (?src=tiktok-a…) gardée en local (clé src), donc envoyée avec la sauvegarde en ligne (lifeos_sync). La 1re source gagne. */
+  try {
+    var SRC_IN = new URLSearchParams(location.search).get('src');
+    var SRC_V = SRC_IN ? String(SRC_IN).replace(/[^\w.\-]/g, '').slice(0, 40) : '';
+    if (SRC_V && !store.get('src')) store.set('src', { v: SRC_V, at: new Date().toISOString().slice(0, 10) });
+  } catch (e) {}
 
   /* ---------- Devise : tout est enregistré en euros, l'affichage est converti ----------
      Changer de devise ne touche jamais aux données : seuls l'affichage et la saisie passent par le taux du jour.
@@ -34,7 +50,7 @@
     'CHF': { code: 'CHF', label: 'Franc suisse', dec: 2, step: 1, max: 100000, quick: [0, 10, 50], def: 0.93 },
     'FCFA': { code: 'XOF', label: 'Franc CFA', dec: 0, step: 500, max: 50000000, quick: [0, 5000, 25000], def: 655.957 }
   };
-  var CUR_ORDER = ['€', 'Rs', '$', '£', '¥', 'CHF', 'FCFA'];
+  var CUR_ORDER = ['€', '£', 'CHF', '$', 'Rs', '¥', 'FCFA'];
   var MONEY_RE = /(\d{1,3}(?:[   ]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s?€/g;
   function cur() { return CURS[SETTINGS.currency] ? SETTINGS.currency : '€'; }
   function rateOf(sym) {
@@ -548,7 +564,8 @@
     function apply(data, rAt) {
       applying = true; frozen = true;
       try {
-        store.keys().forEach(function (k) { if (!EXCL[k] && !(k in data)) localStorage.removeItem(k); });
+        /* la source de pub (lifeos:src) reste sur l'appareil si la sauvegarde en ligne n'en a pas encore */
+        store.keys().forEach(function (k) { if (!EXCL[k] && !(k in data) && k !== 'lifeos:src') localStorage.removeItem(k); });
         Object.keys(data || {}).forEach(function (k) { if (k.indexOf('lifeos:') === 0 && !EXCL[k] && typeof data[k] === 'string') localStorage.setItem(k, data[k]); });
       } catch (e) {}
       setMeta({ at: rAt, localAt: rAt, dirty: false });
@@ -687,7 +704,7 @@
           if (r.error || !r.data || !r.data.ok) throw new Error('Suppression impossible pour le moment. Réessaie dans quelques minutes.');
           frozen = true;
           try { var PL = window.LifeOSNative && window.LifeOSNative.plugin('Purchases'); if (PL && PL.logOut) PL.logOut().catch(function () {}); } catch (e) {}
-          var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:cleanV9': 1, 'lifeos:trial': 1, 'lifeos:paywallSeen': 1 };
+          var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:cleanV9': 1, 'lifeos:trial': 1, 'lifeos:paywallSeen': 1, 'lifeos:paywallV310': 1, 'lifeos:src': 1 };
           store.keys().forEach(function (k) { if (!KEEP[k]) localStorage.removeItem(k); });
           return sb.auth.signOut({ scope: 'local' }).catch(function () {}).then(function () { user = null; setTimeout(function () { location.reload(); }, 1200); return true; });
         });
@@ -1515,7 +1532,7 @@
       /* on garde seulement les réglages d'affichage et les marqueurs de mise à jour (sinon d'anciennes données reviendraient) */
       var KEEP = { 'lifeos:theme': 1, 'lifeos:dataVersion': 1, 'lifeos:planV8': 1, 'lifeos:cleanV9': 1, 'lifeos:sync': 1,
         /* statut Premium gardé : sinon « Supprimer tout » redonnerait un essai gratuit à l'infini */
-        'lifeos:trial': 1, 'lifeos:premiumUntil': 1, 'lifeos:paid': 1, 'lifeos:applePaid': 1, 'lifeos:codesUsed': 1, 'lifeos:deviceId': 1, 'lifeos:discount': 1, 'lifeos:paywallSeen': 1 };
+        'lifeos:trial': 1, 'lifeos:premiumUntil': 1, 'lifeos:paid': 1, 'lifeos:applePaid': 1, 'lifeos:codesUsed': 1, 'lifeos:deviceId': 1, 'lifeos:discount': 1, 'lifeos:paywallSeen': 1, 'lifeos:paywallV310': 1, 'lifeos:src': 1 };
       store.keys().forEach(function (k) { if (!KEEP[k] && k !== 'lifeos:settings') localStorage.removeItem(k); });
       try { var S = JSON.parse(localStorage.getItem('lifeos:settings') || '{}') || {}; localStorage.setItem('lifeos:settings', JSON.stringify({ lang: S.lang || 'fr', currency: S.currency || '€', name: '' })); } catch (e) {}
       try { localStorage.setItem('lifeos:shared:habits', '[]'); } catch (e) {}
@@ -1901,7 +1918,7 @@
           pushSt === 'ios-home' ? h('span', { style: { fontSize: 12, fontWeight: 600, color: C.mut, lineHeight: 1.4 } }, out('💡 Pour recevoir de vraies notifications sur iPhone : Partager → « Sur l\'écran d\'accueil », puis ouvre l\'appli depuis l\'icône et active-les dans Paramètres.')) : null),
         h('div', { key: 'r', style: { display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 700, color: C.mut } },
           h('span', null, '🎯 ' + (A.tasks.length ? A.tasks.length + ' ' + out('tâche(s) dans ta kill list') : out('Kill list à remplir sur l\'Accueil'))),
-          h('span', null, '🎁 ' + out(A.rev === 0 || A.biz === 'Pas encore lancé' ? 'Tout est ouvert gratuitement jusqu\'à ton premier euro' : 'Tout est ouvert gratuitement pour commencer')),
+          h('span', null, '🎁 ' + out(start === 0 ? 'Tout est gratuit jusqu\'à ton Boss des 100 €' : 'Tout est gratuit pendant ta 1re semaine')),
           h('span', null, '💾 ' + out('Crée ton compte dans Paramètres pour sauvegarder')))]);
       cta = primary('C\'est parti', finish);
     }
@@ -1927,24 +1944,45 @@
   /* Offre Premium : essai de 7 jours. PAYWALL_ACTIVE reste false tant que le paiement n'est pas ouvert (rien n'est bloqué). */
   var PAYWALL_ACTIVE = true;
   /* Paiement Polar : coller ici les liens de paiement (Checkout Links) donnés par Polar. Vides = paiement pas encore ouvert. */
-  var BILLING = { month: 'https://buy.polar.sh/polar_cl_ggyHRWkbCoOLQSTIZxxVV6t1Vxvq7RWExNhhv4Ky217', year: '', portal: '' };
+  var BILLING = { month: 'https://buy.polar.sh/polar_cl_ggyHRWkbCoOLQSTIZxxVV6t1Vxvq7RWExNhhv4Ky217', year: '', portal: 'https://polar.sh/lifeos-app/portal' };
   function planInfo() {
     var PU = store.get('premiumUntil'), tdy = isoDay(new Date()), gift = PU && PU >= tdy ? PU : null, DC = store.get('discount') || null;
     var PD = store.get('paid'), paid = !!(PD && PD.active && (!PD.until || PD.until >= tdy));
     var base = planBase(); base.giftUntil = gift; base.paid = paid; base.paidUntil = paid ? PD.until : null; base.discount = DC;
     base.freeRide = freeRide(); base.premium = paid || !!gift || (base.has && !base.ended) || base.freeRide; if (gift || paid) base.locked = false; return base;
   }
-  /* « On joue avant de payer » : tant que l'écran Premium n'a jamais été montré, tout est ouvert comme en Premium.
-     - Parti de 0 € (Boss 0) : gratuit jusqu'à la victoire sur Le Démarrage (1er euro), Premium juste après la bannière.
-     - Gagne déjà de l'argent : gratuit jusqu'au 2e coup porté au Boss (2e revenu noté), Premium juste après. */
-  function bossHits() {
-    var since = (store.get('profile') || {}).at || '';
-    return (store.get('shared:revenus') || []).filter(function (r) { return Number(r && r.m) > 0 && String(r.d || '') >= since; }).length;
+  /* V3.10 « On joue avant de payer » : tant que l'écran Premium n'a jamais été montré, tout est ouvert comme en Premium.
+     - Parti du Boss 0 ou du Boss des 100 € : le Boss 0 et le Boss des 100 € sont gratuits. Premium arrive quand le Boss des 100 € tombe ('boss100'),
+       ou au plus tard 14 jours après la fin de l'onboarding ('days14').
+     - Gagne déjà plus de 100 € en arrivant (bossStart >= 1) : Premium arrive 7 jours après la fin de l'onboarding ('days7'). */
+  function onbDay() {
+    var at = (store.get('profile') || {}).at;
+    if (!at) { at = store.get('pwSince'); if (!at) { at = isoDay(new Date()); store.set('pwSince', at); } }
+    return at;
+  }
+  function daysSinceOnb() {
+    var d0 = new Date(onbDay() + 'T12:00:00'), d1 = new Date(isoDay(new Date()) + 'T12:00:00');
+    return Math.round((d1.getTime() - d0.getTime()) / 864e5);
+  }
+  function paywallRule() {
+    if ((Number(store.get('bossStart')) || 0) >= 1) return daysSinceOnb() >= 7 ? 'days7' : '';
+    var B = window.LifeOS.xp.bosses(), b1 = B.list[0];
+    if (b1 && b1.killed && b1.killed !== 'avant') return 'boss100';
+    return daysSinceOnb() >= 14 ? 'days14' : '';
   }
   function paywallDue() {
     if (store.get('paywallSeen')) return '';
-    if (store.get('launch')) return window.LifeOS.xp.launch().killed ? 'boss0' : '';
-    return bossHits() >= 2 ? 'hit2' : '';
+    return paywallRule();
+  }
+  /* V3.10, une seule fois : ceux qui avaient déjà vu l'ancien paywall (et ne sont ni en essai ni Premium) sont débloqués,
+     sauf si les nouvelles règles sont déjà atteintes pour eux : ils restent bloqués, sans revoir l'écran. */
+  function migratePaywallV310() {
+    if (store.get('paywallV310')) return;
+    if (store.get('paywallSeen') && !needsOnboarding()) {
+      var P = planInfo(), inTrial = P.has && !P.ended;
+      if (!inTrial && !P.paid && !P.giftUntil && !paywallRule()) store.del('paywallSeen');
+    }
+    store.set('paywallV310', true);
   }
   /* Tout reste ouvert jusqu'à ce que l'écran Premium ait été montré (il arrive tout seul dès que paywallDue() le demande). */
   function freeRide() { return PAYWALL_ACTIVE && !store.get('paywallSeen'); }
@@ -2147,9 +2185,10 @@
     function keepLocal() { if (busy) return; setBusy(true); Promise.resolve(Cloud.keepLocal()).then(function () { setBusy(false); setAcct(null); pwCheckout(yearly, setStatus); }, function (e) { setBusy(false); setAcctErr(pwErr(e)); }); }
     function redeem() { if (codeBusy) return; setCodeBusy(true); setCodeRes(null); window.LifeOS.codes.redeem(codeIn).then(function (r) { setCodeBusy(false); setCodeRes({ ok: true, msg: r.msg }); setCodeIn(''); }, function (e) { setCodeBusy(false); setCodeRes({ ok: false, msg: (e && e.message) || out('Code refusé.') }); }); }
 
-    var chip = p.why === 'boss0' ? ['trophy', out('Boss 0 vaincu')] : p.why === 'hit2' ? ['swords', out('Ton Boss encaisse les coups')] : ['spark', 'Premium'];
-    var hook = p.why === 'boss0' ? out('Le Démarrage est tombé à ton premier euro. Le Boss 1 t\'attend : avec Premium, tu affrontes les 9.')
-      : p.why === 'hit2' ? out('Tu encaisses déjà et ton Boss perd des PV. Premium te donne tout pour garder le rythme.')
+    var chip = p.why === 'boss100' ? [null, '💰 ' + out('Boss des 100 € vaincu')] : p.why === 'days14' ? [null, '📅 ' + out('2 semaines avec LifeOS XP')] : p.why === 'days7' ? [null, '📅 ' + out('1 semaine avec LifeOS XP')] : ['spark', 'Premium'];
+    var hook = p.why === 'boss100' ? out('Le Gardien des 100 € est tombé. Le Collecteur t\'attend : avec Premium, tu continues à taper les Boss.')
+      : p.why === 'days14' ? out('Deux semaines que tu fais avancer ton business. Premium te garde tous tes Boss, ton planning et ton focus.')
+      : p.why === 'days7' ? out('Une semaine que tu tapes ton Boss. Premium te donne tout pour garder le rythme.')
       : out('Tout LifeOS XP pour faire avancer ton business sans sacrifier tes études.');
     var title = gift ? (PLn.paid ? out('Tu es Premium') : out('Premium t\'est offert')) : trial ? out('Essaie Premium, 7 jours gratuits') : out('Passe à Premium');
     var note = ios && !gift ? (trial ? out('7 jours gratuits, puis') + ' ' + priceTxt + '.' : priceTxt + '.') + ' ' + (yearly ? out('Abonnement d\'un an') : out('Abonnement d\'un mois')) + ', ' + out('renouvelé automatiquement.')
@@ -2239,7 +2278,7 @@
         h('div', { 'aria-hidden': 'true', className: 'pw-grab' }),
         h('div', { className: 'pw-top' },
           pwThemeBtn(dark),
-          h('span', { className: 'pw-chip' }, pwIco(chip[0], 16), chip[1]),
+          h('span', { className: 'pw-chip' }, chip[0] ? pwIco(chip[0], 16) : null, chip[1]),
           h('button', { type: 'button', className: 'pw-ib pw-x pr', 'aria-label': gift ? out('Fermer') : out('Fermer et continuer avec la version gratuite'), onClick: function () { go(gift ? 'gift' : 'free'); } }, pwIco('close', 18, 2.2))),
         h('div', { className: 'pw-head' },
           h('h1', { id: 'pw-title', className: 'pw-h1' }, title),
@@ -2268,18 +2307,23 @@
     var oState = R.useState(needsOnboarding());
     var pwState = R.useState(false), whyState = R.useState('');
     R.useEffect(function () { var on = function (e) { whyState[1]((e && e.detail && e.detail.why) || ''); pwState[1](true); window.scrollTo(0, 0); }; window.addEventListener('lifeos-paywall', on); return function () { window.removeEventListener('lifeos-paywall', on); }; }, []);
-    /* Premium arrive tout seul au bon moment (Boss 0 vaincu, ou 2e coup au Boss), jamais pendant l'onboarding, un partage ou une bannière ouverte. */
+    /* Premium arrive tout seul au bon moment (Boss des 100 € vaincu, ou 7 / 14 jours après l'onboarding), jamais pendant l'onboarding, un partage ou une bannière ouverte. */
     var dueRef = R.useRef({ w: '', t: 0 });
     R.useEffect(function () {
       var iv = setInterval(function () {
         if (!PAYWALL_ACTIVE || oState[0] || pwState[0] || window.__lifeosShareOpen) return;
+        migratePaywallV310();
         var w = paywallDue(), D = dueRef.current;
         if (!w) { D.w = ''; return; }
         if (D.w !== w) { D.w = w; D.t = Date.now(); return; }
         var waited = Date.now() - D.t;
-        /* Boss 0 : on laisse savourer la bannière (fermée ou partagée), 20 s au plus. 2e coup : on laisse voir l'animation. */
-        if (w === 'boss0' && !window.LifeOS.peek('Main').seenLaunch && waited < 20000) return;
-        if (waited < (w === 'hit2' ? 1800 : 500)) return;
+        /* Boss des 100 € : on laisse voir l'animation puis savourer la bannière (fermée ou partagée), 20 s au plus. */
+        if (w === 'boss100') {
+          var MS = window.LifeOS.peek('Main'), LN = store.get('launch') ? window.LifeOS.xp.launch() : null;
+          var bannerOpen = (Number(MS.seenBoss) || 0) < 1 || (LN && LN.killed && !MS.seenLaunch);
+          if (waited < 1800 || (bannerOpen && waited < 20000)) return;
+        }
+        if (waited < 500) return;
         whyState[1](w); pwState[1](true); window.scrollTo(0, 0);
       }, 500);
       return function () { clearInterval(iv); };
