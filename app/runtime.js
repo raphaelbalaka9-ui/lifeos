@@ -1944,7 +1944,7 @@
   /* Offre Premium : essai de 7 jours. PAYWALL_ACTIVE reste false tant que le paiement n'est pas ouvert (rien n'est bloqué). */
   var PAYWALL_ACTIVE = true;
   /* Paiement Polar : coller ici les liens de paiement (Checkout Links) donnés par Polar. Vides = paiement pas encore ouvert. */
-  var BILLING = { month: 'https://buy.polar.sh/polar_cl_ggyHRWkbCoOLQSTIZxxVV6t1Vxvq7RWExNhhv4Ky217', year: '', portal: 'https://polar.sh/lifeos-app/portal' };
+  var BILLING = { month: 'https://buy.polar.sh/polar_cl_ggyHRWkbCoOLQSTIZxxVV6t1Vxvq7RWExNhhv4Ky217', year: 'https://buy.polar.sh/polar_cl_Fb3im7FYj7q4vJ8WJ40JwvpXAaavvvoqoU51h0Vsj6g', portal: 'https://polar.sh/lifeos-app/portal' };
   function planInfo() {
     var PU = store.get('premiumUntil'), tdy = isoDay(new Date()), gift = PU && PU >= tdy ? PU : null, DC = store.get('discount') || null;
     var PD = store.get('paid'), paid = !!(PD && PD.active && (!PD.until || PD.until >= tdy));

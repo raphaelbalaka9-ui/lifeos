@@ -169,7 +169,7 @@ Les XP sont **calculés à partir des vraies données** (rien n'est stocké à p
 - **Ce dossier est le dépôt Git** `raphaelbalaka9-ui/lifeos` (branche `main`, envoi par `git push`). Il contient la source complète : `app/`, `src/`, `supabase/`, `tools/`, `docs/`.
 - **GitHub Pages** (adresse officielle) → https://raphaelbalaka9-ui.github.io/lifeos/. Réglage Pages : Source = **GitHub Actions** (ne pas remettre « Deploy from a branch » : le site afficherait le README).
 - `.github/workflows/deploy.yml` (« Mise en ligne ») : à chaque envoi sur `main`, relance `node tools/build.mjs`, s'arrête si `app/screens.js` n'est pas à jour, puis publie **uniquement `app/`**. Suivi : onglet Actions du dépôt.
-- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026, v36 au 04/12/2026, v37 au 05/12/2026).
+- Avant chaque envoi qui change l'app : lancer `node tools/build.mjs` et incrémenter `CACHE = 'lifeos-vN'` dans `app/sw.js` (v21 au 29/11/2026, v36 au 04/12/2026, v38 au 05/12/2026).
 - Le serveur garde les pages en cache 10 min (`max-age=600`) : une mise en ligne peut mettre jusqu'à 10 min à apparaître chez quelqu'un qui avait déjà ouvert le site.
 - Ne plus déposer de fichiers à la main sur GitHub (« Add files via upload ») : la version en ligne et la source divergeraient.
 - **Cloudflare Pages** (`lifeos-raphael.pages.dev`) n'est pas branché sur cette mise en ligne : abandonné, resté sur une ancienne version. Certains opérateurs mobiles à Maurice bloquent `*.pages.dev`.
